@@ -1,0 +1,45 @@
+{
+  "heroine": "luma",
+  "replaces": "Luma (floor 4 finale)",
+  "name": "Luma",
+  "age": 29,
+  "role": "CHROME EMPRESS",
+  "bio": "Luma is the last siren of the Hollow Spire: a chrome-skinned android empress, twenty-nine by the date stamped on her core, who runs the crown penthouse like a neon lounge at the top of the world. She was built to sing the spire's song and got bored of it centuries ago. Silver bob, glowing cyan eyes, a voice like a dimmed spotlight. She flirts the way she fights, fast, bright and a little unfair, and she has been watching Ren climb every floor on her monitors. Adults only. Playful, never explicit.",
+  "cast_note": "Cast: Ren Calder 28, Kael 24, Lyra 27, Sera 26, Luma 29. Adults only. Playful, never explicit. Armor stays on.",
+  "ui": {
+    "boss_card": "LUMA · 29",
+    "boss_banner": "LUMA  ·  AGE 29",
+    "boss_toast": "Dodge the rings. Stay off the neon marks.",
+    "phase_1": "THE SPIRE'S VOICE",
+    "phase_2": "AFTER HOURS"
+  },
+  "pre_fight": [
+    {"portrait": "luma", "text": "Floor four. The crown. You took the stairs, Ren Calder — twenty-eight, cursed arm, terrible posture. I watched every floor. You were my favorite channel."},
+    {"portrait": "luma", "text": "I'm Luma. Twenty-nine, chrome, and the last voice in this tower. Everyone else sang for the spire. I sing for whoever makes it to the top."}
+  ],
+  "script": [
+    {"portrait": "luma", "text": "Most climbers stop at the door and stare. You're staring too. Should I dim the lights, or would you rather keep the view?", "choices": [
+      {"t": "Keep the lights on.", "a": 5, "reply": "Good answer. I didn't polish all this chrome for the dark."},
+      {"t": "I'm here to end the song.", "a": 2, "reply": "So serious. Fine. End it beautifully, or don't bother."}
+    ]},
+    {"portrait": "luma_back", "text": "Turn around with me a moment. The city glows all the way to the horizon. I've had it to myself for three hundred years. It gets lonely up here, climber.", "choices": [
+      {"t": "The view's better from here.", "a": 5, "portrait": "luma_back", "reply": "Mm. You weren't looking at the city. I noticed. I notice everything."},
+      {"t": "Lonely doesn't excuse the cages.", "a": 2, "portrait": "luma_back", "reply": "Fair. The cages were tacky. I'll redecorate if you win."}
+    ]},
+    {"portrait": "luma", "text": "Here's the deal. You dance with me — sword, rings, the whole show — and if you're still standing when the music stops, the spire goes quiet. Deal?", "choices": [
+      {"t": "Save me the last dance.", "a": 4, "reply": "Darling, it's the only dance left. Try to keep up."},
+      {"t": "Let's just fight.", "a": 1, "reply": "Fighting is dancing with worse manners. Bring the arm."}
+    ]}
+  ],
+  "phase_2_line": {"portrait": "luma", "text": "Mm, second movement. I changed into something comfortable. Don't get distracted now."},
+  "defeat_lines": [
+    {"portrait": "luma", "text": "...Well. The music stopped and you're still standing. I hate how good that looks on you."},
+    {"portrait": "luma", "text": "The crown is yours. The song is over. But the penthouse stays open, Ren — and I make an excellent drink."}
+  ],
+  "win": {
+    "title": "Silence",
+    "sub": "THE CROWN IS SEALED",
+    "quote": "The spire goes quiet. Luma leans on the window, city light on chrome. \"Last floor, last song, first drink. You're buying, climber. I'll pretend I'm surprised.\""
+  },
+  "format_note": "script[] mirrors the SCRIPT.<id> node format in index.html ({portrait,text,choices:[{t,a,reply,portrait}]}); a = bond gain. pre_fight, phase_2_line, defeat_lines and ui are the floor-4 strings, with the choice nodes beside them. 3 choice points, 15 lines total."
+}

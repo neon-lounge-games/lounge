@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07040e">
+<meta name="format-detection" content="telephone=no">
+<script>try{if(localStorage.getItem("neon-stories-unlock")==="1")document.documentElement.dataset.unlocked="1";}catch(e){}</script>
+<title>Sirens of the Hollow Spire</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2307040e'/%3E%3Cpath fill='%23e7b0ff' d='M8 1l1.1 3.2H12L9.6 6.2 10.5 9.5 8 7.8 5.5 9.5 6.4 6.2 4 4.2h2.9z'/%3E%3C/svg%3E">
+<style>
+  :root{--ink:#f7f1ea;--dim:#cbbcd4;--gold:#f0c27a;--line:rgba(231,176,255,.38);--glass:rgba(10,6,16,.9);
+    --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--band:96px}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;height:100%;height:-webkit-fill-available;height:100svh;height:100dvh;background:#07040e}
+  html{overflow:hidden}
+  body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  button,input{font:inherit;color:inherit}
+  input{font-size:16px}
+  button{cursor:pointer;touch-action:manipulation}
+  [hidden]{display:none !important}
+  #stage{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;overflow:hidden;background:#07040e}
+  #media{position:absolute;top:0;left:0;right:0;bottom:var(--band,96px);overflow:hidden}
+  #poster,#layerA,#layerB,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center var(--fy, 18%);background:#07040e}
+  #veil{position:absolute;left:0;right:0;bottom:0;height:16%;z-index:5;pointer-events:none;background:linear-gradient(transparent, rgba(7,4,14,.5))}
+  #layerA,#layerB,#still{opacity:0;transition:opacity .3s ease}
+  #still{z-index:4}
+  #still.breath{animation:breath 8s ease-in-out infinite}
+  @keyframes breath{0%,100%{transform:none}50%{transform:scale(1.02) translateY(-0.6%)}}
+  @media (prefers-reduced-motion:reduce){#still.breath{animation:none}#layerA,#layerB,#still{transition:none}}
+  #spark{position:absolute;z-index:8;top:calc(var(--st) + 8px);right:calc(8px + var(--sr));width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(10,6,16,.72);color:var(--gold);font:700 18px/1 Georgia,serif}
+  #btnFull{display:none;position:absolute;z-index:9;top:calc(var(--st) + 8px);right:calc(58px + var(--sr));width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(10,6,16,.45);color:var(--gold);align-items:center;justify-content:center}
+  #btnFull svg{display:block}
+  body.playing #btnFull{display:flex}
+  body:not(.fullscreen) #btnFull .ic-close,body.fullscreen #btnFull .ic-open{display:none}
+  body.fullscreen{--band:0px}
+  body.fullscreen #hud,body.fullscreen #drawer,body.fullscreen #spark,body.fullscreen #veil{display:none !important}
+  #fit{position:absolute;left:0;top:0;width:100%;height:100%}
+  #media.tight #fit{left:50%;top:var(--ty,0px);width:var(--fw,100%);height:var(--fh,100%);transform:translateX(-50%)}
+  #media.tight #poster,#media.tight #layerA,#media.tight #layerB,#media.tight #still{object-fit:fill;object-position:center center}
+  #drawer{position:fixed;z-index:29;top:calc(var(--st) + 58px);right:calc(8px + var(--sr));width:min(232px,78vw);max-height:46%;overflow:auto;padding:8px;border-radius:16px;background:rgba(10,6,16,.94);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  #drawer button,#drawer a{min-height:36px;text-align:left;padding:6px 10px;border-radius:10px;border:1px solid rgba(231,176,255,.28);background:rgba(255,255,255,.04);font-size:13px;text-decoration:none;color:inherit}
+  #drawer button.on{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
+  #drawer button:disabled{opacity:.38}
+  #drawer .lab{margin:4px 2px 0;color:var(--gold);font:800 10px/1 system-ui;letter-spacing:.12em}
+  #hud{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;gap:4px;margin:0;background:rgb(16 8 16 / .92);padding:4px 8px calc(max(var(--sb), 8px) + 4px) 8px;border-radius:16px 16px 0 0;border-top:1px solid rgba(231,176,255,.28)}
+  #box{position:relative;z-index:6;height:auto;overflow:visible;padding:0;background:transparent}
+  .dlg{position:relative;height:auto;padding:0;background:transparent}
+  #nameplate{margin:0;font:800 12px/1.1 system-ui}
+  #line{margin:1px 64px 0 0;font:500 13px/1.25 system-ui}
+  #wear{display:flex;flex-direction:column;gap:4px;margin:0 0 2px}
+  #wear[hidden]{display:none !important}
+  .wear-row{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
+  .wear-row::-webkit-scrollbar{display:none}
+  .wear-row button{flex:0 0 auto;min-height:26px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:rgba(10,6,16,.55);color:var(--gold);font:700 11px/1 system-ui}
+  .wear-row button.on{background:linear-gradient(180deg,#f3ddb0,#c9964a);color:#24180c;border-color:transparent}
+  #whisper{margin:0;min-height:0;max-height:0;overflow:hidden;opacity:0;text-align:center;color:var(--gold);font:italic 12px/1.2 Georgia,serif;transition:opacity .4s ease,max-height .4s ease}
+  #whisper.on{opacity:1;max-height:16px}
+  #next{position:absolute;right:0;top:0;min-height:22px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:#140c18;color:var(--gold);font:800 11px/1 system-ui}
+  #choices{display:none;flex-direction:column;gap:4px;margin-top:6px}
+  body.choosing #choices{display:flex}
+  body.choosing #next{display:none}
+  .choice{min-height:32px;width:100%;text-align:left;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(20,10,28,.92);font-size:13px;line-height:1.15}
+  #title,#lock{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(max(var(--sb), 12px) + 10px) calc(16px + var(--sl))}
+  #lock{z-index:80;background:#07040e}
+  html:not([data-unlocked]) body > :not(#lock){display:none !important}
+  html[data-unlocked] #lock{display:none !important}
+  body.playing #title{display:none !important}
+  .panel{width:min(560px,100%);margin:0 auto;padding:16px;border-radius:22px;background:rgba(10,6,16,.9);border:1px solid var(--line)}
+  h1{margin:0;font:italic 40px/1 Georgia,serif}
+  .sub{margin:6px 0 0;letter-spacing:.16em;color:var(--gold);font:800 11px/1 system-ui}
+  .notice{margin:10px 0;font-size:14px;line-height:1.4}
+  #you{width:100%;min-height:48px;margin:8px 0;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:18px}
+  .btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 14px}
+  .pri{width:100%;background:linear-gradient(180deg,#f3ddb0,#c9964a);color:#24180c;border:0;font-weight:800}
+  .row{display:flex;gap:8px;margin-top:8px}
+  #lock .pwrow{display:flex;gap:8px}
+  #lockPw{flex:1;min-width:0;min-height:48px;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:inherit}
+  #lock .age{display:flex;align-items:center;gap:12px;min-height:48px}
+  #lockErr{color:#ffb4b4;font-weight:700}
+  #toast{position:fixed;z-index:35;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 10px;border-radius:999px;background:rgba(10,6,16,.8);border:1px solid var(--line);color:var(--gold);font:700 12px/1 system-ui}
+</style>
+</head>
+<body>
+<section id="lock">
+  <form id="lockForm" class="panel" autocomplete="off">
+    <p class="sub">18+</p>
+    <h1>Sirens</h1>
+    <p class="notice">Orbital penthouse. Everyone here is an adult. Suggestive, never explicit.</p>
+    <label class="age"><input type="checkbox" id="lockAge"> I am 18 or older</label>
+    <label for="lockPw">Password</label>
+    <div class="pwrow">
+      <input id="lockPw" type="password" autocomplete="current-password" enterkeyhint="go" aria-label="Password">
+      <button type="button" class="btn" id="lockShow">Show</button>
+    </div>
+    <p id="lockErr" hidden></p>
+    <button type="submit" class="btn pri">Enter</button>
+  </form>
+</section>
+<div id="stage">
+  <div id="media">
+    <div id="fit">
+      <img id="poster" alt="" src="video/kael_poster.jpg?v=1">
+      <video id="layerA" muted autoplay loop playsinline webkit-playsinline preload="auto"></video>
+      <video id="layerB" muted autoplay loop playsinline webkit-playsinline preload="auto"></video>
+      <img id="still" alt="">
+    </div>
+    <div id="veil"></div>
+  </div>
+<button type="button" id="spark" aria-label="Suites" hidden>✦</button>
+<button type="button" id="btnFull" aria-label="Full screen" aria-pressed="false">
+  <svg class="ic-open" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+  <svg class="ic-close" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5"/></svg>
+</button>
+<section id="title">
+  <form id="titleForm" class="panel" autocomplete="off">
+    <p class="sub">HOLLOW SPIRE</p>
+    <h1>Sirens</h1>
+    <p class="notice">Four neon floors. No weapons. No armor. Just the climb, and who keeps you.</p>
+    <label for="you">Your name</label>
+    <input id="you" name="you" value="Ren" autocomplete="nickname" enterkeyhint="go" maxlength="18" aria-label="Your name">
+    <button type="submit" class="btn pri" id="btnStart">Start</button>
+    <div class="row"><button type="button" class="btn" id="btnCont" hidden>Continue</button></div>
+  </form>
+</section>
+<div id="drawer" hidden></div>
+<div id="hud">
+<div id="wear" hidden>
+  <div id="wearOut" class="wear-row"></div>
+  <div id="wearAct" class="wear-row" hidden></div>
+  <p id="whisper"></p>
+</div>
+<div id="box" hidden>
+  <div class="dlg">
+    <p id="nameplate"></p>
+    <p id="line"></p>
+    <div id="choices"></div>
+    <button type="button" id="next">Next</button>
+  </div>
+</div>
+</div>
+</div>
+<div id="toast" hidden></div>
+<div id="preload" hidden></div>
+<script>
+(function () {
+  var KEY = "neon-stories-unlock";
+  var SALT = "063edc75bd4b4e1301828dec7215c277";
+  var HASH = "11b89436d8911e64c493f89db68f014d5ed19db80d319f78e92fab7f8179f6f9";
+  var SAVE = "sirens-spire-v1";
+  var mem = {};
+  var GIRLS = {
+    kael: { name: "Kael", floor: "Floor 1 · Crimson Lounge", video: "video/kael_loop.mp4?v=1", poster: "video/kael_poster.jpg?v=1", still: "art/kael_v3.jpg?v=1", color: "#ff8aa8" },
+    lyra: { name: "Lyra", floor: "Floor 2 · Moon-Pool Deck", video: "video/lyra_loop.mp4?v=1", poster: "video/lyra_poster.jpg?v=1", still: "art/lyra_v3.jpg?v=1", color: "#d7b6ff" },
+    sera: { name: "Sera", floor: "Floor 3 · Starlight Suite", video: "video/sera_loop.mp4?v=1", poster: "video/sera_poster.jpg?v=1", still: "art/sera_v3.jpg?v=1", color: "#f3e2b0" },
+    luma: { name: "Luma", floor: "Floor 4 · Luma · 29", video: "wardrobe/luma/a_sway.mp4?v=1", poster: "wardrobe/luma/a_sway_poster.jpg?v=1", still: "wardrobe/luma/outfit_a.jpg?v=1", color: "#7ee7ff" }
+  };
+  var ORDER = ["kael", "lyra", "sera", "luma"];
+  function ward(hero, id, label, line) {
+    return { id: id, label: label, line: line, src: "wardrobe/" + hero + "/" + id + ".mp4?v=1", poster: "wardrobe/" + hero + "/" + id + "_poster.jpg?v=1" };
+  }
+  var WARDROBE = {
+    kael: {
+      a: { name: "Crimson Signature", clips: [
+        ward("kael", "a_hairwhip", "Hair whip", "Keep up, hero."),
+        ward("kael", "a_halfspin", "Half spin", "Take a good look."),
+        ward("kael", "a_behind", "From behind", "Caught you looking.")
+      ] },
+      b: { name: "Neon Couture", clips: [ward("kael", "b_lean", "Lean", "Closer. I don't bite... much."), ward("kael", "b_shimmy", "Shimmy", "Like the view?")] },
+      c: { name: "After Hours", clips: [ward("kael", "c_tease", "Tease", "Night's still young.")] }
+    },
+    sera: {
+      a: { name: "Seraph Signature", clips: [ward("sera", "a_bounce", "Bounce", "Heaven can wait.")] },
+      b: { name: "Neon Couture", clips: [ward("sera", "b_shimmy", "Shimmy", "Dance with me?")] },
+      c: { name: "After Hours", clips: [ward("sera", "c_wink", "Wink", "Stay up with me.")] }
+    },
+    lyra: {
+      a: { name: "Starlit Signature", clips: [
+        ward("lyra", "a_sway", "Sway", "Like what you see?"),
+        ward("lyra", "a_halfspin", "Half spin", "Don't look away."),
+        ward("lyra", "a_behind", "From behind", "Caught you looking.")
+      ] },
+      b: { name: "Neon Couture", clips: [
+        ward("lyra", "b_lean", "Lean", "Come a little closer..."),
+        ward("lyra", "b_sway", "Hip sway", "This one's for you.")
+      ] },
+      c: { name: "After Hours", clips: [
+        ward("lyra", "c_sway", "Sway", "Stay a while."),
+        ward("lyra", "c_lean", "Lean in", "Come closer, love."),
+        ward("lyra", "c_halfspin", "Half spin", "Turn with me.")
+      ] }
+    },
+    luma: {
+      a: { name: "Chrome Signature", clips: [
+        ward("luma", "a_sway", "Sway", "Last floor. Best view."),
+        ward("luma", "a_kiss", "Kiss", "Catch it, climber.")
+      ] },
+      b: { name: "Neon Couture", clips: [
+        ward("luma", "b_roll", "Body roll", "Watch the lights... and me."),
+        ward("luma", "b_hairtoss", "Hair toss", "Did I dazzle you?"),
+        ward("luma", "b_lookback", "Look back", "Eyes up... or don't.")
+      ] },
+      c: { name: "After Hours", clips: [
+        ward("luma", "c_behind", "From behind", "Zip me up later?"),
+        ward("luma", "c_sway", "Sway", "Stay. The city can wait."),
+        ward("luma", "c_kiss", "Kiss", "One for the road.")
+      ] }
+    }
+  };
+  var WEAR_KEY = "sirens-wardrobe-v1";
+  var wear = {};
+  var NODES = {
+    kael_a: { girl: "kael", who: "Spire", text: "The lift opens on the Crimson Lounge. Pink citylight under the glass, and Kael already watching the door.", next: "kael_b" },
+    kael_b: { girl: "kael", who: "Kael", text: "There you are, {name}. I dimmed the room so the skyline would not compete.", next: "kael_c" },
+    kael_c: { girl: "kael", who: "Kael", text: "Crimson and black. She tips her chin, amber eyes steady. The night can be yours if you ask like you mean it.", choices: [
+      { t: "Leave it dim. I am looking at you.", bond: 2, to: "kael_warm" },
+      { t: "The skyline can have a minute.", bond: 1, to: "kael_cool" }
+    ]},
+    kael_warm: { girl: "kael", who: "Kael", text: "Then look. I dressed for the door opening, not for the tourists in the glass.", next: "kael_gate" },
+    kael_cool: { girl: "kael", who: "Kael", text: "A minute is generous. Come closer before the lounge remembers it has other guests.", next: "kael_gate" },
+    kael_gate: { girl: "kael", who: "Kael", text: "Moon-pool is one floor up. Or you can keep the crimson to yourself.", choices: [
+      { t: "Stay through the quiet hour.", need: 2, to: "kael_after" },
+      { t: "Take me up.", to: "lyra_a" }
+    ]},
+    kael_after: { girl: "kael", who: "Kael", text: "After hours the glass goes private. She sits near enough that the bass lives in both of you.", next: "kael_after2" },
+    kael_after2: { girl: "kael", who: "Kael", text: "Do not tell the floors above I played favorites. The lift will wait.", choices: [
+      { t: "Ride up to Lyra.", to: "lyra_a" }
+    ]},
+    kael_lounge: { girl: "kael", who: "Kael", text: "The Crimson Lounge hums your name. She saves the corner seat and the low light.", choices: [
+      { t: "Stay a minute.", to: "kael_stay" },
+      { t: "Back to the climb.", to: "__resume" }
+    ]},
+    kael_stay: { girl: "kael", who: "Kael", text: "Good. Amber eyes, a slow smile, and no interest in sharing the hour.", next: "kael_lounge" },
+    lyra_a: { girl: "lyra", who: "Lyra", text: "The Moon-Pool Deck. Silver water, violet light, and a cyber-elf turning as if the ripple said your name.", next: "lyra_b" },
+    lyra_b: { girl: "lyra", who: "Lyra", text: "Kael sent you warm. I can tell. Sit, {name}. Emerald eyes. The city looks softer from here.", choices: [
+      { t: "Only if you stay within reach.", bond: 2, to: "lyra_warm" },
+      { t: "I will take the far edge.", bond: 1, to: "lyra_cool" }
+    ]},
+    lyra_warm: { girl: "lyra", who: "Lyra", text: "Reach is the point. She laughs, silver-lavender hair spilling, and does not move away.", next: "lyra_gate" },
+    lyra_cool: { girl: "lyra", who: "Lyra", text: "Far edges are for guests. You are already past that, even if you pretend.", next: "lyra_gate" },
+    lyra_gate: { girl: "lyra", who: "Lyra", text: "Starlight is above. The pool can also close for two.", choices: [
+      { t: "Close the deck.", need: 2, to: "lyra_after" },
+      { t: "Onward to Sera.", to: "sera_a" }
+    ]},
+    lyra_after: { girl: "lyra", who: "Lyra", text: "The pool lights drop to a private violet. She hooks a finger in your sleeve and keeps it there.", next: "lyra_after2" },
+    lyra_after2: { girl: "lyra", who: "Lyra", text: "Go on, then. I will still be the reason you look back down.", choices: [
+      { t: "Up to the suite.", to: "sera_a" }
+    ]},
+    lyra_lounge: { girl: "lyra", who: "Lyra", text: "Moon-pool light on silver hair. She glances over one bare shoulder and waits.", choices: [
+      { t: "Stay by the water.", to: "lyra_stay" },
+      { t: "Back to the climb.", to: "__resume" }
+    ]},
+    lyra_stay: { girl: "lyra", who: "Lyra", text: "Then do not hover. The deck is kinder when you mean it.", next: "lyra_lounge" },
+    sera_a: { girl: "sera", who: "Sera", text: "The Starlight Suite. Pearl, gold, and wings of soft light against the dark above the clouds.", next: "sera_b" },
+    sera_b: { girl: "sera", who: "Sera", text: "You climbed. I felt the lift change key. Come in, {name}. Shoes off. Manners optional.", choices: [
+      { t: "I came up for you, not the view.", bond: 2, to: "sera_warm" },
+      { t: "This room is unreal.", bond: 1, to: "sera_cool" }
+    ]},
+    sera_warm: { girl: "sera", who: "Sera", text: "Flatterer. Her wings ease wider, and the smile says she will allow it.", next: "sera_gate" },
+    sera_cool: { girl: "sera", who: "Sera", text: "The room is a stage. I am the reason it is warm. Try again, gently.", next: "sera_gate" },
+    sera_gate: { girl: "sera", who: "Sera", text: "The crown is the last floor. I can also keep the suite dark a little longer.", choices: [
+      { t: "Keep it dark.", need: 2, to: "sera_after" },
+      { t: "Introduce me to the crown.", to: "luma_a" }
+    ]},
+    sera_after: { girl: "sera", who: "Sera", text: "After hours she draws the star-shutters. Pearl and gold, a quieter laugh, and the winglight turned low.", next: "sera_after2" },
+    sera_after2: { girl: "sera", who: "Sera", text: "Luma is waiting at the crown. I hate to let you go. Both can be true.", choices: [
+      { t: "Up to the penthouse.", to: "luma_a" }
+    ]},
+    sera_lounge: { girl: "sera", who: "Sera", text: "Starlight folds around her like a robe she might lend you. The wings glow when you look.", choices: [
+      { t: "Linger.", to: "sera_stay" },
+      { t: "Back to the climb.", to: "__resume" }
+    ]},
+    sera_stay: { girl: "sera", who: "Sera", text: "Linger is my favorite verb. Use it again sometime.", next: "sera_lounge" },
+    luma_a: { girl: "luma", who: "Luma", text: "Floor four. The crown. You took the stairs, Ren Calder — twenty-eight, cursed arm, terrible posture. I watched every floor. You were my favorite channel.", next: "luma_b" },
+    luma_b: { girl: "luma", who: "Luma", text: "I'm Luma. Twenty-nine, chrome, and the last voice in this tower. Everyone else sang for the spire. I sing for whoever makes it to the top.", next: "luma_c" },
+    luma_c: { girl: "luma", who: "Luma", text: "Most climbers stop at the door and stare. You're staring too. Should I dim the lights, or would you rather keep the view?", choices: [
+      { t: "Keep the lights on.", bond: 5, to: "luma_c_warm" },
+      { t: "I'm here to end the song.", bond: 2, to: "luma_c_cool" }
+    ]},
+    luma_c_warm: { girl: "luma", who: "Luma", text: "Good answer. I didn't polish all this chrome for the dark.", next: "luma_d" },
+    luma_c_cool: { girl: "luma", who: "Luma", text: "So serious. Fine. End it beautifully, or don't bother.", next: "luma_d" },
+    luma_d: { girl: "luma", who: "Luma", text: "Turn around with me a moment. The city glows all the way to the horizon. I've had it to myself for three hundred years. It gets lonely up here, climber.", choices: [
+      { t: "The view's better from here.", bond: 5, to: "luma_d_warm" },
+      { t: "Lonely doesn't excuse the cages.", bond: 2, to: "luma_d_cool" }
+    ]},
+    luma_d_warm: { girl: "luma", who: "Luma", text: "Mm. You weren't looking at the city. I noticed. I notice everything.", next: "luma_e" },
+    luma_d_cool: { girl: "luma", who: "Luma", text: "Fair. The cages were tacky. I'll redecorate if you win.", next: "luma_e" },
+    luma_e: { girl: "luma", who: "Luma", text: "Here's the deal. You dance with me — sword, rings, the whole show — and if you're still standing when the music stops, the spire goes quiet. Deal?", choices: [
+      { t: "Save me the last dance.", bond: 4, to: "luma_e_warm" },
+      { t: "Let's just fight.", bond: 1, to: "luma_e_cool" }
+    ]},
+    luma_e_warm: { girl: "luma", who: "Luma", text: "Darling, it's the only dance left. Try to keep up.", next: "luma_gate" },
+    luma_e_cool: { girl: "luma", who: "Luma", text: "Fighting is dancing with worse manners. Bring the arm.", next: "luma_gate" },
+    luma_gate: { girl: "luma", who: "Luma", text: "The Spire's Voice, then After Hours. Stay for the second movement, or take the quiet and go.", choices: [
+      { t: "Stay for after hours.", need: 8, to: "luma_after" },
+      { t: "Take the quiet and go.", to: "end_cool" }
+    ]},
+    luma_after: { girl: "luma", who: "Luma", text: "Mm, second movement. I changed into something comfortable. Don't get distracted now.", next: "end_close" },
+    end_close: { girl: "luma", who: "Luma", text: "...Well. The music stopped and you're still standing. I hate how good that looks on you.", next: "end_close2" },
+    end_close2: { girl: "luma", who: "Luma", text: "The crown is yours. The song is over. But the penthouse stays open, Ren — and I make an excellent drink.", next: "end_win" },
+    end_win: { girl: "luma", who: "Luma", text: "The spire goes quiet. Luma leans on the window, city light on chrome. \"Last floor, last song, first drink. You're buying, climber. I'll pretend I'm surprised.\"", end: true, choices: [
+      { t: "Wander the floors.", to: "__free" },
+      { t: "Return to the door.", to: "__title" }
+    ]},
+    end_cool: { girl: "luma", who: "Luma", text: "The song is not over. Come back when you want the last dance.", end: true, choices: [
+      { t: "Wander the floors.", to: "__free" },
+      { t: "Return to the door.", to: "__title" }
+    ]},
+    luma_lounge: { girl: "luma", who: "Luma", text: "The penthouse stays open. Silver bob, cyan eyes, and a drink if you ask.", choices: [
+      { t: "Stay in the penthouse.", to: "luma_stay" },
+      { t: "Back to the climb.", to: "__resume" }
+    ]},
+    luma_stay: { girl: "luma", who: "Luma", text: "Stay. The city can wait.", next: "luma_lounge" }
+  };
+  var state = null;
+  var shown = "";
+  var front = 0;
+  var visToken = 0;
+  var lastAdv = 0;
+  var lastPick = 0;
+  function $(id) { return document.getElementById(id); }
+  function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] == null ? null : mem[k]; } }
+  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  function storeDel(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+  function fresh(name) {
+    return {
+      name: name || "Ren", node: "kael_a", girl: "kael", resume: "kael_a", free: false,
+      bonds: { kael: 0, lyra: 0, sera: 0, luma: 0 },
+      unlocked: { kael: true, lyra: false, sera: false, luma: false },
+      fits: { kael: "loop", lyra: "loop", sera: "loop", luma: "loop" }
+    };
+  }
+  function loadSave() {
+    try { var raw = storeGet(SAVE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function save() { if (state) storeSet(SAVE, JSON.stringify(state)); }
+  function syncViewport() {
+    var active = document.activeElement;
+    var typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+    if (!typing) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }
+  function pinAfterBlur() {
+    syncViewport();
+    [60, 200, 450, 800].forEach(function (ms) { setTimeout(syncViewport, ms); });
+  }
+  function syncBand() {
+    var hud = $("hud");
+    if (!hud) return;
+    var h = document.body.classList.contains("fullscreen") ? 0 : hud.offsetHeight;
+    document.documentElement.style.setProperty("--band", h + "px");
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { layoutMedia($("media")); });
+  }
+  var FS_KEY = "sirens-fs";
+  function setFull(on) {
+    document.body.classList.toggle("fullscreen", !!on);
+    var b = $("btnFull");
+    if (b) {
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+    }
+    if (on && $("drawer")) $("drawer").hidden = true;
+    try {
+      if (on) sessionStorage.setItem(FS_KEY, "1");
+      else sessionStorage.removeItem(FS_KEY);
+    } catch (e) {}
+    syncBand();
+  }
+  try { if (sessionStorage.getItem(FS_KEY) === "1") setFull(true); } catch (eFs) {}
+  if (window.ResizeObserver && $("hud")) new ResizeObserver(syncBand).observe($("hud"));
+  syncBand();
+  function toast(text) {
+    var el = $("toast");
+    el.hidden = false;
+    el.textContent = text;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.hidden = true; }, 1400);
+  }
+  function layer(i) { return $(i ? "layerB" : "layerA"); }
+  function arm(el, g) {
+    el.muted = true;
+    el.defaultMuted = true;
+    el.loop = true;
+    el.autoplay = true;
+    el.playsInline = true;
+    el.preload = "auto";
+    el.poster = g.poster;
+    el.setAttribute("muted", "");
+    el.setAttribute("playsinline", "");
+    el.setAttribute("webkit-playsinline", "");
+    el.setAttribute("loop", "");
+    if (el.getAttribute("src") !== g.video) el.src = g.video;
+  }
+  function whenPlaying(el) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() {
+        if (done || !(el.currentTime > 0.01)) return;
+        done = true;
+        el.removeEventListener("playing", finish);
+        el.removeEventListener("timeupdate", finish);
+        resolve(true);
+      }
+      el.addEventListener("playing", finish);
+      el.addEventListener("timeupdate", finish);
+      var p = el.play();
+      if (p && p.catch) p.catch(function () {});
+      setTimeout(function () { if (!done && el.currentTime > 0.01) finish(); }, 500);
+      setTimeout(function () {
+        if (done) return;
+        done = true;
+        resolve(el.currentTime > 0.01);
+      }, 1800);
+    });
+  }
+  function showStill(src, token) {
+    var still = $("still");
+    $("poster").src = src;
+    still.classList.add("breath");
+    still.style.opacity = "0";
+    function fade() {
+      if (token !== visToken) return;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (token !== visToken) return;
+          still.style.opacity = "1";
+          layer(0).style.opacity = "0";
+          layer(1).style.opacity = "0";
+        });
+      });
+    }
+    if (still.getAttribute("src") !== src) {
+      still.onload = fade;
+      still.src = src;
+      if (still.complete && still.naturalWidth) fade();
+    } else fade();
+    setTimeout(function () {
+      if (token !== visToken) return;
+      try { layer(0).pause(); layer(1).pause(); } catch (e) {}
+    }, 340);
+  }
+  function loadWear() {
+    try { wear = JSON.parse(storeGet(WEAR_KEY) || "{}") || {}; } catch (e) { wear = {}; }
+  }
+  function saveWear() { storeSet(WEAR_KEY, JSON.stringify(wear)); }
+  function ensureWear(girl) {
+    var book = WARDROBE[girl];
+    if (!book) return;
+    if (!wear[girl] || !book[wear[girl].outfit]) wear[girl] = { outfit: "a", clip: book.a.clips[0].id };
+    var set = book[wear[girl].outfit];
+    var found = null;
+    for (var i = 0; i < set.clips.length; i++) if (set.clips[i].id === wear[girl].clip) found = set.clips[i];
+    if (!found) { found = set.clips[0]; wear[girl].clip = found.id; }
+  }
+  function currentClip(girl) {
+    if (!WARDROBE[girl]) return null;
+    ensureWear(girl);
+    var set = WARDROBE[girl][wear[girl].outfit];
+    for (var i = 0; i < set.clips.length; i++) if (set.clips[i].id === wear[girl].clip) return set.clips[i];
+    return set.clips[0];
+  }
+  var SUBJECT = {
+    "kael:a_hairwhip": { h: 0.13 },
+    "kael:a_halfspin": { h: 0.14 },
+    "kael:a_behind": { h: 0.145 },
+    "kael:b_lean": { h: 0.12 },
+    "kael:b_shimmy": { h: 0.12 },
+    "kael:c_tease": { h: 0.0 },
+    "lyra:a_sway": { h: 0.21, tight: 1 },
+    "lyra:a_halfspin": { h: 0.26, tight: 1 },
+    "lyra:a_behind": { h: 0.26, tight: 1 },
+    "lyra:b_lean": { h: 0.22, tight: 1 },
+    "lyra:b_sway": { h: 0.27, tight: 1 },
+    "lyra:c_sway": { h: 0.32, tight: 1 },
+    "lyra:c_lean": { h: 0.21, tight: 1 },
+    "lyra:c_halfspin": { h: 0.30, tight: 1 },
+    "sera:a_bounce": { h: 0.25, tight: 1 },
+    "sera:b_shimmy": { h: 0.07 },
+    "sera:c_wink": { h: 0.075 },
+    "luma:a_sway": { h: 0.07, tight: 1 },
+    "luma:a_kiss": { h: 0.02, tight: 1 },
+    "luma:b_roll": { h: 0.08, tight: 1 },
+    "luma:b_hairtoss": { h: 0.08, tight: 1 },
+    "luma:b_lookback": { h: 0.06, tight: 1 },
+    "luma:c_behind": { h: 0.06, tight: 1 },
+    "luma:c_sway": { h: 0.07, tight: 1 },
+    "luma:c_kiss": { h: 0.05, tight: 1 }
+  };
+  function focusFrac(bw, bh, iw, ih, head) {
+    var s0 = Math.max(bw / iw, bh / ih);
+    var rh = ih * s0;
+    if (rh <= bh + 1) return 0;
+    var den = bh - rh;
+    function pFor(frac) { return (frac * bh - head * rh) / den; }
+    var pMax = pFor(0.03);
+    var p = Math.min(pFor(0.05), pMax);
+    if (p < 0) p = 0;
+    if (p > pMax) p = pMax;
+    if (p > 1) p = 0;
+    var headY = den * p + head * rh;
+    if (headY < 0.03 * bh) p = 0;
+    return p;
+  }
+  function layoutTight(media, bw, bh, iw, ih, head) {
+    media.classList.add("tight");
+    var margin = 0.04;
+    var span = 1 - head;
+    if (span < 0.2) span = 0.2;
+    var s = Math.max(bw / iw, bh / ih, (bh * (1 - margin)) / (ih * span));
+    var srcTop = head * ih - (margin * bh) / s;
+    var maxTop = ih - bh / s;
+    if (maxTop < 0) maxTop = 0;
+    if (srcTop < 0) srcTop = 0;
+    if (srcTop > maxTop) srcTop = maxTop;
+    media.style.setProperty("--fw", (iw * s).toFixed(2) + "px");
+    media.style.setProperty("--fh", (ih * s).toFixed(2) + "px");
+    media.style.setProperty("--ty", ((-srcTop) * s).toFixed(2) + "px");
+  }
+  function layoutMedia(media) {
+    if (!media) return;
+    var head = parseFloat(media.dataset.head || "0.1");
+    var iw = parseFloat(media.dataset.iw || "720");
+    var ih = parseFloat(media.dataset.ih || "1280");
+    var r = media.getBoundingClientRect();
+    if (r.height < 40 || r.width < 40) return;
+    if (media.dataset.tight === "1") {
+      layoutTight(media, r.width, r.height, iw, ih, head);
+      return;
+    }
+    media.classList.remove("tight");
+    var p = focusFrac(r.width, r.height, iw, ih, head);
+    media.style.setProperty("--fy", (p * 100).toFixed(2) + "%");
+  }
+  function applyFocus(girl, clip) {
+    var media = $("media");
+    if (!media) return;
+    var key = girl + ":" + (clip ? clip.id : "loop");
+    var s = SUBJECT[key] || { h: 0.1 };
+    media.dataset.head = s.h;
+    media.dataset.iw = "720";
+    media.dataset.ih = "1280";
+    if (s.tight) media.dataset.tight = "1";
+    else delete media.dataset.tight;
+    layoutMedia(media);
+  }
+  function showVisual(girl) {
+    var g = GIRLS[girl];
+    var mode = (state.fits && state.fits[girl]) || "loop";
+    var clip = mode === "loop" ? currentClip(girl) : null;
+    applyFocus(girl, clip);
+    var useVideo = mode === "loop" && !!(clip || g.video);
+    var key = girl + ":" + (clip ? clip.id : (useVideo ? "loop" : "still"));
+    if (key === shown) return;
+    shown = key;
+    if (clip) whisper(clip.line);
+    var token = ++visToken;
+    if (!useVideo) { showStill(g.still, token); return; }
+    var next = layer(1 - front);
+    var prev = layer(front);
+    var look = { video: clip ? clip.src : g.video, poster: clip ? clip.poster : g.poster };
+    $("poster").src = look.poster;
+    arm(next, look);
+    whenPlaying(next).then(function () {
+      if (token !== visToken) return;
+      next.style.zIndex = "3";
+      prev.style.zIndex = "2";
+      requestAnimationFrame(function () {
+        next.style.opacity = "1";
+        prev.style.opacity = "0";
+        $("still").style.opacity = "0";
+      });
+      setTimeout(function () {
+        if (token !== visToken) return;
+        try { if (prev !== next) prev.pause(); } catch (e) {}
+        front = 1 - front;
+      }, 340);
+    });
+  }
+  function preload() {
+    var box = $("preload");
+    ORDER.forEach(function (k) {
+      if (!GIRLS[k].video) return;
+      var v = document.createElement("video");
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      v.setAttribute("playsinline", "");
+      v.setAttribute("webkit-playsinline", "");
+      v.src = GIRLS[k].video;
+      v.load();
+      box.appendChild(v);
+      var book = WARDROBE[k];
+      if (!book) return;
+      ["a", "b", "c"].forEach(function (id) {
+        book[id].clips.forEach(function (c) {
+          var w = document.createElement("video");
+          w.muted = true;
+          w.playsInline = true;
+          w.preload = "auto";
+          w.setAttribute("playsinline", "");
+          w.setAttribute("webkit-playsinline", "");
+          w.src = c.src;
+          w.load();
+          box.appendChild(w);
+        });
+      });
+    });
+  }
+  function say(text) { return String(text || "").replace(/\{name\}/g, state.name || "Ren"); }
+  function isSide(id) { return /_lounge$|_stay$/.test(id || "") || id === "end_close" || id === "end_cool"; }
+  function render(n) {
+    $("nameplate").textContent = n.who || "";
+    $("nameplate").style.color = GIRLS[n.girl] ? GIRLS[n.girl].color : "var(--gold)";
+    $("line").textContent = say(n.text);
+    paintWear(n.girl);
+    var box = $("choices");
+    box.innerHTML = "";
+    var bond = state.bonds[n.girl] || 0;
+    var opts = (n.choices || []).filter(function (c) { return !c.need || bond >= c.need; });
+    document.body.classList.toggle("choosing", opts.length > 0);
+    $("next").hidden = opts.length > 0 || !!n.end && !opts.length;
+    opts.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.textContent = c.t;
+      b.addEventListener("pointerup", function (e) {
+        if (e.stopPropagation) e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+        pick(c);
+      });
+      box.appendChild(b);
+    });
+    if (n.end && !opts.length) $("next").hidden = true;
+  }
+  function go(id) {
+    var n = NODES[id];
+    if (!n) return;
+    state.node = id;
+    state.girl = n.girl;
+    state.unlocked[n.girl] = true;
+    if (!isSide(id)) state.resume = id;
+    showVisual(n.girl);
+    render(n);
+    if (id === "luma_a") toast("Dodge the rings. Stay off the neon marks.");
+    save();
+    if (!$("drawer").hidden) paintDrawer();
+  }
+  function pick(c) {
+    var now = Date.now();
+    if (now - lastPick < 250) return;
+    lastPick = now;
+    if (c.bond) state.bonds[state.girl] = (state.bonds[state.girl] || 0) + c.bond;
+    if (c.to === "__resume") { go(state.resume || "kael_a"); return; }
+    if (c.to === "__title") { showTitle(); return; }
+    if (c.to === "__free") {
+      state.free = true;
+      ORDER.forEach(function (k) { state.unlocked[k] = true; });
+      go("kael_lounge");
+      return;
+    }
+    go(c.to);
+  }
+  function advance() {
+    if (document.body.classList.contains("fullscreen")) return;
+    var n = NODES[state.node];
+    if (!n || (n.choices && n.choices.length) || n.end) return;
+    if (n.next) go(n.next);
+  }
+  function paintDrawer() {
+    var d = $("drawer");
+    d.innerHTML = "";
+    function addLab(text) {
+      var p = document.createElement("div");
+      p.className = "lab";
+      p.textContent = text;
+      d.appendChild(p);
+    }
+    function addBtn(text, fn, opts) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = text;
+      if (opts && opts.on) b.className = "on";
+      if (opts && opts.dis) b.disabled = true;
+      b.addEventListener("pointerup", function (e) {
+        if (e.stopPropagation) e.stopPropagation();
+        if (e.cancelable && !b.disabled) e.preventDefault();
+        if (b.disabled) return;
+        var now = Date.now();
+        if (now - lastPick < 250) return;
+        lastPick = now;
+        fn();
+      });
+      d.appendChild(b);
+    }
+    addLab("SUITES");
+    ORDER.forEach(function (k) {
+      var open = state.free || state.unlocked[k];
+      addBtn(GIRLS[k].floor, function () { jumpGirl(k); }, { dis: !open, on: state.girl === k });
+    });
+    addBtn(state.free ? "Free Lounge on" : "Free Lounge", function () {
+      state.free = true;
+      ORDER.forEach(function (k) { state.unlocked[k] = true; });
+      save();
+      paintDrawer();
+      toast("All four floors are open.");
+    }, { on: !!state.free });
+    addLab("OUTFIT");
+    var fit = state.fits[state.girl] || "loop";
+    addBtn("After-Hours", function () { setFit("loop"); }, { on: fit === "loop" });
+    addBtn("Cyber-Couture", function () { setFit("couture"); }, { on: fit === "couture" });
+    addLab("FILE");
+    addBtn("Save", function () { save(); toast("Saved."); });
+    addBtn("Reset", function () { storeDel(SAVE); state = fresh($("you").value.trim() || "Ren"); shown = ""; showTitle(); toast("Cleared."); });
+    var back = document.createElement("a");
+    back.href = "../lounge/";
+    back.textContent = "Back to the Lounge";
+    d.appendChild(back);
+  }
+  function setFit(mode) {
+    state.fits[state.girl] = mode;
+    shown = "";
+    showVisual(state.girl);
+    save();
+    paintDrawer();
+  }
+  function jumpGirl(k) {
+    if (!state.free && !state.unlocked[k]) return;
+    if (!isSide(state.node)) state.resume = state.node;
+    $("drawer").hidden = true;
+    go(k + "_lounge");
+  }
+  function whisper(text) {
+    var el = $("whisper");
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.add("on");
+    clearTimeout(whisper._t);
+    whisper._t = setTimeout(function () { el.classList.remove("on"); }, 3500);
+  }
+  function paintWear(girl) {
+    var el = $("wear");
+    if (!el) return;
+    if (!girl || !WARDROBE[girl] || $("box").hidden) { el.hidden = true; return; }
+    ensureWear(girl);
+    el.hidden = false;
+    var book = WARDROBE[girl];
+    var out = $("wearOut");
+    out.innerHTML = "";
+    ["a", "b", "c"].forEach(function (id) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = wear[girl].outfit === id ? "on" : "";
+      b.textContent = book[id].name;
+      b.setAttribute("data-outfit", id);
+      out.appendChild(b);
+    });
+    var set = book[wear[girl].outfit];
+    var act = $("wearAct");
+    act.innerHTML = "";
+    if (set.clips.length < 2) { act.hidden = true; return; }
+    act.hidden = false;
+    set.clips.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = wear[girl].clip === c.id ? "on" : "";
+      b.textContent = c.label;
+      b.setAttribute("data-clip", c.id);
+      act.appendChild(b);
+    });
+  }
+  function showTitle() {
+    document.body.classList.remove("playing", "choosing");
+    $("title").hidden = false;
+    $("wear").hidden = true;
+    $("box").hidden = true;
+    $("spark").hidden = true;
+    $("drawer").hidden = true;
+    $("btnCont").hidden = !loadSave();
+    shown = "";
+    showStill(GIRLS.kael.poster, ++visToken);
+  }
+  function begin(fromSave) {
+    var typed = ($("you").value || "").trim() || "Ren";
+    $("you").blur();
+    setTimeout(function () {
+      if (fromSave && loadSave()) state = loadSave();
+      else state = fresh(typed);
+      state.name = state.name || typed;
+      if (!fromSave) state.name = typed;
+      $("title").hidden = true;
+      $("box").hidden = false;
+      $("spark").hidden = false;
+      document.body.classList.add("playing");
+      shown = "";
+      go(state.node || "kael_a");
+      syncViewport();
+      syncBand();
+      [100, 300, 600, 900].forEach(function (ms) { setTimeout(syncViewport, ms); });
+    }, 80);
+  }
+  function boot() {
+    document.documentElement.dataset.unlocked = "1";
+    loadWear();
+    preload();
+    syncViewport();
+    document.addEventListener("focusout", pinAfterBlur, true);
+    window.addEventListener("resize", function () { syncViewport(); syncBand(); });
+    window.addEventListener("orientationchange", syncViewport);
+    window.addEventListener("pageshow", function () { syncViewport(); syncBand(); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+    document.addEventListener("pointerup", function () {
+      [0, 1].forEach(function (i) {
+        var v = layer(i);
+        if ((v.currentSrc || v.getAttribute("src")) && v.paused && parseFloat(getComputedStyle(v).opacity) > 0.4) {
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+      });
+    }, true);
+    $("wear").addEventListener("pointerup", function (e) {
+      if (e.stopPropagation) e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+      var btn = e.target.closest ? e.target.closest("button") : null;
+      if (!btn || !state || !state.girl) return;
+      var now = Date.now();
+      if (now - lastPick < 400) return;
+      lastPick = now;
+      var girl = state.girl;
+      ensureWear(girl);
+      var book = WARDROBE[girl];
+      var outfit = btn.getAttribute("data-outfit");
+      var clipId = btn.getAttribute("data-clip");
+      if (outfit) {
+        wear[girl].outfit = outfit;
+        wear[girl].clip = book[outfit].clips[0].id;
+      } else if (clipId) {
+        wear[girl].clip = clipId;
+      } else return;
+      if (state.fits) state.fits[girl] = "loop";
+      saveWear();
+      var clip = currentClip(girl);
+      shown = "";
+      showVisual(girl);
+      paintWear(girl);
+      if (clip) whisper(clip.line);
+    });
+    $("box").addEventListener("pointerup", function (e) {
+      if (document.body.classList.contains("fullscreen")) return;
+      if (e.target.closest && (e.target.closest(".choice") || e.target.closest("#wear") || e.target.closest("#btnFull"))) return;
+      var now = Date.now();
+      if (now - lastAdv < 250) return;
+      lastAdv = now;
+      if (document.body.classList.contains("choosing")) return;
+      if (e.cancelable) e.preventDefault();
+      advance();
+    });
+    var lastFull = 0;
+    $("btnFull").addEventListener("pointerup", function (e) {
+      var now = Date.now();
+      if (now - lastFull < 250) return;
+      lastFull = now;
+      if (e.stopPropagation) e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+      setFull(!document.body.classList.contains("fullscreen"));
+    });
+    var lastSpark = 0;
+    $("spark").addEventListener("pointerup", function (e) {
+      var now = Date.now();
+      if (now - lastSpark < 250) return;
+      lastSpark = now;
+      if (e.cancelable) e.preventDefault();
+      var d = $("drawer");
+      d.hidden = !d.hidden;
+      if (!d.hidden) paintDrawer();
+    });
+    $("titleForm").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      begin(false);
+    });
+    $("btnCont").addEventListener("pointerup", function (e) {
+      if (e.cancelable) e.preventDefault();
+      begin(true);
+    });
+    $("btnCont").hidden = !loadSave();
+    showTitle();
+  }
+  if (document.documentElement.dataset.unlocked === "1") { boot(); }
+  var form = $("lockForm");
+  var pw = $("lockPw");
+  var show = $("lockShow");
+  var err = $("lockErr");
+  var age = $("lockAge");
+  if (show) show.addEventListener("click", function () {
+    var on = pw.type === "password";
+    pw.type = on ? "text" : "password";
+    show.textContent = on ? "Hide" : "Show";
+  });
+  function hex(buf) {
+    var b = new Uint8Array(buf), o = "";
+    for (var i = 0; i < b.length; i++) o += b[i].toString(16).padStart(2, "0");
+    return o;
+  }
+  function same(a, b) {
+    if (a.length !== b.length) return false;
+    var n = 0;
+    for (var i = 0; i < a.length; i++) n |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return n === 0;
+  }
+  function sha256hex(ascii) {
+    function rr(n, x) { return (x >>> n) | (x << (32 - n)); }
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var bytes = unescape(encodeURIComponent(ascii)), len = bytes.length, bits = len * 8, pad = ((len + 9 + 63) >> 6) << 6, w = new Uint8Array(pad), i;
+    for (i = 0; i < len; i++) w[i] = bytes.charCodeAt(i);
+    w[len] = 0x80;
+    var dv = new DataView(w.buffer);
+    dv.setUint32(pad - 4, bits >>> 0, false);
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19], W = new Uint32Array(64);
+    for (var off = 0; off < pad; off += 64) {
+      for (var t = 0; t < 16; t++) W[t] = dv.getUint32(off + t * 4, false);
+      for (t = 16; t < 64; t++) {
+        var s0 = rr(7, W[t - 15]) ^ rr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+        var s1 = rr(17, W[t - 2]) ^ rr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rr(6, e) ^ rr(11, e) ^ rr(25, e);
+        var ch = (e & f) ^ ((~e) & g);
+        var t1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+        var S0 = rr(2, a) ^ rr(13, a) ^ rr(22, a);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var out = "";
+    for (i = 0; i < 8; i++) out += ("00000000" + H[i].toString(16)).slice(-8);
+    return out;
+  }
+  function passHash(text) {
+    try {
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(hex).catch(function () { return sha256hex(text); });
+      }
+    } catch (e) {}
+    return Promise.resolve(sha256hex(text));
+  }
+  if (form && document.documentElement.dataset.unlocked !== "1") {
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!age.checked) { err.hidden = false; err.textContent = "Confirm you are 18 or older."; return; }
+      passHash(SALT + pw.value).then(function (got) {
+        if (!same(got, HASH)) { err.hidden = false; err.textContent = "That password is not right."; return; }
+        pw.blur();
+        [100, 300, 600, 900].forEach(function (ms) { setTimeout(syncViewport, ms); });
+        setTimeout(function () {
+          try { localStorage.setItem(KEY, "1"); } catch (e) {}
+          try { sessionStorage.setItem(KEY, "1"); } catch (e2) {}
+          pw.value = "";
+          boot();
+          syncViewport();
+        }, 80);
+      });
+    });
+  }
+  window.addEventListener("resize", function () { syncViewport(); syncBand(); });
+  window.addEventListener("orientationchange", syncViewport);
+  window.addEventListener("pageshow", function () { syncViewport(); syncBand(); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+  document.addEventListener("focusout", pinAfterBlur, true);
+  syncViewport();
+})();
+</script>
+</body>
+</html>

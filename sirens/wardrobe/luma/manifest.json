@@ -1,0 +1,118 @@
+{
+  "heroine": "luma",
+  "wave": 1,
+  "spec": {
+    "size": "720x1280",
+    "fps": 24,
+    "codec": "h264 High yuv420p CRF21 +faststart",
+    "audio": false
+  },
+  "outfits": [
+    {
+      "id": "a",
+      "name": "Chrome Signature",
+      "still": "outfit_a.jpg",
+      "desc": "Liquid-chrome pearl-silver full-length catsuit with a high collar and faint cyan seam lines, mirror-polished and fully opaque from collar to ankle.",
+      "clips": [
+        {
+          "id": "a_sway",
+          "file": "a_sway.mp4",
+          "poster": "a_sway_poster.jpg",
+          "duration": 5.75,
+          "action": "Lively hip sway, shoulders rolling, head tilt and a playful wink",
+          "whisper": "Last floor. Best view.",
+          "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
+          "sha256": "af2393bc7ded700f2be29774dfd67a21af0c7d245b9f2a2542c498c725fd5ab3"
+        },
+        {
+          "id": "a_kiss",
+          "file": "a_kiss.mp4",
+          "poster": "a_kiss_poster.jpg",
+          "duration": 5.75,
+          "action": "Leans toward the camera and blows a kiss, palm opening to the viewer",
+          "whisper": "Catch it, climber.",
+          "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
+          "sha256": "55ddb623353b9f4432e10ca43e87089d2781eaaa47dbe0859d0abef699c62e0a"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Neon Couture",
+      "variant": "Obsidian Neon",
+      "still": "outfit_b.jpg",
+      "desc": "High-gloss obsidian-black cyber-couture bodysuit with glowing cyan neon seams, high collar, zip front open to the stomach, side-waist cut-outs and boy-cut short legs with neon hems over glossy black thigh-high boots.",
+      "clips": [
+        {
+          "id": "b_roll",
+          "file": "b_roll.mp4",
+          "poster": "b_roll_poster.jpg",
+          "duration": 5.75,
+          "action": "Slow sultry body roll from chest to hips with a confident smile while the cyan seams glow",
+          "whisper": "Watch the lights... and me.",
+          "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
+          "sha256": "5b9424fc20bd316a0ad0c440b501dc3ef592861896bf746437371c61b78279d2"
+        },
+        {
+          "id": "b_hairtoss",
+          "file": "b_hairtoss.mp4",
+          "poster": "b_hairtoss_poster.jpg",
+          "duration": 5.25,
+          "action": "Head toss that swings her silver bob out and back (stays in frame), then hands to hips",
+          "whisper": "Did I dazzle you?",
+          "loop": "palindrome of source frames 1-64 (first 2.7s), seamless",
+          "sha256": "34414acc4b80a19ba2f4f1c75be6a00a2cdffbf27ddf8d147a2190ea79214cce"
+        },
+        {
+          "id": "b_lookback",
+          "file": "b_lookback.mp4",
+          "poster": "b_lookback_poster.jpg",
+          "duration": 5.92,
+          "action": "Turns to a three-quarter back view, hip pop, teasing look back over the shoulder (full seat coverage)",
+          "whisper": "Eyes up... or don't.",
+          "loop": "palindrome of source frames 1-72 (first 3.0s), seamless",
+          "sha256": "a5b6da338aac37c61053fe933d8fcda5f17b5b9648d2bdb8b709b4c57d28271c"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "After Hours",
+      "variant": "Graphite Halter",
+      "still": "outfit_c.jpg",
+      "desc": "Graphite-black satin plunging halter romper with an open back, thin silver chain belt and loose high-waisted satin shorts; bare shoulders and arms.",
+      "clips": [
+        {
+          "id": "c_behind",
+          "file": "c_behind.mp4",
+          "poster": "c_behind_poster.jpg",
+          "duration": 5.92,
+          "action": "Slow half spin to show the open back of the romper, then a sultry look back over her shoulder (full seat coverage)",
+          "whisper": "Zip me up later?",
+          "loop": "palindrome of source frames 1-72 (first 3.0s), seamless",
+          "sha256": "fb519552daa1b7a99c7cbfbc5992f8a80a713f87fcfcdbbc1b2a89db4239a709"
+        },
+        {
+          "id": "c_sway",
+          "file": "c_sway.mp4",
+          "poster": "c_sway_poster.jpg",
+          "duration": 5.75,
+          "action": "Slow sensual sway in satin with a soft wink",
+          "whisper": "Stay. The city can wait.",
+          "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
+          "sha256": "cd2b4422cf987705270c0c2ae744b238c14ca8a6d012e7affcfddff22bb5e63f"
+        },
+        {
+          "id": "c_kiss",
+          "file": "c_kiss.mp4",
+          "poster": "c_kiss_poster.jpg",
+          "duration": 5.75,
+          "action": "Leans in, blows a kiss, then a little wave goodbye",
+          "whisper": "One for the road.",
+          "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
+          "sha256": "20efb330332c7ede700ff84e5520c1bf63aaeb84c75b49ccfc3fe5ea0841c865"
+        }
+      ]
+    }
+  ]
+}
