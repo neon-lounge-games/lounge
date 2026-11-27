@@ -2,22 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<script>
-(function(){
-  function fit(){
-    var vv=window.visualViewport,h=vv&&vv.height?vv.height:(window.innerHeight||0),top=vv?(vv.offsetTop||0):0,root=document.documentElement;
-    if(h>0)root.style.setProperty("--app-h",Math.round(h)+"px");
-    root.style.setProperty("--app-top",Math.round(top)+"px");
-    var screenH=window.screen&&window.screen.height?window.screen.height:0,standalone=false;
-    try{standalone=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);}catch(e){}
-    root.style.setProperty("--sb",(standalone||(screenH&&h&&Math.abs(h-screenH)<48))?"env(safe-area-inset-bottom, 0px)":"0px");
-  }
-  addEventListener("resize",fit);addEventListener("orientationchange",fit);addEventListener("pageshow",fit);
-  if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit);}
-  fit();setTimeout(fit,150);setTimeout(fit,450);
-})();
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,22 +10,21 @@
 <script>try{if(localStorage.getItem("neon-stories-unlock")==="1")document.documentElement.dataset.unlocked="1";}catch(e){}</script>
 <title>Lanternveil · Director</title>
 <style>
-  :root{--gold:#e7c98a;--line:rgba(231,201,138,.4);--app-h:100dvh;--app-top:0px;--sb:env(safe-area-inset-bottom, 0px)}
+  :root{--gold:#e7c98a;--line:rgba(231,201,138,.4);--sb:0px}
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;width:100%;height:var(--app-h, 100dvh);max-height:var(--app-h, 100dvh);background:#100e0c}
-  html{overflow:hidden}
-  body{position:fixed;top:var(--app-top, 0px);left:0;right:0;width:100%;height:var(--app-h, 100dvh);transform:translateZ(0);overflow:hidden;overscroll-behavior:none;color:#f6f1e6;font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#100e0c;overflow:hidden;overscroll-behavior:none}
+  body{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;color:#f6f1e6;font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
   input{font-size:16px}
   button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   [hidden]{display:none !important}
-  #stage{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;overflow:hidden;background:#100e0c}
-  #media{position:absolute;top:0;left:0;right:0;bottom:var(--band,128px);overflow:hidden}
+  #stage{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;overflow:hidden;background:#100e0c}
+  #media{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   #fit{position:absolute;inset:0}
   #poster,#layerA,#layerB{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center var(--fy, 16%);background:#100e0c}
   #layerA,#layerB{opacity:0;z-index:1;transform-origin:center top;will-change:opacity,transform}
   #poster{z-index:0}
   #veil{position:absolute;left:0;right:0;bottom:0;height:14%;z-index:5;pointer-events:none;background:linear-gradient(transparent, rgba(16,14,12,.45))}
-  #band{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;background:#100e0c;padding:4px 8px calc(var(--sb, 0px) + 4px)}
+  #band{position:relative;flex:0 0 auto;z-index:6;margin:0;background:#100e0c;padding:4px 8px 6px}
   #dock{position:relative;left:auto;transform:none;bottom:auto;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:stretch;width:100%;max-width:100%}
   #dock .row{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:nowrap}
   #rowWho{align-self:center;width:auto;max-width:100%}
@@ -176,19 +160,7 @@
   var whisperTimer = 0;
   function $(id) { return document.getElementById(id); }
   function layer(i) { return $(i ? "layerB" : "layerA"); }
-  function fitApp() {
-    var vv = window.visualViewport;
-    var h = vv && vv.height ? vv.height : (window.innerHeight || 0);
-    var top = vv ? (vv.offsetTop || 0) : 0;
-    var root = document.documentElement;
-    if (h > 0) root.style.setProperty("--app-h", Math.round(h) + "px");
-    root.style.setProperty("--app-top", Math.round(top) + "px");
-    var screenH = window.screen && window.screen.height ? window.screen.height : 0;
-    var standalone = false;
-    try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)); } catch (e) {}
-    var full = !!(screenH && h && Math.abs(h - screenH) < 48);
-    root.style.setProperty("--sb", (standalone || full) ? "env(safe-area-inset-bottom, 0px)" : "0px");
-  }
+  function fitApp() {}
   function syncViewport() {
     fitApp();
     var active = document.activeElement;

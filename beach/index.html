@@ -2,22 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<script>
-(function(){
-  function fit(){
-    var vv=window.visualViewport,h=vv&&vv.height?vv.height:(window.innerHeight||0),top=vv?(vv.offsetTop||0):0,root=document.documentElement;
-    if(h>0)root.style.setProperty("--app-h",Math.round(h)+"px");
-    root.style.setProperty("--app-top",Math.round(top)+"px");
-    var screenH=window.screen&&window.screen.height?window.screen.height:0,standalone=false;
-    try{standalone=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);}catch(e){}
-    root.style.setProperty("--sb",(standalone||(screenH&&h&&Math.abs(h-screenH)<48))?"env(safe-area-inset-bottom, 0px)":"0px");
-  }
-  addEventListener("resize",fit);addEventListener("orientationchange",fit);addEventListener("pageshow",fit);
-  if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit);}
-  fit();setTimeout(fit,150);setTimeout(fit,450);
-})();
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,8 +19,8 @@
     --glass:rgba(6,22,30,.86); --au:#f0c36a; --mi:#ff9ec4; --ce:#7ec8ff; --sa:#ff7a68;
   }
   *{box-sizing:border-box}
-  html{height:var(--app-h, 100%);overflow:hidden}
-  body{position:relative;min-height:var(--app-h, 100%);height:var(--app-h, 100%);margin:0;overflow:hidden;overscroll-behavior:none;
+  html{height:100%;overflow:hidden}
+  body{position:relative;min-height:0;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;
     background:var(--bg);color:var(--ink);
     font:500 17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
     touch-action:manipulation;-webkit-text-size-adjust:100%;
@@ -45,7 +30,7 @@
   input{user-select:text;-webkit-user-select:text}
   button,.choice,.place{cursor:pointer;touch-action:manipulation;min-height:48px}
   [hidden]{display:none !important}
-  #stage,#fade{position:absolute;top:0;left:0;width:100%;height:var(--app-h, 100dvh)}
+  #stage,#fade{position:absolute;top:0;left:0;width:100%;height:100%}
   #stage{z-index:0;background:#042028;overflow:hidden}
   #bgImg,#cgImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
   #loops{position:absolute;inset:0;z-index:2;pointer-events:none}
@@ -60,8 +45,8 @@
   body[data-screen="map"] #toast,body[data-screen="ending"] #toast,body[data-screen="title"] #toast{top:calc(10px + env(safe-area-inset-top));bottom:auto}
   #toast.show{opacity:1;transform:translate(-50%,0)}
   #crash{position:fixed;z-index:90;left:8px;right:8px;bottom:calc(8px + var(--sb, 0px));max-height:34dvh;overflow:auto;padding:8px 10px;border-radius:10px;background:#3a1020;color:#ffd0d8;font:600 12px/1.35 ui-monospace,monospace;white-space:pre-wrap}
-  .screen{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:8;overflow:auto;-webkit-overflow-scrolling:touch;
-    padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + var(--sb, 0px)) calc(16px + env(safe-area-inset-left));
+  .screen{position:fixed;inset:0;width:100%;height:auto;z-index:8;overflow:auto;-webkit-overflow-scrolling:touch;
+    padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left));
     display:flex;flex-direction:column;justify-content:flex-end}
   .panel{width:min(560px,100%);margin:0 auto;padding:16px 16px 14px;border-radius:24px;background:rgba(4,22,28,.78);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
   #gate{background:linear-gradient(180deg,rgba(4,16,20,.15),rgba(4,16,20,.72))}
@@ -106,7 +91,7 @@
   .meter[data-meter="mika"] i{background:linear-gradient(90deg,#8a3060,var(--mi))}
   .meter[data-meter="celeste"] i{background:linear-gradient(90deg,#1a5080,var(--ce))}
   .meter[data-meter="sable"] i{background:linear-gradient(90deg,#7a2820,var(--sa))}
-  #scene{position:absolute;top:0;left:0;width:100%;height:var(--app-h, 100dvh);z-index:5;display:block;pointer-events:auto;touch-action:manipulation;cursor:pointer;background:transparent;padding:0;overflow:hidden}
+  #scene{position:absolute;top:0;left:0;width:100%;height:100%;z-index:5;display:block;pointer-events:auto;touch-action:manipulation;cursor:pointer;background:transparent;padding:0;overflow:hidden}
   #hud{position:absolute;left:0;right:0;top:0;z-index:7;display:flex;flex-direction:column;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 0;pointer-events:none}
   #hud .btn,#hud .meters{pointer-events:auto}
   .hud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -163,7 +148,7 @@
   @media (max-height:700px){
     h1{font-size:42px}
     .cast img{height:18vh}
-    #box{min-height:calc(36dvh + var(--sb, 0px))}
+    #box{min-height:0}
   }
   @media (hover:hover){
     .choice:hover,.place:hover,.fit:hover,.gal:hover{border-color:var(--gold)}
@@ -172,10 +157,9 @@
     #fade,#toast{transition:none}
     .btn:active,.choice:active,.place:active{transform:none}
   }
-  :root{--topbar:0px;--dock:15%;--vidband:20%;--side:42vw;--band:0px;--zoom:1.32;--lift:-4%;--app-h:100dvh;--app-top:0px;--sb:env(safe-area-inset-bottom, 0px)}
-  html,body{margin:0;padding:0;width:100%;height:var(--app-h, 100dvh);max-height:var(--app-h, 100dvh)}
-  html{overflow:hidden}
-  body{position:fixed;top:var(--app-top, 0px);left:0;right:0;width:100%;height:var(--app-h, 100dvh);transform:translateZ(0);overflow:hidden;overscroll-behavior:none}
+  :root{--topbar:0px;--dock:15%;--vidband:20%;--side:42vw;--band:0px;--zoom:1.32;--lift:-4%;--sb:0px}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;overflow:hidden;overscroll-behavior:none}
   #stage,#scene{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;overflow:hidden}
   #stage{bottom:var(--band,0px)}
   .meters,#mapActions,#hud{display:none !important}
@@ -200,7 +184,7 @@
   #loops{left:0;right:0;top:0;bottom:0;width:100%;height:100%}
   #bgImg,#cgImg{left:0;right:0;top:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;transform:none}
   #loops video,#loopPoster{left:0;right:0;top:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:center var(--fy, 20%);transform:none}
-  #box{position:fixed;left:0;right:0;bottom:0;min-height:0;height:auto;max-height:none;z-index:8;margin:0;padding:4px 8px calc(var(--sb, 0px) + 4px);overflow:visible;background:#071820;border-radius:16px 16px 0 0}
+  #box{position:fixed;left:0;right:0;bottom:0;min-height:0;height:auto;max-height:none;z-index:8;margin:0;padding:4px 8px 6px;overflow:visible;background:#071820;border-radius:16px 16px 0 0}
   body.choosing #box{height:auto;min-height:0;max-height:62%;overflow:auto;background:#071820}
   .dlg{height:auto;max-height:100%;overflow:hidden}
   body.choosing .dlg{height:auto;max-height:34dvh;overflow:hidden;background:transparent}
@@ -516,7 +500,7 @@ window.addEventListener('error', function (e) {
     s.src = "story.js?v=16";
     s.onload = function () {
       var e = document.createElement("script");
-      e.src = "engine.js?v=21";
+      e.src = "engine.js?v=22";
       document.body.appendChild(e);
     };
     s.onerror = function () {
@@ -592,19 +576,7 @@ window.addEventListener('error', function (e) {
     } catch (e) {}
     return Promise.resolve(sha256hex(text));
   }
-  function fitApp() {
-    var vv = window.visualViewport;
-    var h = vv && vv.height ? vv.height : (window.innerHeight || 0);
-    var top = vv ? (vv.offsetTop || 0) : 0;
-    var root = document.documentElement;
-    if (h > 0) root.style.setProperty("--app-h", Math.round(h) + "px");
-    root.style.setProperty("--app-top", Math.round(top) + "px");
-    var screenH = window.screen && window.screen.height ? window.screen.height : 0;
-    var standalone = false;
-    try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)); } catch (e) {}
-    var full = !!(screenH && h && Math.abs(h - screenH) < 48);
-    root.style.setProperty("--sb", (standalone || full) ? "env(safe-area-inset-bottom, 0px)" : "0px");
-  }
+  function fitApp() {}
   function syncViewport() {
     fitApp();
     var active = document.activeElement;

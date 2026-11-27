@@ -82,19 +82,7 @@
   }
   function saveMeta() { saveJSON(META_KEY, meta); }
   function saveSettings() { saveJSON(SET_KEY, settings); }
-  function fitApp() {
-    var vv = window.visualViewport;
-    var h = vv && vv.height ? vv.height : (window.innerHeight || 0);
-    var top = vv ? (vv.offsetTop || 0) : 0;
-    var root = document.documentElement;
-    if (h > 0) root.style.setProperty('--app-h', Math.round(h) + 'px');
-    root.style.setProperty('--app-top', Math.round(top) + 'px');
-    var screenH = window.screen && window.screen.height ? window.screen.height : 0;
-    var standalone = false;
-    try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) {}
-    var full = !!(screenH && h && Math.abs(h - screenH) < 48);
-    root.style.setProperty('--sb', (standalone || full) ? 'env(safe-area-inset-bottom, 0px)' : '0px');
-  }
+  function fitApp() {}
   function syncViewport() {
     fitApp();
     const active = document.activeElement;

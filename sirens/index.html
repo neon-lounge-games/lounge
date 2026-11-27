@@ -2,22 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<script>
-(function(){
-  function fit(){
-    var vv=window.visualViewport,h=vv&&vv.height?vv.height:(window.innerHeight||0),top=vv?(vv.offsetTop||0):0,root=document.documentElement;
-    if(h>0)root.style.setProperty("--app-h",Math.round(h)+"px");
-    root.style.setProperty("--app-top",Math.round(top)+"px");
-    var screenH=window.screen&&window.screen.height?window.screen.height:0,standalone=false;
-    try{standalone=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);}catch(e){}
-    root.style.setProperty("--sb",(standalone||(screenH&&h&&Math.abs(h-screenH)<48))?"env(safe-area-inset-bottom, 0px)":"0px");
-  }
-  addEventListener("resize",fit);addEventListener("orientationchange",fit);addEventListener("pageshow",fit);
-  if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit);}
-  fit();setTimeout(fit,150);setTimeout(fit,450);
-})();
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,17 +13,16 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2307040e'/%3E%3Cpath fill='%23e7b0ff' d='M8 1l1.1 3.2H12L9.6 6.2 10.5 9.5 8 7.8 5.5 9.5 6.4 6.2 4 4.2h2.9z'/%3E%3C/svg%3E">
 <style>
   :root{--ink:#f7f1ea;--dim:#cbbcd4;--gold:#f0c27a;--line:rgba(231,176,255,.38);--glass:rgba(10,6,16,.9);
-    --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom, 0px);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--band:96px;--app-h:100dvh;--app-top:0px}
+    --st:env(safe-area-inset-top);--sb:0px;--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--band:0px}
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;width:100%;height:var(--app-h, 100dvh);max-height:var(--app-h, 100dvh);background:#07040e}
-  html{overflow:hidden}
-  body{position:fixed;top:var(--app-top, 0px);left:0;right:0;bottom:auto;width:100%;height:var(--app-h, 100dvh);transform:translateZ(0);overflow:hidden;overscroll-behavior:none;color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#07040e;overflow:hidden;overscroll-behavior:none}
+  body{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
   button,input{font:inherit;color:inherit}
   input{font-size:16px}
   button{cursor:pointer;touch-action:manipulation}
   [hidden]{display:none !important}
-  #stage{position:absolute;top:0;right:0;bottom:0;left:0;width:auto;height:auto;overflow:hidden;background:#07040e}
-  #media{position:absolute;top:0;left:0;right:0;bottom:var(--band,96px);overflow:hidden}
+  #stage{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;background:#07040e}
+  #media{position:absolute;inset:0;overflow:hidden}
   #poster,#layerA,#layerB,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center var(--fy, 18%);background:#07040e}
   #veil{position:absolute;left:0;right:0;bottom:0;height:16%;z-index:5;pointer-events:none;background:linear-gradient(transparent, rgba(7,4,14,.5))}
   #layerA,#layerB,#still{opacity:0;transition:opacity .3s ease}
@@ -52,7 +36,7 @@
   body.playing #btnFull{display:flex}
   body:not(.fullscreen) #btnFull .ic-close,body.fullscreen #btnFull .ic-open{display:none}
   body.fullscreen{--band:0px}
-  body.fullscreen #hud,body.fullscreen #drawer,body.fullscreen #spark,body.fullscreen #veil{display:none !important}
+  body.fullscreen #hud,body.fullscreen #drawer,body.fullscreen #spark,body.fullscreen #veil,body:not(.playing) #hud{display:none !important}
   #fit{position:absolute;left:0;top:0;width:100%;height:100%}
   #media.tight #fit{left:50%;top:var(--ty,0px);width:var(--fw,100%);height:var(--fh,100%);transform:translateX(-50%)}
   #media.tight #poster,#media.tight #layerA,#media.tight #layerB,#media.tight #still{object-fit:fill;object-position:center center}
@@ -61,7 +45,7 @@
   #drawer button.on{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
   #drawer button:disabled{opacity:.38}
   #drawer .lab{margin:4px 2px 0;color:var(--gold);font:800 10px/1 system-ui;letter-spacing:.12em}
-  #hud{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;gap:4px;margin:0;background:rgb(16 8 16 / .92);padding:4px 8px calc(var(--sb, 0px) + 4px) 8px;border-radius:16px 16px 0 0;border-top:1px solid rgba(231,176,255,.28)}
+  #hud{position:relative;flex:0 0 auto;z-index:6;display:flex;flex-direction:column;gap:4px;margin:0;width:100%;background:rgb(16 8 16 / .92);padding:4px 8px 6px;border-radius:16px 16px 0 0;border-top:1px solid rgba(231,176,255,.28)}
   #box{position:relative;z-index:6;height:auto;overflow:visible;padding:0;background:transparent}
   .dlg{position:relative;height:auto;padding:0;background:transparent}
   #nameplate{margin:0;font:800 12px/1.1 system-ui}
@@ -79,7 +63,7 @@
   body.choosing #choices{display:flex}
   body.choosing #next{display:none}
   .choice{min-height:32px;width:100%;text-align:left;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(20,10,28,.92);font-size:13px;line-height:1.15}
-  #title,#lock{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(max(var(--sb), 12px) + 10px) calc(16px + var(--sl))}
+  #title,#lock{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(16px + var(--st)) calc(16px + var(--sr)) 16px calc(16px + var(--sl))}
   #lock{z-index:80;background:#07040e}
   html:not([data-unlocked]) body > :not(#lock){display:none !important}
   html[data-unlocked] #lock{display:none !important}
@@ -142,6 +126,7 @@
   </form>
 </section>
 <div id="drawer" hidden></div>
+</div>
 <div id="hud">
 <div id="wear" hidden>
   <div id="wearOut" class="wear-row"></div>
@@ -155,7 +140,6 @@
     <div id="choices"></div>
     <button type="button" id="next">Next</button>
   </div>
-</div>
 </div>
 </div>
 <div id="toast" hidden></div>
@@ -363,21 +347,7 @@
     try { var raw = storeGet(SAVE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
   function save() { if (state) storeSet(SAVE, JSON.stringify(state)); }
-  function fitApp() {
-    var vv = window.visualViewport;
-    var h = vv && vv.height ? vv.height : (window.innerHeight || 0);
-    var top = vv ? (vv.offsetTop || 0) : 0;
-    var root = document.documentElement;
-    if (h > 0) root.style.setProperty("--app-h", Math.round(h) + "px");
-    root.style.setProperty("--app-top", Math.round(top) + "px");
-    var screenH = window.screen && window.screen.height ? window.screen.height : 0;
-    var standalone = false;
-    try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)); } catch (e) {}
-    var full = !!(screenH && h && Math.abs(h - screenH) < 48);
-    root.style.setProperty("--sb", (standalone || full) ? "env(safe-area-inset-bottom, 0px)" : "0px");
-  }
   function syncViewport() {
-    fitApp();
     var active = document.activeElement;
     var typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
     if (!typing) {
@@ -1011,6 +981,59 @@
   syncViewport();
   setTimeout(function () { syncViewport(); syncBand(); }, 150);
   setTimeout(function () { syncViewport(); syncBand(); }, 450);
+})();
+</script>
+<script>
+(function () {
+  if (!/[?&]debug=1(?:&|$)/.test(location.search)) return;
+  var probes = document.createElement("div");
+  probes.id = "vvprobes";
+  probes.setAttribute("aria-hidden", "true");
+  probes.innerHTML = '<i id="p-st"></i><i id="p-sb"></i><i id="p-vh"></i><i id="p-svh"></i><i id="p-lvh"></i><i id="p-dvh"></i>';
+  var box = document.createElement("pre");
+  box.id = "vvdebug";
+  var css = document.createElement("style");
+  css.textContent = "#vvprobes{position:absolute;left:-9999px;top:0;width:0;height:0;overflow:visible;pointer-events:none}#vvprobes i{display:block;width:1px}#p-st{padding-top:env(safe-area-inset-top,0px)}#p-sb{padding-bottom:env(safe-area-inset-bottom,0px)}#p-vh{height:100vh}#p-svh{height:100svh}#p-lvh{height:100lvh}#p-dvh{height:100dvh}#vvdebug{position:fixed;z-index:200;top:4px;left:4px;right:4px;max-height:46%;overflow:auto;margin:0;padding:4px 6px;background:#061006;color:#c6ff6a;border:1px solid #c6ff6a;font:10px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;pointer-events:none}";
+  document.head.appendChild(css);
+  document.body.appendChild(probes);
+  document.body.appendChild(box);
+  function n(v) { return Math.round(parseFloat(v) || 0); }
+  function read() {
+    var vv = window.visualViewport;
+    var hud = document.getElementById("hud");
+    var br = hud ? hud.getBoundingClientRect() : null;
+    var body = document.body.getBoundingClientRect();
+    var standalone = false;
+    try { standalone = !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches); } catch (e) {}
+    box.textContent = [
+      "ih " + window.innerHeight + "  iw " + window.innerWidth,
+      "clientH " + document.documentElement.clientHeight,
+      "vv.h " + (vv ? n(vv.height) : "-") + "  offTop " + (vv ? n(vv.offsetTop) : "-") + "  pageTop " + (vv ? n(vv.pageTop) : "-"),
+      "screen " + (screen.height || 0) + "  avail " + (screen.availHeight || 0) + "  dpr " + (window.devicePixelRatio || 1),
+      "safeT " + n(getComputedStyle(document.getElementById("p-st")).paddingTop) + "  safeB " + n(getComputedStyle(document.getElementById("p-sb")).paddingBottom),
+      "vh " + document.getElementById("p-vh").offsetHeight + "  svh " + document.getElementById("p-svh").offsetHeight + "  lvh " + document.getElementById("p-lvh").offsetHeight + "  dvh " + document.getElementById("p-dvh").offsetHeight,
+      "bodyH " + n(body.height) + "  bodyBottom " + n(body.bottom),
+      "bandBottom " + (br ? n(br.bottom) : "-") + "  bandH " + (br ? n(br.height) : "-"),
+      "scrollH " + document.body.scrollHeight + "  scrollY " + n(window.scrollY || 0),
+      "standalone " + standalone,
+      navigator.userAgent
+    ].join("\n");
+  }
+  window.addEventListener("resize", read);
+  window.addEventListener("scroll", read);
+  window.addEventListener("orientationchange", read);
+  window.addEventListener("pageshow", read);
+  if (window.ResizeObserver) {
+    var hud = document.getElementById("hud");
+    if (hud) new ResizeObserver(read).observe(hud);
+  }
+  if (window.visualViewport) {
+    visualViewport.addEventListener("resize", read);
+    visualViewport.addEventListener("scroll", read);
+  }
+  read();
+  setTimeout(read, 150);
+  setTimeout(read, 450);
 })();
 </script>
 </body>
