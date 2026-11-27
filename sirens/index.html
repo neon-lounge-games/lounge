@@ -51,9 +51,9 @@
   .dlg{position:relative;height:auto;padding:0;background:transparent}
   #nameplate{margin:0;font:800 12px/1.1 system-ui}
   #line{margin:1px 64px 0 0;font:500 13px/1.25 system-ui}
-  #wear{display:flex;flex-direction:column;gap:4px;margin:0 0 2px}
+  #wear{display:flex;flex-direction:column;gap:4px;margin:0 0 2px;min-width:0;max-width:100%}
   #wear[hidden]{display:none !important}
-  .wear-row{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
+  .wear-row{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
   .wear-row::-webkit-scrollbar{display:none}
   .wear-row button{flex:0 0 auto;min-height:26px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:rgba(10,6,16,.55);color:var(--gold);font:700 11px/1 system-ui}
   .wear-row button.on{background:linear-gradient(180deg,#f3ddb0,#c9964a);color:#24180c;border-color:transparent}
@@ -178,7 +178,14 @@
       c: { name: "After Hours", clips: [
         ward("sera", "c_sway", "Sway", "Can't sleep either?"),
         ward("sera", "c_halfspin", "Half spin", "Help me with the laces?"),
-        ward("sera", "c_kiss", "Kiss", "Catch it, darling.")
+        ward("sera", "c_kiss", "Kiss", "Catch it, darling."),
+        ward("sera", "c_armsit", "Arm sit", "Sit with me a while?"),
+        ward("sera", "c_window", "Window", "The city never sleeps... neither do I."),
+        ward("sera", "c_braid", "Braid", "Want to help me untangle it?"),
+        ward("sera", "c_walk", "Walk", "Come closer."),
+        ward("sera", "c_kneel", "Kneel", "Are you going to just watch?"),
+        ward("sera", "c_candle", "Candle", "Make a wish... I already did."),
+        ward("sera", "c_high", "High angle", "Down here, handsome.")
       ] }
     },
     lyra: {
@@ -489,6 +496,13 @@
     "sera:c_sway": { h: 0.12, tight: 1 },
     "sera:c_halfspin": { h: 0.12, tight: 1 },
     "sera:c_kiss": { h: 0.12, tight: 1 },
+    "sera:c_armsit": { h: 0.12, tight: 1 },
+    "sera:c_window": { h: 0.12, tight: 1 },
+    "sera:c_braid": { h: 0.08, tight: 1 },
+    "sera:c_walk": { h: 0.12, tight: 1 },
+    "sera:c_kneel": { h: 0.12, tight: 1 },
+    "sera:c_candle": { h: 0.08, tight: 1 },
+    "sera:c_high": { h: 0.12, tight: 1 },
     "luma:a_sway": { h: 0.07, tight: 1 },
     "luma:a_kiss": { h: 0.02, tight: 1 },
     "luma:b_roll": { h: 0.08, tight: 1 },
