@@ -22,7 +22,7 @@
           "action": "Lively hip sway, shoulders rolling, head tilt and a playful wink",
           "whisper": "Last floor. Best view.",
           "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
-          "sha256": "af2393bc7ded700f2be29774dfd67a21af0c7d245b9f2a2542c498c725fd5ab3"
+          "sha256": "b5a1ee0e2876067854764a615ebc98d01befe13cb3dcb07c0f0aafee1c8cafcd"
         },
         {
           "id": "a_kiss",
@@ -32,7 +32,7 @@
           "action": "Leans toward the camera and blows a kiss, palm opening to the viewer",
           "whisper": "Catch it, climber.",
           "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
-          "sha256": "55ddb623353b9f4432e10ca43e87089d2781eaaa47dbe0859d0abef699c62e0a"
+          "sha256": "d31a5c47133c78c5851b6f26a216bdab05a2b7f77d804b9b637074f7b3da4696"
         }
       ]
     },
@@ -51,7 +51,7 @@
           "action": "Slow sultry body roll from chest to hips with a confident smile while the cyan seams glow",
           "whisper": "Watch the lights... and me.",
           "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
-          "sha256": "5b9424fc20bd316a0ad0c440b501dc3ef592861896bf746437371c61b78279d2"
+          "sha256": "158b71b482386f81fff807b258ef314c56b92a2c047d1985196bc80617e728b0"
         },
         {
           "id": "b_hairtoss",
@@ -60,18 +60,18 @@
           "duration": 5.25,
           "action": "Head toss that swings her silver bob out and back (stays in frame), then hands to hips",
           "whisper": "Did I dazzle you?",
-          "loop": "palindrome of source frames 1-64 (first 2.7s), seamless",
-          "sha256": "34414acc4b80a19ba2f4f1c75be6a00a2cdffbf27ddf8d147a2190ea79214cce"
+          "loop": "palindrome of source frames 1-64 (first 2.7s) with 10-frame xfade, seamless",
+          "sha256": "36c7753d379fc2bafad8db1d951354e43ca848824ae76cbec3d8524d37cbcee4"
         },
         {
           "id": "b_lookback",
           "file": "b_lookback.mp4",
           "poster": "b_lookback_poster.jpg",
-          "duration": 5.92,
+          "duration": 6.92,
           "action": "Turns to a three-quarter back view, hip pop, teasing look back over the shoulder (full seat coverage)",
           "whisper": "Eyes up... or don't.",
-          "loop": "palindrome of source frames 1-72 (first 3.0s), seamless",
-          "sha256": "a5b6da338aac37c61053fe933d8fcda5f17b5b9648d2bdb8b709b4c57d28271c"
+          "loop": "palindrome of source frames 1-84 (first 3.5s), seamless",
+          "sha256": "3c4c326ecd0e9ec97d820151537e9087014573b6a6459969371c67f988bf0c4a"
         }
       ]
     },
@@ -86,11 +86,11 @@
           "id": "c_behind",
           "file": "c_behind.mp4",
           "poster": "c_behind_poster.jpg",
-          "duration": 5.92,
+          "duration": 6.92,
           "action": "Slow half spin to show the open back of the romper, then a sultry look back over her shoulder (full seat coverage)",
           "whisper": "Zip me up later?",
-          "loop": "palindrome of source frames 1-72 (first 3.0s), seamless",
-          "sha256": "fb519552daa1b7a99c7cbfbc5992f8a80a713f87fcfcdbbc1b2a89db4239a709"
+          "loop": "palindrome of source frames 1-84 (first 3.5s), seamless",
+          "sha256": "ba2e25180a2d285b7ac8f88654debfe44e57ef4466c4872097cbc957ba8a2ab5"
         },
         {
           "id": "c_sway",
@@ -106,11 +106,11 @@
           "id": "c_kiss",
           "file": "c_kiss.mp4",
           "poster": "c_kiss_poster.jpg",
-          "duration": 5.75,
+          "duration": 5.42,
           "action": "Leans in, blows a kiss, then a little wave goodbye",
           "whisper": "One for the road.",
-          "loop": "palindrome of source frames 1-70 (first 2.9s), seamless",
-          "sha256": "20efb330332c7ede700ff84e5520c1bf63aaeb84c75b49ccfc3fe5ea0841c865"
+          "loop": "palindrome of source frames 1-66 (first 2.75s), seamless",
+          "sha256": "145d0eb268b2e34efd13307aa73a45952df55402ce1c8a44d112514c74839702"
         }
       ]
     }
