@@ -3,6 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<script>
+(function(){
+  function fit(){
+    var vv=window.visualViewport,h=vv&&vv.height?vv.height:(window.innerHeight||0),top=vv?(vv.offsetTop||0):0,root=document.documentElement;
+    if(h>0)root.style.setProperty("--app-h",Math.round(h)+"px");
+    root.style.setProperty("--app-top",Math.round(top)+"px");
+    var screenH=window.screen&&window.screen.height?window.screen.height:0,standalone=false;
+    try{standalone=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);}catch(e){}
+    root.style.setProperty("--sb",(standalone||(screenH&&h&&Math.abs(h-screenH)<48))?"env(safe-area-inset-bottom, 0px)":"0px");
+  }
+  addEventListener("resize",fit);addEventListener("orientationchange",fit);addEventListener("pageshow",fit);
+  if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit);}
+  fit();setTimeout(fit,150);setTimeout(fit,450);
+})();
+</script>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,11 +25,11 @@
 <script>try{if(localStorage.getItem("neon-stories-unlock")==="1")document.documentElement.dataset.unlocked="1";}catch(e){}</script>
 <title>Lanternveil · Director</title>
 <style>
-  :root{--gold:#e7c98a;--line:rgba(231,201,138,.4)}
+  :root{--gold:#e7c98a;--line:rgba(231,201,138,.4);--app-h:100dvh;--app-top:0px;--sb:env(safe-area-inset-bottom, 0px)}
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;width:100%;height:100%;height:-webkit-fill-available;height:100svh;height:100dvh;background:#100e0c}
+  html,body{margin:0;padding:0;width:100%;height:var(--app-h, 100dvh);max-height:var(--app-h, 100dvh);background:#100e0c}
   html{overflow:hidden}
-  body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;color:#f6f1e6;font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
+  body{position:fixed;top:var(--app-top, 0px);left:0;right:0;width:100%;height:var(--app-h, 100dvh);transform:translateZ(0);overflow:hidden;overscroll-behavior:none;color:#f6f1e6;font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
   input{font-size:16px}
   button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   [hidden]{display:none !important}
@@ -25,7 +40,7 @@
   #layerA,#layerB{opacity:0;z-index:1;transform-origin:center top;will-change:opacity,transform}
   #poster{z-index:0}
   #veil{position:absolute;left:0;right:0;bottom:0;height:14%;z-index:5;pointer-events:none;background:linear-gradient(transparent, rgba(16,14,12,.45))}
-  #band{position:absolute;left:0;right:0;bottom:0;z-index:6;margin:0;background:#100e0c;padding:4px 8px calc(max(env(safe-area-inset-bottom, 0px), 8px) + 4px)}
+  #band{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;background:#100e0c;padding:4px 8px calc(var(--sb, 0px) + 4px)}
   #dock{position:relative;left:auto;transform:none;bottom:auto;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:stretch;width:100%;max-width:100%}
   #dock .row{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:nowrap}
   #rowWho{align-self:center;width:auto;max-width:100%}
@@ -40,7 +55,7 @@
   #whisper.on{opacity:1;max-height:2.6em;padding-top:2px}
   #pill{position:fixed;z-index:28;left:50%;top:calc(env(safe-area-inset-top, 0px) + 68px);transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(16,12,10,.55);border:1px solid var(--line);color:var(--gold);font:700 12px/1 system-ui;letter-spacing:.06em}
   html:not([data-unlocked]) body > :not(#lock){display:none !important}
-  #lock{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:#100e0c}
+  #lock{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + var(--sb, 0px));background:#100e0c}
   html[data-unlocked] #lock{display:none !important}
   #lock .panel{width:min(560px,100%);margin:0 auto;padding:18px;border-radius:28px;background:rgba(16,12,10,.92);border:1px solid var(--line)}
   #lock h1{margin:0;font:italic 42px/1 Georgia,serif}
@@ -72,8 +87,8 @@
   <div id="media" data-who="aelith">
     <div id="fit">
       <img id="poster" alt="" src="director/idle_stand_poster.jpg?v=2">
-      <video id="layerA" muted autoplay playsinline webkit-playsinline preload="auto"></video>
-      <video id="layerB" muted autoplay playsinline webkit-playsinline preload="auto"></video>
+      <video id="layerA" muted autoplay playsinline webkit-playsinline preload="none"></video>
+      <video id="layerB" muted autoplay playsinline webkit-playsinline preload="none"></video>
     </div>
     <div id="veil"></div>
   </div>
@@ -161,7 +176,21 @@
   var whisperTimer = 0;
   function $(id) { return document.getElementById(id); }
   function layer(i) { return $(i ? "layerB" : "layerA"); }
+  function fitApp() {
+    var vv = window.visualViewport;
+    var h = vv && vv.height ? vv.height : (window.innerHeight || 0);
+    var top = vv ? (vv.offsetTop || 0) : 0;
+    var root = document.documentElement;
+    if (h > 0) root.style.setProperty("--app-h", Math.round(h) + "px");
+    root.style.setProperty("--app-top", Math.round(top) + "px");
+    var screenH = window.screen && window.screen.height ? window.screen.height : 0;
+    var standalone = false;
+    try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)); } catch (e) {}
+    var full = !!(screenH && h && Math.abs(h - screenH) < 48);
+    root.style.setProperty("--sb", (standalone || full) ? "env(safe-area-inset-bottom, 0px)" : "0px");
+  }
   function syncViewport() {
+    fitApp();
     var active = document.activeElement;
     var typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
     if (!typing) {
@@ -178,26 +207,11 @@
     setTimeout(syncViewport, 800);
   }
   function heroine() { return CAST[who]; }
-  function preload(id) {
-    var box = $("preload");
-    box.innerHTML = "";
-    function add(set) {
-      Object.keys(set.clips).forEach(function (k) {
-        var v = document.createElement("video");
-        v.muted = true;
-        v.playsInline = true;
-        v.preload = "auto";
-        v.setAttribute("playsinline", "");
-        v.setAttribute("webkit-playsinline", "");
-        v.src = set.clips[k].src;
-        v.load();
-        box.appendChild(v);
-      });
-    }
-    add(CAST[id]);
-    setTimeout(function () {
-      Object.keys(CAST).forEach(function (name) { if (name !== id) add(CAST[name]); });
-    }, 40);
+  function preload() {}
+  function release(el) {
+    try { el.pause(); } catch (e) {}
+    el.removeAttribute("src");
+    try { el.load(); } catch (e2) {}
   }
   function whisper(text) {
     var el = $("whisper");
@@ -237,7 +251,7 @@
     el.loop = !!clip.loop;
     el.autoplay = true;
     el.playsInline = true;
-    el.preload = "auto";
+    el.preload = "metadata";
     el.playbackRate = 1;
     el.setAttribute("muted", "");
     el.setAttribute("playsinline", "");
@@ -342,7 +356,7 @@
       return paintFade(next, prev, ms, ease, glide).then(function () { return true; });
     }).then(function (shown) {
       if (my !== token || !shown) return;
-      try { if (prev !== next) prev.pause(); } catch (e) {}
+      if (prev !== next) release(prev);
       next.style.transform = "none";
       front = 1 - front;
     });
@@ -440,7 +454,7 @@
     pose = "stand";
     liveAction = "";
     whisper(CAST[id].hello);
-    preload(id);
+    preload();
     busy = true;
     paint();
     crossfade(CAST[id].clips.stand, "cast", { fromStart: true }).then(function () {
@@ -450,7 +464,7 @@
   }
   function boot() {
     document.documentElement.dataset.unlocked = "1";
-    preload(who);
+    preload();
     paint();
     applyFocus();
     if (window.ResizeObserver) new ResizeObserver(syncBand).observe(document.getElementById("band"));
@@ -469,7 +483,12 @@
     window.addEventListener("resize", function () { syncViewport(); syncBand(); });
     window.addEventListener("orientationchange", syncViewport);
     window.addEventListener("pageshow", function () { syncViewport(); syncBand(); });
-    if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+      window.visualViewport.addEventListener("scroll", function () { syncViewport(); syncBand(); });
+    }
+    setTimeout(function () { syncViewport(); syncBand(); }, 150);
+    setTimeout(function () { syncViewport(); syncBand(); }, 450);
     var pressX = 0;
     $("dock").addEventListener("pointerdown", function (e) { pressX = e.clientX || 0; });
     $("dock").addEventListener("pointerup", function (e) {
@@ -491,6 +510,16 @@
     whisper(heroine().hello);
     crossfade(heroine().clips.stand, "seam", { fromStart: true });
   }
+  window.addEventListener("resize", function () { syncViewport(); syncBand(); });
+  window.addEventListener("orientationchange", syncViewport);
+  window.addEventListener("pageshow", function () { syncViewport(); syncBand(); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+    window.visualViewport.addEventListener("scroll", function () { syncViewport(); syncBand(); });
+  }
+  syncViewport();
+  setTimeout(function () { syncViewport(); syncBand(); }, 150);
+  setTimeout(function () { syncViewport(); syncBand(); }, 450);
   if (document.documentElement.dataset.unlocked === "1") { boot(); return; }
   var form = $("lockForm");
   var pw = $("lockPw");

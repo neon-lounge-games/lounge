@@ -3,6 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<script>
+(function(){
+  function fit(){
+    var vv=window.visualViewport,h=vv&&vv.height?vv.height:(window.innerHeight||0),top=vv?(vv.offsetTop||0):0,root=document.documentElement;
+    if(h>0)root.style.setProperty("--app-h",Math.round(h)+"px");
+    root.style.setProperty("--app-top",Math.round(top)+"px");
+    var screenH=window.screen&&window.screen.height?window.screen.height:0,standalone=false;
+    try{standalone=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);}catch(e){}
+    root.style.setProperty("--sb",(standalone||(screenH&&h&&Math.abs(h-screenH)<48))?"env(safe-area-inset-bottom, 0px)":"0px");
+  }
+  addEventListener("resize",fit);addEventListener("orientationchange",fit);addEventListener("pageshow",fit);
+  if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit);}
+  fit();setTimeout(fit,150);setTimeout(fit,450);
+})();
+</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,11 +25,12 @@
 <script>try{if(localStorage.getItem("neon-stories-unlock")==="1")document.documentElement.dataset.unlocked="1";}catch(e){}</script>
 <title>The Lounge</title>
 <style>
-  :root{--ink:#f6efe6;--dim:#cbbbaa;--gold:#e7c98a;--line:rgba(231,201,138,.45)}
+  :root{--ink:#f6efe6;--dim:#cbbbaa;--gold:#e7c98a;--line:rgba(231,201,138,.45);--app-h:100dvh;--app-top:0px;--sb:env(safe-area-inset-bottom, 0px)}
   *{box-sizing:border-box}
-  html{height:var(--app-h, 100%);overflow:hidden}
-  body{position:relative;min-height:var(--app-h, 100%);height:var(--app-h, 100%);margin:0;overflow:hidden;overscroll-behavior:none;background:#140e12;color:var(--ink);font:500 17px/1.45 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
-  main{max-width:520px;height:100%;margin:0 auto;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+  html,body{margin:0;padding:0;width:100%;height:var(--app-h, 100dvh);max-height:var(--app-h, 100dvh);background:#140e12}
+  html{overflow:hidden}
+  body{position:fixed;top:var(--app-top, 0px);left:0;right:0;width:100%;height:var(--app-h, 100dvh);transform:translateZ(0);overflow:hidden;overscroll-behavior:none;color:var(--ink);font:500 17px/1.45 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
+  main{position:fixed;left:0;right:0;bottom:0;top:0;max-width:520px;height:auto;margin:0 auto;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(var(--sb, 0px) + 12px)}
   input,textarea{font-size:16px}
   h1{margin:0;font:italic 46px/1 Georgia,serif}
   .sub{letter-spacing:.18em;font:800 12px/1 system-ui;color:var(--gold);margin:8px 0 0}
@@ -65,6 +81,47 @@
   var SALT = "063edc75bd4b4e1301828dec7215c277";
   var HASH = "11b89436d8911e64c493f89db68f014d5ed19db80d319f78e92fab7f8179f6f9";
   function open() { document.documentElement.dataset.unlocked = "1"; }
+  function fitApp() {
+    var vv = window.visualViewport;
+    var h = vv && vv.height ? vv.height : (window.innerHeight || 0);
+    var top = vv ? (vv.offsetTop || 0) : 0;
+    var root = document.documentElement;
+    if (h > 0) root.style.setProperty("--app-h", Math.round(h) + "px");
+    root.style.setProperty("--app-top", Math.round(top) + "px");
+    var screenH = window.screen && window.screen.height ? window.screen.height : 0;
+    var standalone = false;
+    try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)); } catch (e) {}
+    var full = !!(screenH && h && Math.abs(h - screenH) < 48);
+    root.style.setProperty("--sb", (standalone || full) ? "env(safe-area-inset-bottom, 0px)" : "0px");
+  }
+  function syncViewport() {
+    fitApp();
+    var active = document.activeElement;
+    var typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+    if (!typing) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }
+  function pinAfterBlur() {
+    syncViewport();
+    setTimeout(syncViewport, 60);
+    setTimeout(syncViewport, 200);
+    setTimeout(syncViewport, 450);
+    setTimeout(syncViewport, 800);
+  }
+  document.addEventListener("focusout", pinAfterBlur, true);
+  window.addEventListener("resize", syncViewport);
+  window.addEventListener("orientationchange", syncViewport);
+  window.addEventListener("pageshow", syncViewport);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewport);
+    window.visualViewport.addEventListener("scroll", syncViewport);
+  }
+  syncViewport();
+  setTimeout(syncViewport, 150);
+  setTimeout(syncViewport, 450);
   if (document.documentElement.dataset.unlocked === "1") return;
   var form = document.getElementById("lockForm");
   var pw = document.getElementById("lockPw");
@@ -130,30 +187,6 @@
     } catch (e) {}
     return Promise.resolve(sha256hex(text));
   }
-  function syncViewport() {
-    var active = document.activeElement;
-    var typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
-    if (!typing) {
-      var vh = Math.max(window.innerHeight || 0, window.visualViewport ? Math.round(window.visualViewport.height) : 0);
-      if (vh > 0) document.documentElement.style.setProperty("--app-h", vh + "px");
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }
-  }
-  function pinAfterBlur() {
-    syncViewport();
-    setTimeout(syncViewport, 60);
-    setTimeout(syncViewport, 200);
-    setTimeout(syncViewport, 450);
-    setTimeout(syncViewport, 800);
-  }
-  document.addEventListener("focusout", pinAfterBlur, true);
-  window.addEventListener("resize", syncViewport);
-  window.addEventListener("orientationchange", syncViewport);
-  window.addEventListener("pageshow", syncViewport);
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", syncViewport);
-  syncViewport();
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (!age.checked) {

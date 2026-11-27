@@ -3,6 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<script>
+(function(){
+  function fit(){
+    var vv=window.visualViewport,h=vv&&vv.height?vv.height:(window.innerHeight||0),top=vv?(vv.offsetTop||0):0,root=document.documentElement;
+    if(h>0)root.style.setProperty("--app-h",Math.round(h)+"px");
+    root.style.setProperty("--app-top",Math.round(top)+"px");
+    var screenH=window.screen&&window.screen.height?window.screen.height:0,standalone=false;
+    try{standalone=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);}catch(e){}
+    root.style.setProperty("--sb",(standalone||(screenH&&h&&Math.abs(h-screenH)<48))?"env(safe-area-inset-bottom, 0px)":"0px");
+  }
+  addEventListener("resize",fit);addEventListener("orientationchange",fit);addEventListener("pageshow",fit);
+  if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit);}
+  fit();setTimeout(fit,150);setTimeout(fit,450);
+})();
+</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,16 +28,16 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2307040e'/%3E%3Cpath fill='%23e7b0ff' d='M8 1l1.1 3.2H12L9.6 6.2 10.5 9.5 8 7.8 5.5 9.5 6.4 6.2 4 4.2h2.9z'/%3E%3C/svg%3E">
 <style>
   :root{--ink:#f7f1ea;--dim:#cbbcd4;--gold:#f0c27a;--line:rgba(231,176,255,.38);--glass:rgba(10,6,16,.9);
-    --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--band:96px}
+    --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom, 0px);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--band:96px;--app-h:100dvh;--app-top:0px}
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;width:100%;height:100%;height:-webkit-fill-available;height:100svh;height:100dvh;background:#07040e}
+  html,body{margin:0;padding:0;width:100%;height:var(--app-h, 100dvh);max-height:var(--app-h, 100dvh);background:#07040e}
   html{overflow:hidden}
-  body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  body{position:fixed;top:var(--app-top, 0px);left:0;right:0;bottom:auto;width:100%;height:var(--app-h, 100dvh);transform:translateZ(0);overflow:hidden;overscroll-behavior:none;color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
   button,input{font:inherit;color:inherit}
   input{font-size:16px}
   button{cursor:pointer;touch-action:manipulation}
   [hidden]{display:none !important}
-  #stage{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;overflow:hidden;background:#07040e}
+  #stage{position:absolute;top:0;right:0;bottom:0;left:0;width:auto;height:auto;overflow:hidden;background:#07040e}
   #media{position:absolute;top:0;left:0;right:0;bottom:var(--band,96px);overflow:hidden}
   #poster,#layerA,#layerB,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center var(--fy, 18%);background:#07040e}
   #veil{position:absolute;left:0;right:0;bottom:0;height:16%;z-index:5;pointer-events:none;background:linear-gradient(transparent, rgba(7,4,14,.5))}
@@ -46,7 +61,7 @@
   #drawer button.on{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
   #drawer button:disabled{opacity:.38}
   #drawer .lab{margin:4px 2px 0;color:var(--gold);font:800 10px/1 system-ui;letter-spacing:.12em}
-  #hud{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;gap:4px;margin:0;background:rgb(16 8 16 / .92);padding:4px 8px calc(max(var(--sb), 8px) + 4px) 8px;border-radius:16px 16px 0 0;border-top:1px solid rgba(231,176,255,.28)}
+  #hud{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;gap:4px;margin:0;background:rgb(16 8 16 / .92);padding:4px 8px calc(var(--sb, 0px) + 4px) 8px;border-radius:16px 16px 0 0;border-top:1px solid rgba(231,176,255,.28)}
   #box{position:relative;z-index:6;height:auto;overflow:visible;padding:0;background:transparent}
   .dlg{position:relative;height:auto;padding:0;background:transparent}
   #nameplate{margin:0;font:800 12px/1.1 system-ui}
@@ -104,8 +119,8 @@
   <div id="media">
     <div id="fit">
       <img id="poster" alt="" src="video/kael_poster.jpg?v=1">
-      <video id="layerA" muted autoplay loop playsinline webkit-playsinline preload="auto"></video>
-      <video id="layerB" muted autoplay loop playsinline webkit-playsinline preload="auto"></video>
+      <video id="layerA" muted autoplay loop playsinline webkit-playsinline preload="none"></video>
+      <video id="layerB" muted autoplay loop playsinline webkit-playsinline preload="none"></video>
       <img id="still" alt="">
     </div>
     <div id="veil"></div>
@@ -160,7 +175,7 @@
   };
   var ORDER = ["kael", "lyra", "sera", "luma"];
   function ward(hero, id, label, line) {
-    return { id: id, label: label, line: line, src: "wardrobe/" + hero + "/" + id + ".mp4?v=1", poster: "wardrobe/" + hero + "/" + id + "_poster.jpg?v=1" };
+    return { id: id, label: label, line: line, src: "wardrobe/" + hero + "/" + id + ".mp4?v=2", poster: "wardrobe/" + hero + "/" + id + "_poster.jpg?v=2" };
   }
   var WARDROBE = {
     kael: {
@@ -348,7 +363,21 @@
     try { var raw = storeGet(SAVE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
   function save() { if (state) storeSet(SAVE, JSON.stringify(state)); }
+  function fitApp() {
+    var vv = window.visualViewport;
+    var h = vv && vv.height ? vv.height : (window.innerHeight || 0);
+    var top = vv ? (vv.offsetTop || 0) : 0;
+    var root = document.documentElement;
+    if (h > 0) root.style.setProperty("--app-h", Math.round(h) + "px");
+    root.style.setProperty("--app-top", Math.round(top) + "px");
+    var screenH = window.screen && window.screen.height ? window.screen.height : 0;
+    var standalone = false;
+    try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)); } catch (e) {}
+    var full = !!(screenH && h && Math.abs(h - screenH) < 48);
+    root.style.setProperty("--sb", (standalone || full) ? "env(safe-area-inset-bottom, 0px)" : "0px");
+  }
   function syncViewport() {
+    fitApp();
     var active = document.activeElement;
     var typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
     if (!typing) {
@@ -394,13 +423,18 @@
     toast._t = setTimeout(function () { el.hidden = true; }, 1400);
   }
   function layer(i) { return $(i ? "layerB" : "layerA"); }
+  function release(el) {
+    try { el.pause(); } catch (e) {}
+    el.removeAttribute("src");
+    try { el.load(); } catch (e2) {}
+  }
   function arm(el, g) {
     el.muted = true;
     el.defaultMuted = true;
     el.loop = true;
     el.autoplay = true;
     el.playsInline = true;
-    el.preload = "auto";
+    el.preload = "metadata";
     el.poster = g.poster;
     el.setAttribute("muted", "");
     el.setAttribute("playsinline", "");
@@ -597,41 +631,12 @@
       });
       setTimeout(function () {
         if (token !== visToken) return;
-        try { if (prev !== next) prev.pause(); } catch (e) {}
+        if (prev !== next) release(prev);
         front = 1 - front;
       }, 340);
     });
   }
-  function preload() {
-    var box = $("preload");
-    ORDER.forEach(function (k) {
-      if (!GIRLS[k].video) return;
-      var v = document.createElement("video");
-      v.muted = true;
-      v.playsInline = true;
-      v.preload = "auto";
-      v.setAttribute("playsinline", "");
-      v.setAttribute("webkit-playsinline", "");
-      v.src = GIRLS[k].video;
-      v.load();
-      box.appendChild(v);
-      var book = WARDROBE[k];
-      if (!book) return;
-      ["a", "b", "c"].forEach(function (id) {
-        book[id].clips.forEach(function (c) {
-          var w = document.createElement("video");
-          w.muted = true;
-          w.playsInline = true;
-          w.preload = "auto";
-          w.setAttribute("playsinline", "");
-          w.setAttribute("webkit-playsinline", "");
-          w.src = c.src;
-          w.load();
-          box.appendChild(w);
-        });
-      });
-    });
-  }
+  function preload() {}
   function say(text) { return String(text || "").replace(/\{name\}/g, state.name || "Ren"); }
   function isSide(id) { return /_lounge$|_stay$/.test(id || "") || id === "end_close" || id === "end_cool"; }
   function render(n) {
@@ -834,7 +839,10 @@
     window.addEventListener("resize", function () { syncViewport(); syncBand(); });
     window.addEventListener("orientationchange", syncViewport);
     window.addEventListener("pageshow", function () { syncViewport(); syncBand(); });
-    if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+    if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+    window.visualViewport.addEventListener("scroll", function () { syncViewport(); syncBand(); });
+  }
     document.addEventListener("pointerup", function () {
       [0, 1].forEach(function (i) {
         var v = layer(i);
@@ -995,9 +1003,14 @@
   window.addEventListener("resize", function () { syncViewport(); syncBand(); });
   window.addEventListener("orientationchange", syncViewport);
   window.addEventListener("pageshow", function () { syncViewport(); syncBand(); });
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { syncViewport(); syncBand(); });
+    window.visualViewport.addEventListener("scroll", function () { syncViewport(); syncBand(); });
+  }
   document.addEventListener("focusout", pinAfterBlur, true);
   syncViewport();
+  setTimeout(function () { syncViewport(); syncBand(); }, 150);
+  setTimeout(function () { syncViewport(); syncBand(); }, 450);
 })();
 </script>
 </body>

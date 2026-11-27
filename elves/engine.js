@@ -79,7 +79,21 @@
   }
   function saveMeta() { saveJSON(META_KEY, meta); }
   function saveSettings() { saveJSON(SET_KEY, settings); }
+  function fitApp() {
+    var vv = window.visualViewport;
+    var h = vv && vv.height ? vv.height : (window.innerHeight || 0);
+    var top = vv ? (vv.offsetTop || 0) : 0;
+    var root = document.documentElement;
+    if (h > 0) root.style.setProperty('--app-h', Math.round(h) + 'px');
+    root.style.setProperty('--app-top', Math.round(top) + 'px');
+    var screenH = window.screen && window.screen.height ? window.screen.height : 0;
+    var standalone = false;
+    try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) {}
+    var full = !!(screenH && h && Math.abs(h - screenH) < 48);
+    root.style.setProperty('--sb', (standalone || full) ? 'env(safe-area-inset-bottom, 0px)' : '0px');
+  }
   function syncViewport() {
+    fitApp();
     const active = document.activeElement;
     const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
     if (!typing) {
@@ -1890,7 +1904,12 @@
     window.addEventListener('resize', function () { syncViewport(); syncBand(); });
     window.addEventListener('orientationchange', syncViewport);
     window.addEventListener('pageshow', function () { syncViewport(); syncBand(); });
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { syncViewport(); syncBand(); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () { syncViewport(); syncBand(); });
+      window.visualViewport.addEventListener('scroll', function () { syncViewport(); syncBand(); });
+    }
+    setTimeout(function () { syncViewport(); syncBand(); }, 150);
+    setTimeout(function () { syncViewport(); syncBand(); }, 450);
     syncSetButtons();
     const problems = selfCheck();
     if (problems.length) showCrash(problems.join('\n'));
