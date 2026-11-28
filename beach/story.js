@@ -36,6 +36,14 @@
     'celeste.starlit': 'art/celeste_starlit.webp',
     'celeste.dock': 'art/celeste_dock2.webp',
     'celeste.market': 'art/celeste_market.webp',
+    /* night together, after the starlit kiss (celeste_midnight_night) */
+    'celeste.midnight': 'art/celeste_midnight.webp',
+    'celeste.midface': 'art/celeste_midnight_face.webp',
+    'celeste.midbust': 'art/celeste_midnight_bust.webp',
+    'celeste.midreach': 'art/celeste_midnight_reach.webp',
+    'celeste.midsway': 'art/celeste_midnight_sway.webp',
+    'celeste.midtease': 'art/celeste_midnight_tease.webp',
+    'celeste.midbounce': 'art/celeste_midnight_bounce.webp',
     'sable.bar': 'art/sable_bar.webp',
     'sable.sport': 'art/sable_sport.webp',
     'sable.steam': 'art/sable_steam.webp',
@@ -82,7 +90,14 @@
       { id: 'dock', src: 'video/outfit_celeste_dock2.mp4', poster: 'video/outfit_celeste_dock2_poster.jpg', still: 'art/celeste_dock2.webp', title: 'Knotted Tee', pos: 'center 20%', loop: true },
       { id: 'market', src: 'video/outfit_celeste_market.mp4', poster: 'video/outfit_celeste_market_poster.jpg', still: 'art/celeste_market.webp', title: 'Floral Sundress', pos: 'center 20%', loop: true },
       { id: 'hoodie', src: 'video/outfit_celeste_hoodie.mp4', poster: 'video/outfit_celeste_hoodie_poster.jpg', still: 'art/celeste_hoodie.webp', title: 'Ember Hoodie', pos: 'center 20%', loop: true },
-      { id: 'firelight', src: 'video/outfit_celeste_firelight.mp4', poster: 'video/outfit_celeste_firelight_poster.jpg', still: 'art/celeste_bonfire_v2.webp', title: 'Firelight', pos: 'center 20%', loop: true }
+      { id: 'firelight', src: 'video/outfit_celeste_firelight.mp4', poster: 'video/outfit_celeste_firelight_poster.jpg', still: 'art/celeste_bonfire_v2.webp', title: 'Firelight', pos: 'center 20%', loop: true },
+      { id: 'midnight', src: 'video/outfit_celeste_midnight.mp4', poster: 'video/outfit_celeste_midnight_poster.jpg', still: 'art/celeste_midnight.webp', title: 'Midnight Robe', pos: 'center 20%', loop: true },
+      { id: 'midface', src: 'video/outfit_celeste_midnight_face.mp4', poster: 'video/outfit_celeste_midnight_face_poster.jpg', still: 'art/celeste_midnight_face.webp', title: 'Midnight Close-up', pos: 'center 20%', loop: true },
+      { id: 'midbust', src: 'video/outfit_celeste_midnight_bust.mp4', poster: 'video/outfit_celeste_midnight_bust_poster.jpg', still: 'art/celeste_midnight_bust.webp', title: 'Leaning In', pos: 'center 20%', loop: true },
+      { id: 'midreach', src: 'video/outfit_celeste_midnight_reach.mp4', poster: 'video/outfit_celeste_midnight_reach_poster.jpg', still: 'art/celeste_midnight_reach.webp', title: 'Reaching For You', pos: 'center 20%', loop: true },
+      { id: 'midsway', src: 'video/outfit_celeste_midnight_sway.mp4', poster: 'video/outfit_celeste_midnight_sway_poster.jpg', still: 'art/celeste_midnight_sway.webp', title: 'Robe Tease', pos: 'center 20%', loop: true },
+      { id: 'midtease', src: 'video/outfit_celeste_midnight_tease.mp4', poster: 'video/outfit_celeste_midnight_tease_poster.jpg', still: 'art/celeste_midnight_tease.webp', title: 'Hair Flip and a Wink', pos: 'center 20%', loop: true },
+      { id: 'midbounce', src: 'video/outfit_celeste_midnight_bounce.mp4', poster: 'video/outfit_celeste_midnight_bounce_poster.jpg', still: 'art/celeste_midnight_bounce.webp', title: 'Bed Bounce', pos: 'center 20%', loop: true }
     ],
     sable: [
       { id: 'stand', src: 'video/sable_loop_1.mp4', poster: 'video/sable_loop_1_poster.jpg', still: 'video/sable_loop_1_poster.jpg', title: 'Standing on the Beach', pos: 'center 20%', loop: true },
@@ -150,7 +165,8 @@
       { id: 'evening', name: 'Starlight Blue', hint: 'Seen in her ending.', sprite: 'celeste.evening', legacy: true },
       { id: 'starlit', name: 'Cobalt Starlight', hint: 'Seen at low tide, Sunday night.', sprite: 'celeste.starlit' },
       { id: 'dock', name: 'Knotted Tee', hint: 'Seen at the Monday dock.', sprite: 'celeste.dock' },
-      { id: 'market', name: 'Floral Sundress', hint: 'Seen at the night market.', sprite: 'celeste.market' }
+      { id: 'market', name: 'Floral Sundress', hint: 'Seen at the night market.', sprite: 'celeste.market' },
+      { id: 'midnight', name: 'Midnight Robe', hint: 'Seen on her night together.', sprite: 'celeste.midnight' }
     ],
     sable: [
       { id: 'palms', name: 'Palm Red', hint: 'Seen under the palms.', sprite: 'sable.palms' },
@@ -193,6 +209,8 @@
     look_celeste_hoodie: { who: 'celeste', title: 'Ember Hoodie', caption: 'A cropped gray hoodie, zipper down just enough, firelight on her face.', sprite: 'celeste.hoodie', video: 'celeste.hoodie', section: 'OUTFIT CHANGES' },
     look_celeste_market: { who: 'celeste', title: 'Night Market', caption: 'A floral sundress, lantern light, and a smile that dares you to say something smooth.', sprite: 'celeste.market', video: 'celeste.market', section: 'OUTFIT CHANGES' },
     look_celeste_dock: { who: 'celeste', title: 'Knotted Tee', caption: 'A knotted tee, denim shorts, and a wave built to be remembered.', sprite: 'celeste.dock', video: 'celeste.dock', section: 'OUTFIT CHANGES' },
+    look_celeste_midnight: { who: 'celeste', title: 'Midnight Robe', caption: 'Midnight satin, an open robe, and candlelight. She is leaning on the bedpost, waiting for you.', sprite: 'celeste.midnight', video: 'celeste.midnight', section: 'OUTFIT CHANGES' },
+    look_celeste_midnight_close: { who: 'celeste', title: 'Closer', caption: 'A soft blush, a bitten lip, and a lock of hair tucked behind her ear.', sprite: 'celeste.midface', video: 'celeste.midface', section: 'OUTFIT CHANGES' },
     look_sable_bar: { who: 'sable', title: 'Bar Black', caption: 'Black crop, tight skirt, and sunglasses up for a sunset that lost.', sprite: 'sable.bar', video: 'sable.bar', section: 'OUTFIT CHANGES' },
     look_sable_sport: { who: 'sable', title: 'Open Water Sport', caption: 'Zip-front neoprene, short shorts, and the spray as her only excuse.', sprite: 'sable.sport', video: 'sable.sport', section: 'OUTFIT CHANGES' },
     look_sable_steam: { who: 'sable', title: 'Steam Black', caption: 'The closed pool, a black bikini, and a look that says come down.', sprite: 'sable.steam', video: 'sable.steam', section: 'OUTFIT CHANGES' },
@@ -205,7 +223,7 @@
     'mika_meet', 'mika_beach', 'mika_market', 'end_mika',
     'celeste_beach', 'celeste_surf', 'celeste_bonfire', 'end_celeste',
     'sable_palms', 'sable_jetski', 'sable_tiki', 'end_sable',
-    'look_aurelia_gala', 'look_aurelia_travel', 'look_mika_night', 'look_celeste_starlit', 'look_celeste_hoodie', 'look_celeste_market', 'look_celeste_dock',
+    'look_aurelia_gala', 'look_aurelia_travel', 'look_mika_night', 'look_celeste_starlit', 'look_celeste_hoodie', 'look_celeste_market', 'look_celeste_dock', 'look_celeste_midnight', 'look_celeste_midnight_close',
     'look_sable_bar', 'look_sable_sport', 'look_sable_steam', 'look_sable_shirt',
     'suit_aurelia', 'suit_mika', 'suit_celeste', 'suit_celeste_surf', 'suit_sable'
   ];
@@ -621,6 +639,15 @@
         },
         endingChoice('ec5', 'celeste', 'celeste.evening'),
         say('ec7', 'narr', 'Celeste kisses you, bright and sure, a happy sound caught between your mouths. The stars wheel, the tide stays out, and the rest of the night fades to black.', { sprite: 'celeste.evening', fade: true }),
+        say('ec7a', 'narr', 'Later, the cabana is all candlelight and sea air. Celeste leans on the carved bedpost in midnight satin and an open robe, hair down, looking at you like she is deciding whether to say something clever and deciding not to.', { sprite: 'celeste.midnight', outfit: 'midnight' }),
+        unlock('ec7u1', 'celeste', 'midnight', 'look_celeste_midnight'),
+        say('ec7b', 'celeste', 'Midnight blue. I picked it on purpose, and I would like credit. Do not say anything smooth. I am wearing this robe like armor and it is doing absolutely nothing.', { sprite: 'celeste.midsway', outfit: 'midsway' }),
+        unlock('ec7u2', 'celeste', null, 'look_celeste_midnight_close'),
+        say('ec7c', 'celeste', 'Hi. Again. I know we did the big kiss already. I just wanted you to see me when I am not winning anything. Not racing, not joking. I am not fast right now. I am right here, and my heart is the one sprinting.', { sprite: 'celeste.midface', outfit: 'midface' }),
+        say('ec7d', 'celeste', 'Stay close. The robe keeps slipping and I keep letting it, and I am not even a little sorry. You are looking at me like I am the brightest thing in the room, and this room has forty candles.', { sprite: 'celeste.midbust', outfit: 'midbust' }),
+        say('ec7e', 'celeste', 'Okay, one more show-off and then I am done performing. Hair flip, a wink, the full routine. You are clapping on the inside, I can tell. I would like that on the record, next to the race.', { sprite: 'celeste.midtease', outfit: 'midtease' }),
+        say('ec7f', 'celeste', 'Fine, I lied, one more. The bed is bouncy and I am not a serious person tonight. Look, I am laughing and my hair is everywhere and I do not care at all. Okay. Okay. I am done. Probably.', { sprite: 'celeste.midbounce', outfit: 'midbounce' }),
+        say('ec7g', 'celeste', 'Come here. Slow. We have all night, and the tide is not going anywhere. Stay with me until the candles give up, and then stay a little longer.', { sprite: 'celeste.midreach', outfit: 'midreach' }),
         say('ec8', 'narr', 'Morning will be fruit, two boards, and a ferry that can leave without a legend. She is already planning the race after breakfast. The kiss, she says, does not count as a warmup. It counts as everything else.', { bg: 'beach' }),
         unlock('ec9', 'celeste', 'starlit', 'end_celeste')
       ]
@@ -789,6 +816,13 @@
       'celeste.dock': 'celeste.dock',
       'celeste.market': 'celeste.market',
       'celeste.hoodie': 'celeste.hoodie',
+      'celeste.midnight': 'celeste.midnight',
+      'celeste.midface': 'celeste.midface',
+      'celeste.midbust': 'celeste.midbust',
+      'celeste.midreach': 'celeste.midreach',
+      'celeste.midsway': 'celeste.midsway',
+      'celeste.midtease': 'celeste.midtease',
+      'celeste.midbounce': 'celeste.midbounce',
       'sable.bar': 'sable.bar',
       'sable.sport': 'sable.sport',
       'sable.steam': 'sable.steam',
