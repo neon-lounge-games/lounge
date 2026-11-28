@@ -194,10 +194,48 @@
     }
     return outfit ? (who + '.' + outfit) : '';
   }
+  /* Situational outfits. Look-up order for a heroine's picture:
+       1. step.outfit            (one line or choice reply)
+       2. scene.outfit[who]      (the whole scene, ending, bonus or checkout)
+       3. step.sprite            (the older explicit sprite key)
+       4. OUTFIT_BY_WHEN[who][state.when]  (only for lines that name no sprite)
+       5. the wardrobe pick / last unlocked outfit (the previous behavior)
+     A key that has no art falls through to the next rule, so a typo in an
+     outfit id can never leave a heroine without a picture. */
+  let sceneIdx = null;
+  function sceneDef(id) {
+    if (!id || !D) return null;
+    if (!sceneIdx) {
+      sceneIdx = {};
+      ['SCENES', 'ENDINGS', 'BONUS', 'CHECKOUT'].forEach(function (k) {
+        const m = D[k] || {};
+        Object.keys(m).forEach(function (n) { if (m[n] && m[n].id) sceneIdx[m[n].id] = m[n]; });
+      });
+    }
+    return sceneIdx[id] || null;
+  }
+  function outfitKey(who, id) {
+    const key = who + '.' + id;
+    return id && D.SPRITE_FILES[key] ? key : '';
+  }
+  function sceneOutfit(who) {
+    const sc = state && state.play && sceneDef(state.play.sceneId);
+    return sc && sc.outfit && sc.outfit[who] ? outfitKey(who, sc.outfit[who]) : '';
+  }
+  function whenOutfit(who) {
+    const m = D.OUTFIT_BY_WHEN && D.OUTFIT_BY_WHEN[who];
+    return m && state && state.when && m[state.when] ? outfitKey(who, m[state.when]) : '';
+  }
   function lineSprite(step) {
     if (!step) return '';
+    const own = step.sprite ? String(step.sprite).split('.')[0] : '';
+    const who = D.CAST[own] ? own : (step.who && D.CAST[step.who] ? step.who : '');
+    if (who) {
+      const a = (step.outfit && outfitKey(who, step.outfit)) || sceneOutfit(who);
+      if (a) return a;
+    }
     if (step.sprite) return step.sprite;
-    if (step.who && D.CAST[step.who]) return wornKey(step.who);
+    if (who) return whenOutfit(who) || wornKey(who);
     return '';
   }
 
@@ -1146,6 +1184,7 @@
     const worn = (state && state.worn && state.worn[who]) || meta.worn[who] || '';
     (D.OUTFITS[who] || []).forEach(function (o) {
       const owned = bag.indexOf(o.id) >= 0;
+      if (o.legacy && !owned) return;
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'fit' + (owned && worn === o.id ? ' on' : '') + (owned ? '' : ' lock');
@@ -1514,6 +1553,9 @@
       if (!scene || !scene.id) { problems.push('missing scene ' + label); return; }
       if (ids[scene.id]) problems.push('dup scene ' + scene.id);
       ids[scene.id] = 1;
+      Object.keys(scene.outfit || {}).forEach(function (who) {
+        if (!D.CAST[who] || !D.SPRITE_FILES[who + '.' + scene.outfit[who]]) problems.push('bad scene outfit ' + scene.id + ' ' + who);
+      });
       (scene.steps || []).forEach(function (st, i) {
         if (!st || !st.op) problems.push(scene.id + ' step ' + i);
         if (!st) return;
@@ -1521,6 +1563,7 @@
         if (st.op === 'say' && !st.text) problems.push('empty line ' + (st.id || scene.id));
         if (st.op === 'choice' && (!(st.options && st.options.length))) problems.push('no choices ' + scene.id);
         if (st.sprite && !D.SPRITE_FILES[st.sprite]) problems.push('bad sprite ' + st.sprite);
+        if (st.outfit && st.who && D.CAST[st.who] && !D.SPRITE_FILES[st.who + '.' + st.outfit]) problems.push('bad step outfit ' + st.who + '.' + st.outfit);
         (st.options || []).forEach(function (opt) {
           if (opt.sprite && !D.SPRITE_FILES[opt.sprite]) problems.push('bad opt sprite ' + opt.sprite);
           if (opt.scene && !D.SCENES[opt.scene]) problems.push('bad jump ' + opt.scene);
@@ -1529,6 +1572,8 @@
     }
     Object.keys(D.SCENES).forEach(function (k) { walk(D.SCENES[k], k); });
     Object.keys(D.ENDINGS).forEach(function (k) { walk(D.ENDINGS[k], k); });
+    Object.keys(D.BONUS || {}).forEach(function (k) { walk(D.BONUS[k], k); });
+    Object.keys(D.CHECKOUT || {}).forEach(function (k) { walk(D.CHECKOUT[k], k); });
     Object.keys(D.VIDEOS).forEach(function (who) {
       const list = D.VIDEOS[who];
       if (!Array.isArray(list)) { problems.push('videos for ' + who + ' must be an array'); return; }

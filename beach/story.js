@@ -11,22 +11,35 @@
   'use strict';
 
   const SPRITE_FILES = {
-    'aurelia.hostess': 'art/aurelia_hostess.webp',
+    'aurelia.hostess': 'art/aurelia_hostess_v2.webp',
     'aurelia.pool': 'art/aurelia_pool.webp',
     'aurelia.cocktail': 'art/aurelia_cocktail.webp',
     'aurelia.evening': 'art/aurelia_ending.webp',
     'mika.maid': 'art/mika_maid.webp',
     'mika.beach': 'art/mika_beach.webp',
-    'mika.market': 'art/mika_market.webp',
+    'mika.market': 'art/mika_market_v2.webp',
     'mika.evening': 'art/mika_ending.webp',
     'celeste.beach': 'art/celeste_beach.webp',
     'celeste.surf': 'art/celeste_surf.webp',
-    'celeste.bonfire': 'art/celeste_bonfire.webp',
+    'celeste.bonfire': 'art/celeste_bonfire_v2.webp',
+    'celeste.hoodie': 'art/celeste_hoodie.webp',
     'celeste.evening': 'art/celeste_ending.webp',
     'sable.palms': 'video/sable_loop_1_poster.jpg',
     'sable.jetski': 'video/sable_loop_1_poster.jpg',
     'sable.tiki': 'video/sable_loop_1_poster.jpg',
-    'sable.evening': 'video/sable_loop_2_poster.jpg'
+    'sable.evening': 'video/sable_loop_2_poster.jpg',
+    /* situational outfits (beach_outfits_v1) */
+    'aurelia.slip': 'art/aurelia_slip.webp',
+    'aurelia.gala': 'art/aurelia_gala.webp',
+    'aurelia.travel': 'art/aurelia_travel.webp',
+    'mika.night': 'art/mika_night.webp',
+    'celeste.starlit': 'art/celeste_starlit.webp',
+    'celeste.dock': 'art/celeste_dock2.webp',
+    'celeste.market': 'art/celeste_market.webp',
+    'sable.bar': 'art/sable_bar.webp',
+    'sable.sport': 'art/sable_sport.webp',
+    'sable.steam': 'art/sable_steam.webp',
+    'sable.shirt': 'art/sable_shirt.webp'
   };
 
   const BG_FILES = {
@@ -44,28 +57,43 @@
       { id: 'terrace', src: 'video/aurelia_loop_2.mp4', poster: 'video/aurelia_loop_2_poster.jpg', still: 'art/aurelia_cocktail.webp', title: 'Terrace Cover-Up', pos: 'center 20%', loop: true },
       { id: 'smile', src: 'video/aurelia.mp4', poster: 'video/aurelia_poster.jpg', still: 'art/aurelia_ending.webp', title: 'A Smile', pos: 'center 20%' },
       { id: 'tiki', src: 'video/aurelia_tiki.mp4', poster: 'video/aurelia_tiki_poster.jpg', still: 'art/aurelia_cocktail.webp', title: 'Sideways Laugh', pos: 'center 20%' },
-      { id: 'kiss', src: 'video/aurelia_kiss.mp4', poster: 'video/aurelia_kiss_poster.jpg', still: 'art/aurelia_ending.webp', title: 'Blown Kiss', pos: 'center 18%' }
+      { id: 'kiss', src: 'video/aurelia_kiss.mp4', poster: 'video/aurelia_kiss_poster.jpg', still: 'art/aurelia_ending.webp', title: 'Blown Kiss', pos: 'center 18%' },
+      { id: 'gala', src: 'video/outfit_aurelia_gala.mp4', poster: 'video/outfit_aurelia_gala_poster.jpg', still: 'art/aurelia_gala.webp', title: 'Emerald Balcony', pos: 'center 20%', loop: true },
+      { id: 'travel', src: 'video/outfit_aurelia_travel.mp4', poster: 'video/outfit_aurelia_travel_poster.jpg', still: 'art/aurelia_travel.webp', title: 'Sage Sundown', pos: 'center 20%', loop: true },
+      { id: 'hostess', src: 'video/outfit_aurelia_hostess.mp4', poster: 'video/outfit_aurelia_hostess_poster.jpg', still: 'art/aurelia_hostess_v2.webp', title: 'Desk Hours', pos: 'center 20%', loop: true },
+      { id: 'slip', src: 'video/outfit_aurelia_slip.mp4', poster: 'video/outfit_aurelia_slip_poster.jpg', still: 'art/aurelia_slip.webp', title: 'Wine Slip at Sunset', pos: 'center 20%', loop: true }
     ],
     mika: [
       { id: 'room', src: 'video/mika_loop_1.mp4', poster: 'video/mika_loop_1_poster.jpg', still: 'art/mika_maid.webp', title: 'Maid in the Room', pos: 'center 20%', loop: true },
       { id: 'shore', src: 'video/mika_loop_2.mp4', poster: 'video/mika_loop_2_poster.jpg', still: 'art/mika_beach.webp', title: 'White Bikini', pos: 'center 20%', loop: true },
       { id: 'glance', src: 'video/mika.mp4', poster: 'video/mika_poster.jpg', still: 'art/mika_ending.webp', title: 'A Glance', pos: 'center 20%' },
       { id: 'meet', src: 'video/mika_meet.mp4', poster: 'video/mika_meet_poster.jpg', still: 'art/mika_maid.webp', title: 'Sheepish', pos: 'center 22%' },
-      { id: 'market', src: 'video/mika_market.mp4', poster: 'video/mika_market_poster.jpg', still: 'art/mika_market.webp', title: 'Market Wink', pos: '42% 20%' }
+      { id: 'market', src: 'video/mika_market.mp4', poster: 'video/mika_market_poster.jpg', still: 'art/mika_market.webp', title: 'Market Wink', pos: '42% 20%' },
+      { id: 'night', src: 'video/outfit_mika_night.mp4', poster: 'video/outfit_mika_night_poster.jpg', still: 'art/mika_night.webp', title: 'Lavender Night', pos: 'center 20%', loop: true },
+      { id: 'sundress', src: 'video/outfit_mika_sundress.mp4', poster: 'video/outfit_mika_sundress_poster.jpg', still: 'art/mika_market_v2.webp', title: 'Lantern Sundress', pos: 'center 20%', loop: true }
     ],
     celeste: [
       { id: 'string', src: 'video/celeste_loop_1.mp4', poster: 'video/celeste_loop_1_poster.jpg', still: 'art/celeste_beach.webp', title: 'Blue String Bikini', pos: 'center 20%', loop: true },
       { id: 'cutout', src: 'video/celeste_loop_2.mp4', poster: 'video/celeste_loop_2_poster.jpg', still: 'art/celeste_surf.webp', title: 'Blue Cut-Out', pos: 'center 20%', loop: true },
       { id: 'laugh', src: 'video/celeste.mp4', poster: 'video/celeste_poster.jpg', still: 'art/celeste_ending.webp', title: 'Her Laugh', pos: 'center 20%' },
       { id: 'bonfire', src: 'video/celeste_bonfire.mp4', poster: 'video/celeste_bonfire_poster.jpg', still: 'art/celeste_bonfire.webp', title: 'Bonfire Kiss', pos: 'center 18%' },
-      { id: 'surf', src: 'video/celeste_surf.mp4', poster: 'video/celeste_surf_poster.jpg', still: 'art/celeste_surf.webp', title: 'Wet Smile', pos: '36% 16%' }
+      { id: 'surf', src: 'video/celeste_surf.mp4', poster: 'video/celeste_surf_poster.jpg', still: 'art/celeste_surf.webp', title: 'Wet Smile', pos: '36% 16%' },
+      { id: 'starlit', src: 'video/outfit_celeste_starlit.mp4', poster: 'video/outfit_celeste_starlit_poster.jpg', still: 'art/celeste_starlit.webp', title: 'Cobalt Starlight', pos: 'center 20%', loop: true },
+      { id: 'dock', src: 'video/outfit_celeste_dock2.mp4', poster: 'video/outfit_celeste_dock2_poster.jpg', still: 'art/celeste_dock2.webp', title: 'Knotted Tee', pos: 'center 20%', loop: true },
+      { id: 'market', src: 'video/outfit_celeste_market.mp4', poster: 'video/outfit_celeste_market_poster.jpg', still: 'art/celeste_market.webp', title: 'Floral Sundress', pos: 'center 20%', loop: true },
+      { id: 'hoodie', src: 'video/outfit_celeste_hoodie.mp4', poster: 'video/outfit_celeste_hoodie_poster.jpg', still: 'art/celeste_hoodie.webp', title: 'Ember Hoodie', pos: 'center 20%', loop: true },
+      { id: 'firelight', src: 'video/outfit_celeste_firelight.mp4', poster: 'video/outfit_celeste_firelight_poster.jpg', still: 'art/celeste_bonfire_v2.webp', title: 'Firelight', pos: 'center 20%', loop: true }
     ],
     sable: [
       { id: 'stand', src: 'video/sable_loop_1.mp4', poster: 'video/sable_loop_1_poster.jpg', still: 'video/sable_loop_1_poster.jpg', title: 'Standing on the Beach', pos: 'center 20%', loop: true },
       { id: 'pool', src: 'video/sable_loop_2.mp4', poster: 'video/sable_loop_2_poster.jpg', still: 'video/sable_loop_2_poster.jpg', title: 'Standing at the Pool', pos: 'center 20%', loop: true },
       { id: 'kiss', src: 'video/sable.mp4', poster: 'video/sable_poster.jpg', still: 'art/sable_ending.webp', title: 'Blown Kiss', pos: 'center 20%' },
       { id: 'palms', src: 'video/sable_palms.mp4', poster: 'video/sable_palms_poster.jpg', still: 'art/sable_palms.webp', title: 'Through Her Lashes', pos: 'center 20%' },
-      { id: 'jetski', src: 'video/sable_jetski.mp4', poster: 'video/sable_jetski_poster.jpg', still: 'art/sable_jetski.webp', title: 'Wind Smile', pos: '38% 14%' }
+      { id: 'jetski', src: 'video/sable_jetski.mp4', poster: 'video/sable_jetski_poster.jpg', still: 'art/sable_jetski.webp', title: 'Wind Smile', pos: '38% 14%' },
+      { id: 'bar', src: 'video/outfit_sable_bar.mp4', poster: 'video/outfit_sable_bar_poster.jpg', still: 'art/sable_bar.webp', title: 'Bar Black', pos: 'center 20%', loop: true },
+      { id: 'sport', src: 'video/outfit_sable_sport.mp4', poster: 'video/outfit_sable_sport_poster.jpg', still: 'art/sable_sport.webp', title: 'Open Water Sport', pos: 'center 20%', loop: true },
+      { id: 'steam', src: 'video/outfit_sable_steam.mp4', poster: 'video/outfit_sable_steam_poster.jpg', still: 'art/sable_steam.webp', title: 'Steam Black', pos: 'center 20%', loop: true },
+      { id: 'shirt', src: 'video/outfit_sable_shirt.mp4', poster: 'video/outfit_sable_shirt_poster.jpg', still: 'art/sable_shirt.webp', title: 'Open Shirt Goodbye', pos: 'center 20%', loop: true }
     ]
   };
 
@@ -101,51 +129,74 @@
     aurelia: [
       { id: 'hostess', name: 'Ivory Desk Suit', hint: 'Seen at Friday check-in.', sprite: 'aurelia.hostess' },
       { id: 'pool', name: 'Off-Duty Gold', hint: 'Seen by the pool.', sprite: 'aurelia.pool' },
-      { id: 'cocktail', name: 'Sunset Slip', hint: 'Seen at the tiki bar.', sprite: 'aurelia.cocktail' },
-      { id: 'evening', name: 'Balcony Gold', hint: 'Seen in her ending.', sprite: 'aurelia.evening' }
+      { id: 'cocktail', name: 'Sunset Slip (Gold)', hint: 'Seen at the tiki bar.', sprite: 'aurelia.cocktail', legacy: true },
+      { id: 'slip', name: 'Wine Slip', hint: 'Seen at the tiki bar after dark.', sprite: 'aurelia.slip' },
+      { id: 'evening', name: 'Balcony Gold', hint: 'Seen in her ending.', sprite: 'aurelia.evening', legacy: true },
+      { id: 'gala', name: 'Emerald Strapless', hint: 'Seen on the balcony, Sunday night.', sprite: 'aurelia.gala' },
+      { id: 'travel', name: 'Sage Sundown', hint: 'Seen at the Monday dock.', sprite: 'aurelia.travel' }
     ],
     mika: [
       { id: 'maid', name: 'Maid Uniform', hint: 'Seen in your room.', sprite: 'mika.maid' },
       { id: 'beach', name: 'Ruffle White', hint: 'Seen on her day off.', sprite: 'mika.beach' },
       { id: 'market', name: 'Lantern Sundress', hint: 'Seen at the night market.', sprite: 'mika.market' },
-      { id: 'evening', name: 'Lantern Night', hint: 'Seen in her ending.', sprite: 'mika.evening' }
+      { id: 'evening', name: 'Lantern Night', hint: 'Seen in her ending.', sprite: 'mika.evening', legacy: true },
+      { id: 'night', name: 'Lavender Satin', hint: 'Seen in her ending.', sprite: 'mika.night' }
     ],
     celeste: [
       { id: 'beach', name: 'Tide Blue', hint: 'Seen on the beach.', sprite: 'celeste.beach' },
       { id: 'surf', name: 'Board Day', hint: 'Seen with her board.', sprite: 'celeste.surf' },
-      { id: 'bonfire', name: 'Bonfire Set', hint: 'Seen at the night beach.', sprite: 'celeste.bonfire' },
-      { id: 'evening', name: 'Starlight Blue', hint: 'Seen in her ending.', sprite: 'celeste.evening' }
+      { id: 'bonfire', name: 'Bonfire Set', hint: 'Seen at the night beach.', sprite: 'celeste.bonfire', legacy: true },
+      { id: 'hoodie', name: 'Ember Hoodie', hint: 'Seen at the night beach bonfire.', sprite: 'celeste.hoodie' },
+      { id: 'evening', name: 'Starlight Blue', hint: 'Seen in her ending.', sprite: 'celeste.evening', legacy: true },
+      { id: 'starlit', name: 'Cobalt Starlight', hint: 'Seen at low tide, Sunday night.', sprite: 'celeste.starlit' },
+      { id: 'dock', name: 'Knotted Tee', hint: 'Seen at the Monday dock.', sprite: 'celeste.dock' },
+      { id: 'market', name: 'Floral Sundress', hint: 'Seen at the night market.', sprite: 'celeste.market' }
     ],
     sable: [
       { id: 'palms', name: 'Palm Red', hint: 'Seen under the palms.', sprite: 'sable.palms' },
-      { id: 'jetski', name: 'Open Water', hint: 'Seen on the jet ski.', sprite: 'sable.jetski' },
-      { id: 'tiki', name: 'Bar Red', hint: 'Seen at the tiki bar.', sprite: 'sable.tiki' },
-      { id: 'evening', name: 'Night Pool', hint: 'Seen in her ending.', sprite: 'sable.evening' }
+      { id: 'jetski', name: 'Open Water', hint: 'Seen on the jet ski.', sprite: 'sable.jetski', legacy: true },
+      { id: 'tiki', name: 'Bar Red', hint: 'Seen at the tiki bar.', sprite: 'sable.tiki', legacy: true },
+      { id: 'evening', name: 'Night Pool', hint: 'Seen in her ending.', sprite: 'sable.evening', legacy: true },
+      { id: 'bar', name: 'Bar Black', hint: 'Seen at the tiki bar after dark.', sprite: 'sable.bar' },
+      { id: 'sport', name: 'Open Water Sport', hint: 'Seen on the jet ski.', sprite: 'sable.sport' },
+      { id: 'steam', name: 'Steam Black', hint: 'Seen at the closed pool.', sprite: 'sable.steam' },
+      { id: 'shirt', name: 'Open Shirt', hint: 'Seen at the Monday dock.', sprite: 'sable.shirt' }
     ]
   };
 
   const GALLERY = {
-    aurelia_checkin: { who: 'aurelia', title: 'Check-In', caption: 'She gives you a shell key and a look that is not in the manual.', sprite: 'aurelia.hostess', video: 'aurelia.terrace' },
+    aurelia_checkin: { who: 'aurelia', title: 'Check-In', caption: 'She gives you a shell key and a look that is not in the manual.', sprite: 'aurelia.hostess', video: 'aurelia.hostess' },
     aurelia_pool: { who: 'aurelia', title: 'Off Duty', caption: 'The lounger, the gold suit, and an afternoon she refuses to call a date.', sprite: 'aurelia.pool', video: 'aurelia.pool' },
-    aurelia_cocktail: { who: 'aurelia', title: 'Last Call For Two', caption: 'Sunset, one glass, and a laugh she aims just past your shoulder.', sprite: 'aurelia.cocktail', video: 'aurelia.terrace' },
-    aurelia_smile: { who: 'aurelia', title: 'A Smile', caption: 'She smiles, already sure of Sunday.', sprite: 'aurelia.evening', video: 'aurelia.terrace' },
-    end_aurelia: { who: 'aurelia', title: 'The Key Stays Out', caption: 'A soft smile on the terrace, and the balcony going dark.', sprite: 'aurelia.evening', video: 'aurelia.terrace' },
+    aurelia_cocktail: { who: 'aurelia', title: 'Last Call For Two', caption: 'Sunset, one glass of champagne, and a laugh she aims just past your shoulder.', sprite: 'aurelia.slip', video: 'aurelia.slip' },
+    aurelia_smile: { who: 'aurelia', title: 'A Smile', caption: 'She smiles, already sure of Sunday.', sprite: 'aurelia.gala', video: 'aurelia.gala' },
+    end_aurelia: { who: 'aurelia', title: 'The Key Stays Out', caption: 'A soft smile on the balcony, emerald against the dark.', sprite: 'aurelia.gala', video: 'aurelia.gala' },
     mika_meet: { who: 'mika', title: 'Under the Bed', caption: 'She blinks, flustered, then finds a sheepish smile.', sprite: 'mika.maid', video: 'mika.room' },
     mika_beach: { who: 'mika', title: 'Day Off', caption: 'She meant to read. The breeze had other plans for her hair.', sprite: 'mika.beach', video: 'mika.shore' },
-    mika_market: { who: 'mika', title: 'Night Market', caption: 'Lantern light, her hair in the breeze, a smile meant for you.', sprite: 'mika.market', video: 'mika.room' },
-    end_mika: { who: 'mika', title: 'Lanterns for Two', caption: 'She stops apologizing long enough to stay.', sprite: 'mika.evening', video: 'mika.shore' },
+    mika_market: { who: 'mika', title: 'Night Market', caption: 'Lantern light, her hair in the breeze, a smile meant for you.', sprite: 'mika.market', video: 'mika.sundress' },
+    end_mika: { who: 'mika', title: 'Lanterns for Two', caption: 'Satin pajamas, lantern light, and she stops apologizing long enough to stay.', sprite: 'mika.night', video: 'mika.night' },
     celeste_beach: { who: 'celeste', title: 'The Break', caption: 'She waves with her whole arms, like the tide might miss it.', sprite: 'celeste.beach', video: 'celeste.string' },
     celeste_surf: { who: 'celeste', title: 'One Wave', caption: 'The blue cut-out, and a smile she aims at you.', sprite: 'celeste.surf', video: 'celeste.cutout' },
-    celeste_bonfire: { who: 'celeste', title: 'Bonfire', caption: 'Firelight, a warm smile, and the blue suit.', sprite: 'celeste.bonfire', video: 'celeste.cutout' },
-    end_celeste: { who: 'celeste', title: 'Stay Through Sunday', caption: 'Low tide, starlight, and she does not look away.', sprite: 'celeste.evening', video: 'celeste.cutout' },
+    celeste_bonfire: { who: 'celeste', title: 'Bonfire', caption: 'Firelight, a heather hoodie unzipped just enough, and a smile that was waiting for you.', sprite: 'celeste.hoodie', video: 'celeste.hoodie' },
+    end_celeste: { who: 'celeste', title: 'Stay Through Sunday', caption: 'Low tide, starlight, cobalt, and she does not look away.', sprite: 'celeste.starlit', video: 'celeste.starlit' },
     sable_palms: { who: 'sable', title: 'Standing in the Shade', caption: 'Head up, red suit, and a smirk she does not hide.', sprite: 'sable.palms', video: 'sable.stand' },
-    sable_jetski: { who: 'sable', title: 'Hold On', caption: 'She stands in the red suit, sure of the afternoon.', sprite: 'sable.jetski', video: 'sable.stand' },
-    sable_tiki: { who: 'sable', title: 'Her Stool', caption: 'Head up, sunset down, and no interest in pretending.', sprite: 'sable.tiki', video: 'sable.stand' },
-    end_sable: { who: 'sable', title: 'The Pool After Dark', caption: 'She stands at the closed pool, head up, and stays.', sprite: 'sable.evening', video: 'sable.pool' },
+    sable_jetski: { who: 'sable', title: 'Hold On', caption: 'Zip-front neoprene, short shorts, and sure of the afternoon.', sprite: 'sable.sport', video: 'sable.sport' },
+    sable_tiki: { who: 'sable', title: 'Her Stool', caption: 'Black crop, sunset down, and no interest in pretending.', sprite: 'sable.bar', video: 'sable.bar' },
+    end_sable: { who: 'sable', title: 'The Pool After Dark', caption: 'The closed pool, a black bikini, and she stays.', sprite: 'sable.steam', video: 'sable.steam' },
     suit_aurelia: { who: 'aurelia', title: 'Gold Suit', caption: 'The lounger look, unlocked when her weekend is yours.', sprite: 'aurelia.pool', video: 'aurelia.pool', section: 'SWIMSUITS', route: true },
     suit_mika: { who: 'mika', title: 'White Day Off', caption: 'The beach suit she wears when the uniform is off.', sprite: 'mika.beach', video: 'mika.shore', section: 'SWIMSUITS', route: true },
     suit_celeste: { who: 'celeste', title: 'Blue Break', caption: 'The string suit she waves in, before anyone is racing.', sprite: 'celeste.beach', video: 'celeste.string', section: 'SWIMSUITS', route: true },
     suit_celeste_surf: { who: 'celeste', title: 'Blue Cut-Out', caption: 'The cut-out one-piece, and the smile that comes with it.', sprite: 'celeste.surf', video: 'celeste.cutout', section: 'SWIMSUITS', route: true },
+    look_aurelia_gala: { who: 'aurelia', title: 'Emerald Balcony', caption: 'Strapless emerald, a full moon, and a look she means to keep.', sprite: 'aurelia.gala', video: 'aurelia.gala', section: 'OUTFIT CHANGES' },
+    look_aurelia_travel: { who: 'aurelia', title: 'Sage Sundown', caption: 'Off the desk for good: open linen, a wrap skirt, and a slow smile.', sprite: 'aurelia.travel', video: 'aurelia.travel', section: 'OUTFIT CHANGES' },
+    look_mika_night: { who: 'mika', title: 'Lavender Night', caption: 'Satin and bows, hair across her smile, and no more apologies.', sprite: 'mika.night', video: 'mika.night', section: 'OUTFIT CHANGES' },
+    look_celeste_starlit: { who: 'celeste', title: 'Cobalt Starlight', caption: 'Barefoot at low tide in cobalt, laughing at the stars.', sprite: 'celeste.starlit', video: 'celeste.starlit', section: 'OUTFIT CHANGES' },
+    look_celeste_hoodie: { who: 'celeste', title: 'Ember Hoodie', caption: 'A cropped gray hoodie, zipper down just enough, firelight on her face.', sprite: 'celeste.hoodie', video: 'celeste.hoodie', section: 'OUTFIT CHANGES' },
+    look_celeste_market: { who: 'celeste', title: 'Night Market', caption: 'A floral sundress, lantern light, and a smile that dares you to say something smooth.', sprite: 'celeste.market', video: 'celeste.market', section: 'OUTFIT CHANGES' },
+    look_celeste_dock: { who: 'celeste', title: 'Knotted Tee', caption: 'A knotted tee, denim shorts, and a wave built to be remembered.', sprite: 'celeste.dock', video: 'celeste.dock', section: 'OUTFIT CHANGES' },
+    look_sable_bar: { who: 'sable', title: 'Bar Black', caption: 'Black crop, tight skirt, and sunglasses up for a sunset that lost.', sprite: 'sable.bar', video: 'sable.bar', section: 'OUTFIT CHANGES' },
+    look_sable_sport: { who: 'sable', title: 'Open Water Sport', caption: 'Zip-front neoprene, short shorts, and the spray as her only excuse.', sprite: 'sable.sport', video: 'sable.sport', section: 'OUTFIT CHANGES' },
+    look_sable_steam: { who: 'sable', title: 'Steam Black', caption: 'The closed pool, a black bikini, and a look that says come down.', sprite: 'sable.steam', video: 'sable.steam', section: 'OUTFIT CHANGES' },
+    look_sable_shirt: { who: 'sable', title: 'Open Shirt Goodbye', caption: 'A knotted white shirt over red, and a goodbye she makes you watch.', sprite: 'sable.shirt', video: 'sable.shirt', section: 'OUTFIT CHANGES' },
     suit_sable: { who: 'sable', title: 'Red, Head Up', caption: 'Standing in the red suit, on the beach and at the pool.', sprite: 'sable.palms', video: 'sable.stand', section: 'SWIMSUITS', route: true }
   };
 
@@ -154,6 +205,8 @@
     'mika_meet', 'mika_beach', 'mika_market', 'end_mika',
     'celeste_beach', 'celeste_surf', 'celeste_bonfire', 'end_celeste',
     'sable_palms', 'sable_jetski', 'sable_tiki', 'end_sable',
+    'look_aurelia_gala', 'look_aurelia_travel', 'look_mika_night', 'look_celeste_starlit', 'look_celeste_hoodie', 'look_celeste_market', 'look_celeste_dock',
+    'look_sable_bar', 'look_sable_sport', 'look_sable_steam', 'look_sable_shirt',
     'suit_aurelia', 'suit_mika', 'suit_celeste', 'suit_celeste_surf', 'suit_sable'
   ];
 
@@ -373,24 +426,26 @@
         ], { sprite: 'sable.palms' }),
         say('sd6', 'narr', 'She talks low, unhurried, about nothing that matters and everything that does: which bartender waters the drinks, which path avoids the wedding photos, which hour of the day she likes a person best. She is looking at you during that last one. She does not blink it away.'),
         say('sd7', 'sable', 'I keep a jet ski past the rocks. Fast, loud, and no room for pretending you do not want to hold on. Come for a loop. If you hate it, I will bring you back and only tease you for a year.', { sprite: 'sable.palms' }),
-        unlock('sd8', 'sable', 'jetski', 'sable_jetski'),
+        unlock('sd8', 'sable', 'sport', 'sable_jetski'),
+        say('sd8b', 'narr', 'She vanishes behind a palm and comes back in black-and-red neoprene, the crop top zipped exactly as high as a rule requires, the midriff left out of it on purpose, the shorts cut for speed and for being looked at.', { sprite: 'sable.sport' }),
+        say('sd8c', 'sable', 'Do not get sentimental about the red. Spray is rude and neoprene is practical. The practical part is also the part you are staring at. I will allow it until the engine starts.', { sprite: 'sable.sport' }),
         say('sd9', 'narr', 'The ski is silver and impatient. Sable takes the front as if the ocean asked her to drive and she agreed on her terms. Spray climbs. The island shrinks into a green sentence. She glances back, hair a black flag, and tips her chin at the grip.'),
-        say('sd10', 'sable', 'Hands on the grips, or around my waist if you want to stay aboard. I am going to open it up, {name}. Hold on like you mean to arrive with me.', { sprite: 'sable.jetski' }),
+        say('sd10', 'sable', 'Hands on the grips, or around my waist if you want to stay aboard. I am going to open it up, {name}. Hold on like you mean to arrive with me.', { sprite: 'sable.sport' }),
         {
-          op: 'video', id: 'sd10b', video: 'sable.jetski', who: 'sable', sprite: 'sable.jetski',
+          op: 'video', id: 'sd10b', video: 'sable.jetski', who: 'sable', sprite: 'sable.sport',
           fallback: 'She looks back with a close-mouthed smile, hair a black flag in the wind.'
         },
         choice('sd11', 'sable', [
-          { text: 'Hold on, close, and tell her not to spare you.', aff: 5, sprite: 'sable.jetski', reply: 'Good. I hate spare. Keep that grip. If you laugh, I will go faster. If you swear, I will go faster. I am consistent. So is the sea. We are not.' },
-          { text: 'Hold on, and ask her to show you the pretty line first.', aff: 3, sprite: 'sable.jetski', reply: 'Pretty first, wicked after. I respect a person with a sequence. Watch the cove. Then watch me. The cove will still be there. I am the view that moves.' },
-          { text: 'Ask her to keep it gentle.', aff: 0, sprite: 'sable.jetski', reply: 'Gentle is available. It is not what you came down the path for, but I can be generous. Hands stay. I still like the way you listen. Do it closer.' }
-        ], { sprite: 'sable.jetski' }),
-        say('sd12', 'narr', 'Wind takes the rest of the conversation. What is left is her shoulder under your chin when the turn sharpens, the red strap of her suit against the sun, and a laugh she does not bother to hide. She brings you back in a wide arc, slower at the end, as if the dock is a secret she is willing to share.'),
+          { text: 'Hold on, close, and tell her not to spare you.', aff: 5, sprite: 'sable.sport', reply: 'Good. I hate spare. Keep that grip. If you laugh, I will go faster. If you swear, I will go faster. I am consistent. So is the sea. We are not.' },
+          { text: 'Hold on, and ask her to show you the pretty line first.', aff: 3, sprite: 'sable.sport', reply: 'Pretty first, wicked after. I respect a person with a sequence. Watch the cove. Then watch me. The cove will still be there. I am the view that moves.' },
+          { text: 'Ask her to keep it gentle.', aff: 0, sprite: 'sable.sport', reply: 'Gentle is available. It is not what you came down the path for, but I can be generous. Hands stay. I still like the way you listen. Do it closer.' }
+        ], { sprite: 'sable.sport' }),
+        say('sd12', 'narr', 'Wind takes the rest of the conversation. What is left is her shoulder under your chin when the turn sharpens, the zip pull of her sport top warm against your jaw, and a laugh she does not bother to hide. She brings you back in a wide arc, slower at the end, as if the dock is a secret she is willing to share.'),
         choice('sd13', 'sable', [
-          { text: 'Tell her you want the evening version of that ride.', aff: 5, sprite: 'sable.jetski', reply: 'Evening version does not need an engine. Tiki bar, sunset, my stool. If you sit with someone else I will live, and I will also make you regret the upholstery. Come find me.' },
-          { text: 'Say the cove was worth the grip.', aff: 3, sprite: 'sable.jetski', reply: 'The cove is fine. The grip is what I will replay. You can buy me a drink later and pretend it is about the view. I will let you pretend for one sip.' },
-          { text: 'Thank her for the lift and leave it there.', aff: 0, sprite: 'sable.jetski', reply: 'Polite landing. Cute. The bar is there if your courage catches up with your hands. They were ahead of you today. I liked them.' }
-        ], { sprite: 'sable.jetski' }),
+          { text: 'Tell her you want the evening version of that ride.', aff: 5, sprite: 'sable.sport', reply: 'Evening version does not need an engine. Tiki bar, sunset, my stool. If you sit with someone else I will live, and I will also make you regret the upholstery. Come find me.' },
+          { text: 'Say the cove was worth the grip.', aff: 3, sprite: 'sable.sport', reply: 'The cove is fine. The grip is what I will replay. You can buy me a drink later and pretend it is about the view. I will let you pretend for one sip.' },
+          { text: 'Thank her for the lift and leave it there.', aff: 0, sprite: 'sable.sport', reply: 'Polite landing. Cute. The bar is there if your courage catches up with your hands. They were ahead of you today. I liked them.' }
+        ], { sprite: 'sable.sport' }),
         say('sd14', 'narr', 'She kills the engine and the world gets loud with ordinary water again. Sable stays seated a moment longer than she needs to, looking at you over her shoulder, pleased and not humble about it. Then she hops to the dock and walks up the sand without checking whether you follow. She does not have to.'),
         presence('sd15', 'sable', 6)
       ]
@@ -408,8 +463,8 @@
     tiki_gate: {
       id: 'tiki_gate', bg: 'tiki', when: 'Saturday night',
       steps: [
-        say('tg1', 'narr', 'The tiki bar has no walls worth mentioning. String lights do the work of a roof. Aurelia is there in a gold slip of a dress, a champagne glass in one hand, the desk finally someone else\'s problem. She looks relieved and dangerous in equal amounts.'),
-        say('tg2', 'narr', 'At the rail, Sable has sunglasses pushed into her hair and the same red suit, as if night were a suggestion. She catches your eye and pats the stool beside her, unhurried, certain you saw it. Both of them did.'),
+        say('tg1', 'narr', 'The tiki bar has no walls worth mentioning. String lights do the work of a roof. Aurelia is there in a wine-red slip of a dress, a champagne glass in one hand, the desk finally someone else\'s problem. She looks relieved and dangerous in equal amounts.'),
+        say('tg2', 'narr', 'At the rail, Sable has sunglasses pushed into her hair in a black satin crop top and a skirt that clears the stool by a rumor, as if the red suit had only been the day shift. She catches your eye and pats the stool beside her, unhurried, certain you saw it. Both of them did.'),
         choice('tg3', 'narr', [
           { text: 'Sit with Aurelia at the bar.', scene: 'aurelia_night' },
           { text: 'Go to Sable.', scene: 'sable_night' }
@@ -419,9 +474,11 @@
 
     aurelia_night: {
       id: 'aurelia_night', who: 'aurelia', bg: 'tiki', when: 'Saturday night', marks: 'night',
+      outfit: { aurelia: 'slip' },
       steps: [
-        say('an1', 'narr', 'She turns the neighboring stool with her ankle, a small competent magic, and waits. Up close the dress is the color of the last good light on the water. The glass sweats. So, quietly, do you.'),
-        unlock('an2', 'aurelia', 'cocktail', 'aurelia_cocktail'),
+        say('an1', 'narr', 'She turns the neighboring stool with her ankle, a small competent magic, and waits. Up close the dress is the color of good wine held to the last light on the water. The glass sweats. So, quietly, do you.'),
+        unlock('an2', 'aurelia', 'slip', 'aurelia_cocktail'),
+        say('an2b', 'aurelia', 'Wine, not gold. Gold was daylight and the desk. This is what I wear when a sunset has been told it can leave. You may say something clever about the straps. I will pretend to be unmoved.'),
         say('an3', 'aurelia', 'I told them I was taking the evening for research. The research is whether you would come. Early results are promising. Sit, {name}. The sunset is officially off duty, which makes two of us.', { sprite: 'aurelia.cocktail' }),
         {
           op: 'video', id: 'an3b', video: 'aurelia.tiki', who: 'aurelia', sprite: 'aurelia.cocktail',
@@ -448,54 +505,55 @@
 
     sable_night: {
       id: 'sable_night', who: 'sable', bg: 'tiki', when: 'Saturday night', marks: 'night',
+      outfit: { sable: 'bar' },
       steps: [
-        say('sn1', 'narr', 'Sable does not wave. She shifts her weight along the rail so the space beside her becomes a fact. The sunset is doing its best behind her and losing. Sunglasses sit in her hair like she might need them for a sun that has already given up.'),
-        unlock('sn2', 'sable', 'tiki', 'sable_tiki'),
-        say('sn3', 'sable', 'You chose the interesting stool. I respect a person who can read a room, especially when I am the room. Drink whatever you like. I am drinking the view, and then I am drinking you in, which is tacky of me and also accurate.', { sprite: 'sable.tiki' }),
-        say('sn4', 'sable', 'Daylight was the jet ski. This is the part with less wind and more honesty. If you are shy, say so. I like shy when it is honest. I do not like shy worn as a costume. You do not look costumed. You look interested, and you are trying to be polite about it.', { sprite: 'sable.tiki' }),
+        say('sn1', 'narr', 'Sable does not wave. She shifts her weight along the rail so the space beside her becomes a fact. The sunset is doing its best behind her and losing. Sunglasses sit in her hair like she might need them for a sun that has already given up.', { sprite: 'sable.bar' }),
+        unlock('sn2', 'sable', 'bar', 'sable_tiki'),
+        say('sn2b', 'sable', 'Notice the change? The red had the daylight. Black gets the dark. A crop top, a short skirt, and a stool with your name on it. I dress for the room I intend to own.'),
+        say('sn3', 'sable', 'You chose the interesting stool. I respect a person who can read a room, especially when I am the room. Drink whatever you like. I am drinking the view, and then I am drinking you in, which is tacky of me and also accurate.', { sprite: 'sable.bar' }),
+        say('sn4', 'sable', 'Daylight was the jet ski. This is the part with less wind and more honesty. If you are shy, say so. I like shy when it is honest. I do not like shy worn as a costume. You do not look costumed. You look interested, and you are trying to be polite about it.', { sprite: 'sable.bar' }),
         choice('sn5', 'sable', [
-          { text: 'Tell her the daylight grip has not worn off.', aff: 5, sprite: 'sable.tiki', reply: 'Good. I was going to be offended if you treated the sea like a one-time stunt. Come closer. The rail is a suggestion. My hip is a better landmark.' },
-          { text: 'Ask what she does when the bar closes.', aff: 3, sprite: 'sable.tiki', reply: 'I find a pool the resort thinks is locked, and I sit in the steam until my thoughts behave. Tomorrow I might want company in that crime. Tonight I want you to stand here and mean it.' },
-          { text: 'Order something simple and keep your distance.', aff: 0, sprite: 'sable.tiki', reply: 'Simple is allowed. Distance is boring, and you are not, which is why the distance will lose. I can wait one drink. I do not wait two.' }
-        ], { sprite: 'sable.tiki' }),
+          { text: 'Tell her the daylight grip has not worn off.', aff: 5, sprite: 'sable.bar', reply: 'Good. I was going to be offended if you treated the sea like a one-time stunt. Come closer. The rail is a suggestion. My hip is a better landmark.' },
+          { text: 'Ask what she does when the bar closes.', aff: 3, sprite: 'sable.bar', reply: 'I find a pool the resort thinks is locked, and I sit in the steam until my thoughts behave. Tomorrow I might want company in that crime. Tonight I want you to stand here and mean it.' },
+          { text: 'Order something simple and keep your distance.', aff: 0, sprite: 'sable.bar', reply: 'Simple is allowed. Distance is boring, and you are not, which is why the distance will lose. I can wait one drink. I do not wait two.' }
+        ], { sprite: 'sable.bar' }),
         say('sn6', 'narr', 'She talks about the island the way some people talk about a lover they have already decided to keep: fond, a little cruel, entirely sure. When she laughs, she tips her face toward you so you get the laugh first and the bar second.'),
-        say('sn7', 'sable', 'I am not a riddle, {name}. I am a woman at a bar who likes the way you look at her and intends to do something about it when there is less of an audience. If that scares you, good. If it does not, better. Either way, do not look away while I am being this clear.', { sprite: 'sable.tiki' }),
+        say('sn7', 'sable', 'I am not a riddle, {name}. I am a woman at a bar who likes the way you look at her and intends to do something about it when there is less of an audience. If that scares you, good. If it does not, better. Either way, do not look away while I am being this clear.', { sprite: 'sable.bar' }),
         choice('sn8', 'sable', [
-          { text: 'Hold her gaze and say you will be there tomorrow.', aff: 5, sprite: 'sable.tiki', reply: 'Tomorrow, the closed pool, after dark. I will not send a map. If you want me, you will find the steam. Kiss me then, not as a maybe. I dislike maybes. I like you. That is the whole brief.' },
-          { text: 'Say you like her clear, and you are still catching up.', aff: 3, sprite: 'sable.tiki', reply: 'Catch up. I am a good view and a poor habit of waiting. One night of it, for you. Then I want the lights low, your attention close, and a kiss that is not a performance for the bar. I am not careless. I am certain.' },
-          { text: 'Smile, and let the moment stay unfinished.', aff: 0, sprite: 'sable.tiki', reply: 'Unfinished is a style. It is not mine. I will leave the door unlocked in the only way I know how: I will be there, and if you are not, I will swim anyway and think of your hands on the grip. Your loss. Maybe mine too.' }
-        ], { sprite: 'sable.tiki' }),
+          { text: 'Hold her gaze and say you will be there tomorrow.', aff: 5, sprite: 'sable.bar', reply: 'Tomorrow, the closed pool, after dark. I will not send a map. If you want me, you will find the steam. Kiss me then, not as a maybe. I dislike maybes. I like you. That is the whole brief.' },
+          { text: 'Say you like her clear, and you are still catching up.', aff: 3, sprite: 'sable.bar', reply: 'Catch up. I am a good view and a poor habit of waiting. One night of it, for you. Then I want the lights low, your attention close, and a kiss that is not a performance for the bar. I am not careless. I am certain.' },
+          { text: 'Smile, and let the moment stay unfinished.', aff: 0, sprite: 'sable.bar', reply: 'Unfinished is a style. It is not mine. I will leave the door unlocked in the only way I know how: I will be there, and if you are not, I will swim anyway and think of your hands on the grip. Your loss. Maybe mine too.' }
+        ], { sprite: 'sable.bar' }),
         say('sn9', 'narr', 'She finishes her drink without rushing, sets the glass down where the bartender will see it, and brushes two fingers along your wrist on her way past. It is not an accident. She does not do accidents. The string lights buzz. The ocean takes the sun the rest of the way down.'),
-        say('sn10', 'sable', 'Sleep if you can. I do not plan to be forgettable. And {name}? Wear something you can stand to have remembered. I remember everything I decide to keep.', { sprite: 'sable.tiki' }),
+        say('sn10', 'sable', 'Sleep if you can. I do not plan to be forgettable. And {name}? Wear something you can stand to have remembered. I remember everything I decide to keep.', { sprite: 'sable.bar' }),
         presence('sn11', 'sable', 4)
       ]
     },
 
     celeste_night: {
       id: 'celeste_night', who: 'celeste', bg: 'night', when: 'Saturday night', marks: 'night',
+      outfit: { celeste: 'hoodie' },
       steps: [
-        say('cn1', 'narr', 'The night beach is a different country from the one you swam in. Palms are black cutouts. The moon has put a road on the water. A bonfire snaps inside a ring of stones, and Celeste is on a blanket in a blue crop top and soft shorts, sparks in her hair, already grinning like you are the second half of a joke she likes.'),
-        unlock('cn2', 'celeste', 'bonfire', 'celeste_bonfire'),
-        say('cn3', 'celeste', 'You came! I told the fire you would, and it did a little pop, which I am counting as science. Sit. The blanket is clean. I am not. I smell like smoke and victory and a little like the sunscreen I missed, behind my ear, you may not look for it yet.', { sprite: 'celeste.bonfire' }),
-        {
-          op: 'video', id: 'cn3b', video: 'celeste.bonfire', who: 'celeste', sprite: 'celeste.bonfire',
-          fallback: 'Firelight finds her smile, and she blows you a kiss like it is the easiest thing she has done all day.'
-        },
-        say('cn4', 'celeste', 'Daytime me is cardio. Nighttime me is still cardio, but the feelings kind. I get loud when I mean something. I mean I had a really good day with you, {name}, and I want a really good night that does not end in me chickening out. So. Hi. Officially.', { sprite: 'celeste.bonfire' }),
+        say('cn1', 'narr', 'The night beach is a different country from the one you swam in. Palms are black cutouts. The moon has put a road on the water. A bonfire snaps inside a ring of stones, and Celeste is on a blanket in a heather-gray cropped hoodie, the zipper down just enough, black shorts, sparks in her hair, already grinning like you are the second half of a joke she likes.', { sprite: 'celeste.hoodie' }),
+        unlock('cn2', 'celeste', 'hoodie', 'celeste_bonfire'),
+        unlock('cn2b', 'celeste', 'hoodie', 'look_celeste_hoodie'),
+        say('cn3', 'celeste', 'You came! I told the fire you would, and it did a little pop, which I am counting as science. Sit. The blanket is clean. I am not. I smell like smoke and victory and a little like the sunscreen I missed, behind my ear, you may not look for it yet.', { sprite: 'celeste.hoodie' }),
+        say('cn3b', 'narr', 'Firelight finds her smile, and she blows you a kiss like it is the easiest thing she has done all day. The hoodie is new. The zipper, she would like you to notice, is a deliberate choice.', { sprite: 'celeste.hoodie' }),
+        say('cn4', 'celeste', 'Daytime me is cardio. Nighttime me is still cardio, but the feelings kind. I get loud when I mean something. I mean I had a really good day with you, {name}, and I want a really good night that does not end in me chickening out. So. Hi. Officially.', { sprite: 'celeste.hoodie' }),
         choice('cn5', 'celeste', [
-          { text: 'Sit close and say the day was your favorite too.', aff: 5, sprite: 'celeste.bonfire', reply: 'Favorite! I am going to do a small victory lap in my soul. Shoulder. Give me shoulder. There. We are a team blanket now. The fire is jealous. It can cope.' },
-          { text: 'Ask what nighttime cardio for feelings looks like.', aff: 3, sprite: 'celeste.bonfire', reply: 'Talking until the truth falls out, then maybe a kiss if the truth is nice, then the stars, then me pretending I am chill about the kiss, which I will not be. Chill is not in my training plan.' },
-          { text: 'Sit on the other corner of the blanket.', aff: 0, sprite: 'celeste.bonfire', reply: 'Far corner. Okay. I will stretch. I am very good at stretching toward things I want. Watch me be subtle. I am not subtle. This is me scooting. Alert the press.' }
-        ], { sprite: 'celeste.bonfire' }),
+          { text: 'Sit close and say the day was your favorite too.', aff: 5, sprite: 'celeste.hoodie', reply: 'Favorite! I am going to do a small victory lap in my soul. Shoulder. Give me shoulder. There. We are a team blanket now. The fire is jealous. It can cope.' },
+          { text: 'Ask what nighttime cardio for feelings looks like.', aff: 3, sprite: 'celeste.hoodie', reply: 'Talking until the truth falls out, then maybe a kiss if the truth is nice, then the stars, then me pretending I am chill about the kiss, which I will not be. Chill is not in my training plan.' },
+          { text: 'Sit on the other corner of the blanket.', aff: 0, sprite: 'celeste.hoodie', reply: 'Far corner. Okay. I will stretch. I am very good at stretching toward things I want. Watch me be subtle. I am not subtle. This is me scooting. Alert the press.' }
+        ], { sprite: 'celeste.hoodie' }),
         say('cn6', 'narr', 'The fire settles into a working glow. She tells you about a wave she still dreams about and a race she lost on purpose so a kid would win, then admits she has never lost on purpose to an adult and is not starting with you. Her knee finds yours and stays, warm from the fire and from her.'),
-        say('cn7', 'celeste', 'Tomorrow the tide goes way out. It is pretty in a way I do not have a joke for. I want to show you, and I want to kiss you before I lose my nerve and challenge you to sprints instead. Sprints are my backup flirting. You should know the competition.', { sprite: 'celeste.bonfire' }),
+        say('cn7', 'celeste', 'Tomorrow the tide goes way out. It is pretty in a way I do not have a joke for. I want to show you, and I want to kiss you before I lose my nerve and challenge you to sprints instead. Sprints are my backup flirting. You should know the competition.', { sprite: 'celeste.hoodie' }),
         choice('cn8', 'celeste', [
-          { text: 'Tell her to save the kiss for the starlight, and you will be there.', aff: 5, sprite: 'celeste.bonfire', reply: 'Starlight. Low tide. You, me, no sprinting unless the kiss goes so well I have to run around. Deal. I am going to be unbearable about this until then. Starting now. Yay.' },
-          { text: 'Say her backup flirting is cute, and her first plan is better.', aff: 3, sprite: 'celeste.bonfire', reply: 'First plan is the kiss. Backup is athletics. You picked the final. I could float. I will not, because the fire would gossip. Hold my hand on the walk back so I do not sprint from joy.' },
-          { text: 'Say the fire is enough for tonight.', aff: 0, sprite: 'celeste.bonfire', reply: 'Enough is a full plate. I can live with full. I would rather live with more, and I will ask again when the sky is bigger. If you say no then, I will still high-five you, and I will mean the high-five. I will also mope, athletically.' }
-        ], { sprite: 'celeste.bonfire' }),
+          { text: 'Tell her to save the kiss for the starlight, and you will be there.', aff: 5, sprite: 'celeste.hoodie', reply: 'Starlight. Low tide. You, me, no sprinting unless the kiss goes so well I have to run around. Deal. I am going to be unbearable about this until then. Starting now. Yay.' },
+          { text: 'Say her backup flirting is cute, and her first plan is better.', aff: 3, sprite: 'celeste.hoodie', reply: 'First plan is the kiss. Backup is athletics. You picked the final. I could float. I will not, because the fire would gossip. Hold my hand on the walk back so I do not sprint from joy.' },
+          { text: 'Say the fire is enough for tonight.', aff: 0, sprite: 'celeste.hoodie', reply: 'Enough is a full plate. I can live with full. I would rather live with more, and I will ask again when the sky is bigger. If you say no then, I will still high-five you, and I will mean the high-five. I will also mope, athletically.' }
+        ], { sprite: 'celeste.hoodie' }),
         say('cn9', 'narr', 'You stay until the fire is a red thought and the moon is high enough to trip over. Celeste walks you back barefoot, swinging her shoes, bumping you on purpose every ten steps and apologizing none of the times. At the path she bounces once, like a start line.'),
-        say('cn10', 'celeste', 'Sunday. Low tide. I will be the bright thing on the blanket that is not a star. If you kiss me, {name}, do it like you are glad, because I am going to be so glad I might yell. Fair warning. Sweet dreams. Dream of waves. Dream of me. Both is allowed and encouraged.', { sprite: 'celeste.bonfire' }),
+        say('cn10', 'celeste', 'Sunday. Low tide. I will be the bright thing on the blanket that is not a star. If you kiss me, {name}, do it like you are glad, because I am going to be so glad I might yell. Fair warning. Sweet dreams. Dream of waves. Dream of me. Both is allowed and encouraged.', { sprite: 'celeste.hoodie' }),
         presence('cn11', 'celeste', 4)
       ]
     }
@@ -512,9 +570,11 @@
   const ENDINGS = {
     aurelia: {
       id: 'ending_aurelia', who: 'aurelia', bg: 'night', when: 'Sunday',
+      outfit: { aurelia: 'gala' },
       steps: [
-        say('ea1', 'narr', 'Sunday evening, the resort practices being asleep. The west balcony holds a moon, two lanterns, and Aurelia in gold, hands on the stone, hair down, the job finally set on a chair inside.'),
-        unlock('ea2', 'aurelia', 'evening'),
+        say('ea1', 'narr', 'Sunday evening, the resort practices being asleep. The west balcony holds a moon, two lanterns, and Aurelia in strapless emerald, hands on the stone, hair down, the job finally set on a chair inside.', { sprite: 'aurelia.gala' }),
+        unlock('ea2', 'aurelia', 'gala', 'look_aurelia_gala'),
+        say('ea2b', 'aurelia', 'Emerald. Gold was for the guests and the desk. This is the one I wore for nobody until the balcony. You are looking at it, which is the whole point of a dress that fits like a decision.'),
         say('ea3', 'aurelia', 'You came. I would have waited past sensible and then past proud. I am glad I do not have to. The key in your pocket can keep working. I would like the rest of you to keep working here too.', { sprite: 'aurelia.evening' }),
         {
           op: 'branch', id: 'ea4', who: 'aurelia', below: 16, sprite: 'aurelia.evening',
@@ -524,14 +584,16 @@
         endingChoice('ea5', 'aurelia', 'aurelia.evening'),
         say('ea7', 'narr', 'Aurelia kisses you. It is slow, and sure, and her fingers curl at your waist as the balcony, the moon, and the rest of the night fade to black.', { sprite: 'aurelia.evening', fade: true }),
         say('ea8', 'narr', 'Sunday morning finds the ferry optional. Coffee waits. The shell key is still yours. So is the woman who gave it to you, now that the desk is someone else\'s and the light is for the two of you.', { bg: 'beach' }),
-        unlock('ea9', 'aurelia', 'evening', 'end_aurelia')
+        unlock('ea9', 'aurelia', 'gala', 'end_aurelia')
       ]
     },
     mika: {
       id: 'ending_mika', who: 'mika', bg: 'night', when: 'Sunday',
+      outfit: { mika: 'night' },
       steps: [
-        say('em1', 'narr', 'Sunday night, the market lanterns are lit again and the loud stalls have gone home. Under a quiet canopy of white curtains and paper light, Mika sits in her floral dress, shoes off, hands folded and then unfolded and then given up on.'),
-        unlock('em2', 'mika', 'evening'),
+        say('em1', 'narr', 'Sunday night, the market lanterns are lit again and the loud stalls have gone home. Under a quiet canopy of white curtains and paper light, Mika kneels on the cushions in a lavender satin cami and tiny pajama shorts, shoes off, hands folded and then unfolded and then given up on.', { sprite: 'mika.night' }),
+        unlock('em2', 'mika', 'night', 'look_mika_night'),
+        say('em2b', 'mika', 'I changed. Into this. It is very soft and very short and I told myself it was for sleeping. Please do not look at the bows. Or look. I would survive. I think. Probably blushing, but alive.'),
         say('em3', 'mika', 'I saved the seat that faces the nothing view, because the something view is me, and I am trying to say that without combusting. You can sit. You should sit. I practiced this and then I forgot every word except your name.', { sprite: 'mika.evening' }),
         {
           op: 'branch', id: 'em4', who: 'mika', below: 16, sprite: 'mika.evening',
@@ -541,14 +603,16 @@
         endingChoice('em5', 'mika', 'mika.evening'),
         say('em7', 'narr', 'Mika kisses you. It is soft, a little shaky, and then not shaky at all. Her hands stay on your shoulders as the lanterns blur and the night fades to black.', { sprite: 'mika.evening', fade: true }),
         say('em8', 'narr', 'Monday is a rumor. She is off shift, barefoot, and done apologizing for wanting you beside her. The good stall will be there tomorrow. So will she, if you are.', { bg: 'beach' }),
-        unlock('em9', 'mika', 'evening', 'end_mika')
+        unlock('em9', 'mika', 'night', 'end_mika')
       ]
     },
     celeste: {
       id: 'ending_celeste', who: 'celeste', bg: 'night', when: 'Sunday',
+      outfit: { celeste: 'starlit' },
       steps: [
-        say('ec1', 'narr', 'Low tide has pulled the ocean back like a blanket. The stars are showing off. Celeste is on the same blue blanket, hair loose, the fire a memory down the beach, her smile smaller than usual and somehow brighter.'),
-        unlock('ec2', 'celeste', 'evening'),
+        say('ec1', 'narr', 'Low tide has pulled the ocean back like a blanket. The stars are showing off. Celeste has traded the fire for a cobalt crop top and a tiny skirt, barefoot on the cool sand, hair loose, the fire a memory down the beach, her smile smaller than usual and somehow brighter.', { sprite: 'celeste.starlit' }),
+        unlock('ec2', 'celeste', 'starlit', 'look_celeste_starlit'),
+        say('ec2b', 'celeste', 'Okay, yes, I changed. Cobalt. I thought: stars, tide, you. I thought: dress for the cameo. Do not say anything smooth. I am very weak to smooth and very proud of this skirt.'),
         say('ec3', 'celeste', 'I did not sprint. I want that in the notes. I walked here like a person with a plan and a heartbeat doing parkour. You showed up. That is my favorite result of any race, and we were not even racing. Hi.', { sprite: 'celeste.evening' }),
         {
           op: 'branch', id: 'ec4', who: 'celeste', below: 16, sprite: 'celeste.evening',
@@ -558,14 +622,15 @@
         endingChoice('ec5', 'celeste', 'celeste.evening'),
         say('ec7', 'narr', 'Celeste kisses you, bright and sure, a happy sound caught between your mouths. The stars wheel, the tide stays out, and the rest of the night fades to black.', { sprite: 'celeste.evening', fade: true }),
         say('ec8', 'narr', 'Morning will be fruit, two boards, and a ferry that can leave without a legend. She is already planning the race after breakfast. The kiss, she says, does not count as a warmup. It counts as everything else.', { bg: 'beach' }),
-        unlock('ec9', 'celeste', 'evening', 'end_celeste')
+        unlock('ec9', 'celeste', 'starlit', 'end_celeste')
       ]
     },
     sable: {
       id: 'ending_sable', who: 'sable', bg: 'night', when: 'Sunday',
+      outfit: { sable: 'steam' },
       steps: [
-        say('es1', 'narr', 'The sign on the garden pool says closed. Steam does not care. Lanterns burn low along the rocks. Sable sits at the edge in that red suit, hair a dark river, feet in the water, looking up like she heard you decide a long time ago.'),
-        unlock('es2', 'sable', 'evening'),
+        say('es1', 'narr', 'The sign on the garden pool says closed. Steam does not care. Lanterns burn low along the rocks. Sable sits at the edge in a black halter bikini, hair a dark river, feet in the water, looking up like she heard you decide a long time ago.', { sprite: 'sable.steam' }),
+        unlock('es2', 'sable', 'steam'),
         say('es3', 'sable', 'You found the steam. Good. I do not reward almosts after sunset. Come down here. The water is warm, my patience is not, and I have spent a whole weekend being clearer than this island deserves.', { sprite: 'sable.evening' }),
         {
           op: 'branch', id: 'es4', who: 'sable', below: 16, sprite: 'sable.evening',
@@ -575,7 +640,7 @@
         endingChoice('es5', 'sable', 'sable.evening'),
         say('es7', 'narr', 'Sable kisses you. It is deep, unhurried, and entirely sure. Her hand stays at your jaw as the lanterns smear into gold and the night fades to black.', { sprite: 'sable.evening', fade: true }),
         say('es8', 'narr', 'The pool opens to the public whenever the public is ready. The two of you are not in a hurry to be the public. Sunday can start when she says so. She says so against your shoulder, pleased, and not humble about it.', { bg: 'night' }),
-        unlock('es9', 'sable', 'evening', 'end_sable')
+        unlock('es9', 'sable', 'steam', 'end_sable')
       ]
     }
   };
@@ -599,7 +664,7 @@
     sable: {
       kicker: 'SABLE',
       title: 'The Pool After Dark',
-      text: 'The sign still says closed. Sable still does not care. Steam, red suit, and a Sunday that starts when the two of you decide to be seen. She intends to take her time being seen with you.'
+      text: 'The sign still says closed. Sable still does not care. Steam, black bikini, and a Sunday that starts when the two of you decide to be seen. She intends to take her time being seen with you.'
     }
   };
 
@@ -607,11 +672,12 @@
   const BONUS = {
     aurelia: {
       id: 'bonus_aurelia', who: 'aurelia', bg: 'night', when: 'Sunday',
+      outfit: { aurelia: 'gala' },
       steps: [
         say('ba1', 'narr', 'Before the balcony lets the night go, Aurelia keeps one look back for herself. The lantern is behind her. The job is not in the room.'),
         say('ba2', 'aurelia', 'That was the kiss. This is the part I do not put in a file. Stay in it with me for one more breath, {name}.', { sprite: 'aurelia.evening' }),
         { op: 'video', id: 'ba3', video: 'aurelia.smile', who: 'aurelia', sprite: 'aurelia.evening', fallback: 'She smiles, winks, and tips her head, already sure of the morning.' },
-        unlock('ba4', 'aurelia', 'evening', 'aurelia_smile')
+        unlock('ba4', 'aurelia', 'gala', 'aurelia_smile')
       ]
     },
     mika: {
@@ -625,11 +691,12 @@
     },
     celeste: {
       id: 'bonus_celeste', who: 'celeste', bg: 'night', when: 'Sunday',
+      outfit: { celeste: 'market' },
       steps: [
-        say('bc1', 'narr', 'The tide is still out. Celeste is still on the blanket, and the laugh she has been holding arrives all at once.'),
-        say('bc2', 'celeste', 'Bonus heat. No trophy, no ferry, just you and the ridiculous fact that I like you this much. Do not blink.', { sprite: 'celeste.evening' }),
-        { op: 'video', id: 'bc3', video: 'celeste.laugh', who: 'celeste', sprite: 'celeste.evening', fallback: 'She laughs, bright as the stars, and does not look away.' },
-        unlock('bc4', 'celeste', 'evening', 'celeste_surf')
+        say('bc1', 'narr', 'The tide is still out, so she takes you to the night market instead of letting the night end. Paper lanterns, grilled pineapple, and Celeste in a floral sundress with the straps she keeps pretending are an accident, hair loose, barefoot on warm stone.', { sprite: 'celeste.market' }),
+        unlock('bc2', 'celeste', 'market', 'look_celeste_market'),
+        say('bc3', 'celeste', 'Bonus heat. No trophy, no ferry, just you, a lantern, and the ridiculous fact that I like you this much. Yes, the dress is new. No, do not say anything smooth. I am very weak to smooth.', { sprite: 'celeste.market' }),
+        say('bc4', 'celeste', 'Okay, say one smooth thing. Quietly. I will be fine. The lanterns will not tell.', { sprite: 'celeste.market' })
       ]
     },
     sable: {
@@ -645,40 +712,45 @@
   const CHECKOUT = {
     aurelia: {
       id: 'checkout_aurelia', who: 'aurelia', bg: 'beach', when: 'Monday',
+      outfit: { aurelia: 'travel' },
       steps: [
-        say('ca1', 'narr', 'Monday. The ferry noses the dock. Aurelia walks you down in the gold suit, hair down, the desk someone else\'s problem.'),
+        say('ca1', 'narr', 'Monday. The ferry noses the dock. Aurelia walks you down in an open sage linen shirt, a bikini top and a wrap skirt that moves when she does, hair down, the desk someone else\'s problem.', { sprite: 'aurelia.travel' }),
+        say('ca1b', 'aurelia', 'Yes, this is what I wear when nobody is checking me in. Linen is forgiving. I am not. Look as long as the ferry lets you, {name}.', { sprite: 'aurelia.travel' }),
         say('ca2', 'aurelia', 'The shell key still opens the room. I still open the weekend. Come back before both of us get professional about missing you.', { sprite: 'aurelia.pool' }),
         say('ca3', 'aurelia', 'Go on. I will be the one you see when you look back.', { sprite: 'aurelia.pool' }),
         { op: 'video', id: 'ca4', video: 'aurelia.kiss', who: 'aurelia', sprite: 'aurelia.evening', fallback: 'She blows you a kiss the lanterns would have been proud of, and the ferry takes the rest.' },
-        unlock('ca5', 'aurelia', 'evening', 'end_aurelia')
+        unlock('ca5', 'aurelia', 'travel', 'look_aurelia_travel')
       ]
     },
     mika: {
       id: 'checkout_mika', who: 'mika', bg: 'beach', when: 'Monday',
+      outfit: { mika: 'market' },
       steps: [
-        say('cm1', 'narr', 'The ferry horn is rude about it. Mika is at the dock in the floral dress, shoes in one hand, the other hand not quite sure where to be until it finds yours.'),
+        say('cm1', 'narr', 'The ferry horn is rude about it. Mika is at the dock in the floral dress, shoes in one hand, the other hand not quite sure where to be until it finds yours.', { sprite: 'mika.market' }),
         say('cm2', 'mika', 'I am not going to cry in front of a boat. I might wave until my arm files a complaint. Text me when you can see the island as a speck. I will still be looking.', { sprite: 'mika.evening' }),
         say('cm3', 'narr', 'She steps back, finds her courage, and gives you the look she practiced.', { sprite: 'mika.evening' }),
         { op: 'video', id: 'cm4', video: 'mika.glance', who: 'mika', sprite: 'mika.evening', fallback: 'She glances back, soft and sure, and lets that be the goodbye.' },
-        unlock('cm5', 'mika', 'evening', 'end_mika')
+        unlock('cm5', 'mika', 'market', 'end_mika')
       ]
     },
     celeste: {
       id: 'checkout_celeste', who: 'celeste', bg: 'beach', when: 'Monday',
+      outfit: { celeste: 'dock' },
       steps: [
-        say('cc1', 'narr', 'Celeste jogs the dock and then remembers she meant to walk. The board stays on the beach. You do not.'),
-        say('cc2', 'celeste', 'The next race is whenever you are back. I will save the blanket and the louder smile. This one is the goodbye, so watch it all the way to the boat.', { sprite: 'celeste.bonfire' }),
-        { op: 'video', id: 'cc3', video: 'celeste.bonfire', who: 'celeste', sprite: 'celeste.bonfire', fallback: 'She blows you a kiss across the dock, warm as the fire that started it.' },
-        unlock('cc4', 'celeste', 'bonfire', 'end_celeste')
+        say('cc1', 'narr', 'Celeste jogs the dock in a knotted white tee and the shortest denim on the island, then remembers she meant to walk. The board stays on the beach. You do not.', { sprite: 'celeste.dock' }),
+        say('cc2', 'celeste', 'The next race is whenever you are back. I will save the blanket and the louder smile. This one is the goodbye, so watch it all the way to the boat.', { sprite: 'celeste.dock' }),
+        say('cc3', 'narr', 'She blows you a kiss across the dock, warm as the fire that started it, then ties the knot of her tee tighter like that was the plan all along.', { sprite: 'celeste.dock' }),
+        unlock('cc4', 'celeste', 'dock', 'look_celeste_dock')
       ]
     },
     sable: {
       id: 'checkout_sable', who: 'sable', bg: 'beach', when: 'Monday',
+      outfit: { sable: 'shirt' },
       steps: [
-        say('cs1', 'narr', 'Sable does not hurry the gangway. Sunglasses in her hair, red suit under a shirt she did not bother to button, she walks you to the edge and stops where the dock still counts as hers.'),
+        say('cs1', 'narr', 'Sable does not hurry the gangway. Sunglasses in her hair, a red top under a white shirt she knotted instead of buttoning, shorts cut for the sun, she walks you to the edge and stops where the dock still counts as hers.', { sprite: 'sable.shirt' }),
         say('cs2', 'sable', 'Do not make me shout. I do not shout. I will do this once, and you will take it with you.', { sprite: 'sable.evening' }),
         { op: 'video', id: 'cs3', video: 'sable.kiss', who: 'sable', sprite: 'sable.evening', fallback: 'She blows the kiss like a decision, and the ferry is lucky to leave with it.' },
-        unlock('cs4', 'sable', 'evening', 'end_sable')
+        unlock('cs4', 'sable', 'shirt', 'look_sable_shirt')
       ]
     }
   };
@@ -693,22 +765,42 @@
     GALLERY: GALLERY,
     GALLERY_ORDER: GALLERY_ORDER,
     LOOP_FOR: {
-      'aurelia.hostess': 'aurelia.terrace',
+      'aurelia.hostess': 'aurelia.hostess',
       'aurelia.pool': 'aurelia.pool',
       'aurelia.cocktail': 'aurelia.terrace',
       'aurelia.evening': 'aurelia.terrace',
       'mika.maid': 'mika.room',
       'mika.beach': 'mika.shore',
-      'mika.market': 'mika.room',
+      'mika.market': 'mika.sundress',
       'mika.evening': 'mika.shore',
       'celeste.beach': 'celeste.string',
       'celeste.surf': 'celeste.cutout',
-      'celeste.bonfire': 'celeste.cutout',
+      'celeste.bonfire': 'celeste.firelight',
       'celeste.evening': 'celeste.cutout',
       'sable.palms': 'sable.stand',
       'sable.jetski': 'sable.stand',
       'sable.tiki': 'sable.stand',
-      'sable.evening': 'sable.pool'
+      'sable.evening': 'sable.pool',
+      'aurelia.slip': 'aurelia.slip',
+      'aurelia.gala': 'aurelia.gala',
+      'aurelia.travel': 'aurelia.travel',
+      'mika.night': 'mika.night',
+      'celeste.starlit': 'celeste.starlit',
+      'celeste.dock': 'celeste.dock',
+      'celeste.market': 'celeste.market',
+      'celeste.hoodie': 'celeste.hoodie',
+      'sable.bar': 'sable.bar',
+      'sable.sport': 'sable.sport',
+      'sable.steam': 'sable.steam',
+      'sable.shirt': 'sable.shirt'
+    },
+    /* Fallback look by time of day, used only for lines that name no sprite
+       and sit in a scene with no outfit field. */
+    OUTFIT_BY_WHEN: {
+      aurelia: { 'Saturday night': 'slip', 'Sunday': 'gala', 'Monday': 'travel' },
+      mika: { 'Saturday night': 'market', 'Sunday': 'night', 'Monday': 'market' },
+      celeste: { 'Saturday night': 'hoodie', 'Sunday': 'starlit', 'Monday': 'dock' },
+      sable: { 'Saturday night': 'bar', 'Sunday': 'steam', 'Monday': 'shirt' }
     },
     SCENES: SCENES,
     ENDINGS: ENDINGS,
