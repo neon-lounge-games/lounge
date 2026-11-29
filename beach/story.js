@@ -32,6 +32,17 @@
     'aurelia.slip': 'art/aurelia_slip.webp',
     'aurelia.gala': 'art/aurelia_gala.webp',
     'aurelia.travel': 'art/aurelia_travel.webp',
+    'aurelia.beach': 'art/aurelia_beach.webp',
+    'aurelia.market': 'art/aurelia_market.webp',
+    'aurelia.bonfire': 'art/aurelia_bonfire.webp',
+    'aurelia.date': 'art/aurelia_date.webp',
+    'aurelia.dock': 'art/aurelia_dock.webp',
+    /* night together, after the balcony kiss (aurelia_corset_night) */
+    'aurelia.corset': 'art/aurelia_corset.webp',
+    'aurelia.corlean': 'art/aurelia_corset_lean.webp',
+    'aurelia.corlie': 'art/aurelia_corset_lie.webp',
+    'aurelia.corstretch': 'art/aurelia_corset_stretch.webp',
+    'aurelia.corbounce': 'art/aurelia_corset_bounce.webp',
     'mika.night': 'art/mika_night.webp',
     'celeste.starlit': 'art/celeste_starlit.webp',
     'celeste.dock': 'art/celeste_dock2.webp',
@@ -69,7 +80,17 @@
       { id: 'gala', src: 'video/outfit_aurelia_gala.mp4', poster: 'video/outfit_aurelia_gala_poster.jpg', still: 'art/aurelia_gala.webp', title: 'Emerald Balcony', pos: 'center 20%', loop: true },
       { id: 'travel', src: 'video/outfit_aurelia_travel.mp4', poster: 'video/outfit_aurelia_travel_poster.jpg', still: 'art/aurelia_travel.webp', title: 'Sage Sundown', pos: 'center 20%', loop: true },
       { id: 'hostess', src: 'video/outfit_aurelia_hostess.mp4', poster: 'video/outfit_aurelia_hostess_poster.jpg', still: 'art/aurelia_hostess_v2.webp', title: 'Desk Hours', pos: 'center 20%', loop: true },
-      { id: 'slip', src: 'video/outfit_aurelia_slip.mp4', poster: 'video/outfit_aurelia_slip_poster.jpg', still: 'art/aurelia_slip.webp', title: 'Wine Slip at Sunset', pos: 'center 20%', loop: true }
+      { id: 'slip', src: 'video/outfit_aurelia_slip.mp4', poster: 'video/outfit_aurelia_slip_poster.jpg', still: 'art/aurelia_slip.webp', title: 'Wine Slip at Sunset', pos: 'center 20%', loop: true },
+      { id: 'beach', src: 'video/outfit_aurelia_beach.mp4', poster: 'video/outfit_aurelia_beach_poster.jpg', still: 'art/aurelia_beach.webp', title: 'Crimson on the Sand', pos: 'center 20%', loop: true },
+      { id: 'market', src: 'video/outfit_aurelia_market.mp4', poster: 'video/outfit_aurelia_market_poster.jpg', still: 'art/aurelia_market.webp', title: 'Lantern Walk', pos: 'center 20%', loop: true },
+      { id: 'bonfire', src: 'video/outfit_aurelia_bonfire.mp4', poster: 'video/outfit_aurelia_bonfire_poster.jpg', still: 'art/aurelia_bonfire.webp', title: 'Denim by the Fire', pos: 'center 20%', loop: true },
+      { id: 'date', src: 'video/outfit_aurelia_date.mp4', poster: 'video/outfit_aurelia_date_poster.jpg', still: 'art/aurelia_date.webp', title: 'Royal Blue Dinner', pos: 'center 20%', loop: true },
+      { id: 'dock', src: 'video/outfit_aurelia_dock.mp4', poster: 'video/outfit_aurelia_dock_poster.jpg', still: 'art/aurelia_dock.webp', title: 'Sailor Send-Off', pos: 'center 20%', loop: true },
+      { id: 'corset', src: 'video/outfit_aurelia_corset.mp4', poster: 'video/outfit_aurelia_corset_poster.jpg', still: 'art/aurelia_corset.webp', title: 'Crimson Corset', pos: 'center 20%', loop: true },
+      { id: 'corlean', src: 'video/outfit_aurelia_corset_lean.mp4', poster: 'video/outfit_aurelia_corset_lean_poster.jpg', still: 'art/aurelia_corset_lean.webp', title: 'Leaning Close', pos: 'center 20%', loop: true },
+      { id: 'corlie', src: 'video/outfit_aurelia_corset_lie.mp4', poster: 'video/outfit_aurelia_corset_lie_poster.jpg', still: 'art/aurelia_corset_lie.webp', title: 'Feet in the Air', pos: 'center 20%', loop: true },
+      { id: 'corstretch', src: 'video/outfit_aurelia_corset_stretch.mp4', poster: 'video/outfit_aurelia_corset_stretch_poster.jpg', still: 'art/aurelia_corset_stretch.webp', title: 'Across the Sheets', pos: 'center 20%', loop: true },
+      { id: 'corbounce', src: 'video/outfit_aurelia_corset_bounce.mp4', poster: 'video/outfit_aurelia_corset_bounce_poster.jpg', still: 'art/aurelia_corset_bounce.webp', title: 'Bed Bounce', pos: 'center 20%', loop: true }
     ],
     mika: [
       { id: 'room', src: 'video/mika_loop_1.mp4', poster: 'video/mika_loop_1_poster.jpg', still: 'art/mika_maid.webp', title: 'Maid in the Room', pos: 'center 20%', loop: true },
@@ -148,7 +169,13 @@
       { id: 'slip', name: 'Wine Slip', hint: 'Seen at the tiki bar after dark.', sprite: 'aurelia.slip' },
       { id: 'evening', name: 'Balcony Gold', hint: 'Seen in her ending.', sprite: 'aurelia.evening', legacy: true },
       { id: 'gala', name: 'Emerald Strapless', hint: 'Seen on the balcony, Sunday night.', sprite: 'aurelia.gala' },
-      { id: 'travel', name: 'Sage Sundown', hint: 'Seen at the Monday dock.', sprite: 'aurelia.travel' }
+      { id: 'travel', name: 'Sage Sundown', hint: 'Seen at the Monday dock.', sprite: 'aurelia.travel', legacy: true },
+      { id: 'beach', name: 'Crimson Halter', hint: 'Seen on the sand, Saturday afternoon.', sprite: 'aurelia.beach' },
+      { id: 'bonfire', name: 'Denim and Teal', hint: 'Seen at the bonfire, Saturday night.', sprite: 'aurelia.bonfire' },
+      { id: 'date', name: 'Royal Blue Dinner', hint: 'Seen at dinner, Sunday evening.', sprite: 'aurelia.date' },
+      { id: 'market', name: 'Night Market', hint: 'Seen at the night market, Sunday.', sprite: 'aurelia.market' },
+      { id: 'dock', name: 'Sailor Stripes', hint: 'Seen at the Monday dock.', sprite: 'aurelia.dock' },
+      { id: 'corset', name: 'Crimson Corset', hint: 'Seen on her night together.', sprite: 'aurelia.corset' }
     ],
     mika: [
       { id: 'maid', name: 'Maid Uniform', hint: 'Seen in your room.', sprite: 'mika.maid' },
@@ -204,6 +231,13 @@
     suit_celeste_surf: { who: 'celeste', title: 'Blue Cut-Out', caption: 'The cut-out one-piece, and the smile that comes with it.', sprite: 'celeste.surf', video: 'celeste.cutout', section: 'SWIMSUITS', route: true },
     look_aurelia_gala: { who: 'aurelia', title: 'Emerald Balcony', caption: 'Strapless emerald, a full moon, and a look she means to keep.', sprite: 'aurelia.gala', video: 'aurelia.gala', section: 'OUTFIT CHANGES' },
     look_aurelia_travel: { who: 'aurelia', title: 'Sage Sundown', caption: 'Off the desk for good: open linen, a wrap skirt, and a slow smile.', sprite: 'aurelia.travel', video: 'aurelia.travel', section: 'OUTFIT CHANGES' },
+    look_aurelia_beach: { who: 'aurelia', title: 'Crimson Halter', caption: 'A crimson halter, a sarong knotted low, and a smile that has stopped checking the schedule.', sprite: 'aurelia.beach', video: 'aurelia.beach', section: 'OUTFIT CHANGES' },
+    look_aurelia_bonfire: { who: 'aurelia', title: 'Denim and Teal', caption: 'A knotted denim shirt over teal, firelight on her skin, and nowhere else to be.', sprite: 'aurelia.bonfire', video: 'aurelia.bonfire', section: 'OUTFIT CHANGES' },
+    look_aurelia_date: { who: 'aurelia', title: 'Royal Blue Dinner', caption: 'Royal-blue satin, candlelight, and a table for two she planned in advance.', sprite: 'aurelia.date', video: 'aurelia.date', section: 'OUTFIT CHANGES' },
+    look_aurelia_market: { who: 'aurelia', title: 'Night Market', caption: 'Black satin, an emerald mini, and a paper lantern she swings like an alibi.', sprite: 'aurelia.market', video: 'aurelia.market', section: 'OUTFIT CHANGES' },
+    look_aurelia_dock: { who: 'aurelia', title: 'Sailor Send-Off', caption: 'Stripes, white shorts, a captain\'s cap, and a goodbye she waves all the way to the boat.', sprite: 'aurelia.dock', video: 'aurelia.dock', section: 'OUTFIT CHANGES' },
+    look_aurelia_corset: { who: 'aurelia', title: 'Crimson Corset', caption: 'Crimson satin, solid crimson stockings, a black robe, and candlelight. The desk is very far away.', sprite: 'aurelia.corset', video: 'aurelia.corset', section: 'OUTFIT CHANGES' },
+    look_aurelia_corset_bed: { who: 'aurelia', title: 'Feet in the Air', caption: 'Stretched out on the sheets, chin on her hand, feet kicking, looking right at you.', sprite: 'aurelia.corlie', video: 'aurelia.corlie', section: 'OUTFIT CHANGES' },
     look_mika_night: { who: 'mika', title: 'Lavender Night', caption: 'Satin and bows, hair across her smile, and no more apologies.', sprite: 'mika.night', video: 'mika.night', section: 'OUTFIT CHANGES' },
     look_celeste_starlit: { who: 'celeste', title: 'Cobalt Starlight', caption: 'Barefoot at low tide in cobalt, laughing at the stars.', sprite: 'celeste.starlit', video: 'celeste.starlit', section: 'OUTFIT CHANGES' },
     look_celeste_hoodie: { who: 'celeste', title: 'Ember Hoodie', caption: 'A cropped gray hoodie, zipper down just enough, firelight on her face.', sprite: 'celeste.hoodie', video: 'celeste.hoodie', section: 'OUTFIT CHANGES' },
@@ -223,7 +257,7 @@
     'mika_meet', 'mika_beach', 'mika_market', 'end_mika',
     'celeste_beach', 'celeste_surf', 'celeste_bonfire', 'end_celeste',
     'sable_palms', 'sable_jetski', 'sable_tiki', 'end_sable',
-    'look_aurelia_gala', 'look_aurelia_travel', 'look_mika_night', 'look_celeste_starlit', 'look_celeste_hoodie', 'look_celeste_market', 'look_celeste_dock', 'look_celeste_midnight', 'look_celeste_midnight_close',
+    'look_aurelia_gala', 'look_aurelia_travel', 'look_aurelia_beach', 'look_aurelia_bonfire', 'look_aurelia_date', 'look_aurelia_market', 'look_aurelia_dock', 'look_aurelia_corset', 'look_aurelia_corset_bed', 'look_mika_night', 'look_celeste_starlit', 'look_celeste_hoodie', 'look_celeste_market', 'look_celeste_dock', 'look_celeste_midnight', 'look_celeste_midnight_close',
     'look_sable_bar', 'look_sable_sport', 'look_sable_steam', 'look_sable_shirt',
     'suit_aurelia', 'suit_mika', 'suit_celeste', 'suit_celeste_surf', 'suit_sable'
   ];
@@ -333,15 +367,17 @@
           { text: 'Ask how she spends a day when nobody needs a key.', aff: 3, sprite: 'aurelia.pool', reply: 'Badly, until someone interesting walks onto my deck. You are repairing my schedule. Do not look so pleased. Or do.' },
           { text: 'Talk about the view, and only the view.', aff: 0, sprite: 'aurelia.pool', reply: 'The ocean is very blue. I am also right here. We can do the scenic route if you need a minute. I have minutes. I would rather spend them.' }
         ], { sprite: 'aurelia.pool' }),
-        say('ap6', 'narr', 'She shifts to make room, and the space she leaves is exactly the width of a person who has been thought about. Water ticks the tile. A gull complains. Aurelia ignores the gull with professional focus.'),
-        say('ap7', 'aurelia', 'I like the way you checked in. Most people treat the desk like a counter. You treated it like a conversation. Dangerous habit. I encourage it.', { sprite: 'aurelia.pool' }),
+        say('ap5b', 'narr', 'The afternoon drifts from the pool toward the water. She vanishes into a cabana and comes back down the sand in a crimson halter bikini and a sarong knotted low on one hip, gold hoops catching the light, hair loose, as if the gold suit was only the first sentence.', { sprite: 'aurelia.beach', outfit: 'beach', bg: 'beach' }),
+        unlock('ap5c', 'aurelia', 'beach', 'look_aurelia_beach'),
+        say('ap6', 'narr', 'She shifts to make room on the lounger, and the space she leaves is exactly the width of a person who has been thought about. Surf ticks the sand. A gull complains. Aurelia ignores the gull with professional focus.', { sprite: 'aurelia.beach', bg: 'beach' }),
+        say('ap7', 'aurelia', 'I like the way you checked in. Most people treat the desk like a counter. You treated it like a conversation. Dangerous habit. I encourage it.', { sprite: 'aurelia.beach', bg: 'beach' }),
         choice('ap8', 'aurelia', [
-          { text: 'Ask if Sunday is when she stops being professional.', aff: 5, sprite: 'aurelia.pool', reply: 'Sunday is when I kiss someone if they have earned the balcony. Today I am only off duty. Try to survive the distinction. I am barely managing it.' },
-          { text: 'Say you will take the scenic route, slowly.', aff: 3, sprite: 'aurelia.pool', reply: 'Slow is allowed. Staring is allowed. Cowardice is a waste of a very good suit and a better afternoon. Stay anyway.' },
-          { text: 'Keep a polite distance on the lounger.', aff: 0, sprite: 'aurelia.pool', reply: 'Polite is a kind of distance. I can feel it from here. The pool will forgive you. I am still deciding, which is more than polite deserves.' }
-        ], { sprite: 'aurelia.pool' }),
-        say('ap9', 'narr', 'She leans in until you can smell sunscreen and lilies, and she stops a breath short of a kiss, smiling like the almost was the point of the hour. "Go see the island," she says. "Come find me when the lights change. I will not be behind a desk."'),
-        say('ap10', 'aurelia', 'And {name}? If anyone asks, you were asking about towel policy. I have a reputation, and I intend to ruin it on my own schedule.', { sprite: 'aurelia.pool' }),
+          { text: 'Ask if Sunday is when she stops being professional.', aff: 5, sprite: 'aurelia.beach', reply: 'Sunday is when I kiss someone if they have earned the balcony. Today I am only off duty. Try to survive the distinction. I am barely managing it.' },
+          { text: 'Say you will take the scenic route, slowly.', aff: 3, sprite: 'aurelia.beach', reply: 'Slow is allowed. Staring is allowed. Cowardice is a waste of a very good suit and a better afternoon. Stay anyway.' },
+          { text: 'Keep a polite distance on the lounger.', aff: 0, sprite: 'aurelia.beach', reply: 'Polite is a kind of distance. I can feel it from here. The sea will forgive you. I am still deciding, which is more than polite deserves.' }
+        ], { sprite: 'aurelia.beach' }),
+        say('ap9', 'narr', 'She leans in until you can smell sunscreen and lilies, and she stops a breath short of a kiss, smiling like the almost was the point of the hour. "Go see the island," she says. "Come find me when the lights change. I will not be behind a desk."', { sprite: 'aurelia.beach', bg: 'beach' }),
+        say('ap10', 'aurelia', 'And {name}? If anyone asks, you were asking about towel policy. I have a reputation, and I intend to ruin it on my own schedule.', { sprite: 'aurelia.beach', bg: 'beach' }),
         presence('ap11', 'aurelia', 4)
       ]
     },
@@ -516,7 +552,10 @@
           { text: 'Offer to see her to the lobby, properly.', aff: 0, sprite: 'aurelia.cocktail', reply: 'Properly is a sweet little cage. I will walk in it for one path, because you asked nicely, and I will spend the walk thinking about the door I would rather open. You may join that thought whenever you are ready.' }
         ], { sprite: 'aurelia.cocktail' }),
         say('an9', 'narr', 'She finishes the glass and leaves it squared to the bar, a last bit of desk in her. On the path her hand finds the inside of your elbow, light, exact, and she does not kiss you. She lets the not-kissing stand between you like a promise with good posture.'),
-        say('an10', 'aurelia', 'Sunday. West balcony, after the resort pretends to sleep. Wear whatever makes you brave. I will wear the gold again, and less of my job. Good night, {name}. Try to dream in a way I would approve of. I have standards. You are meeting them.', { sprite: 'aurelia.cocktail' }),
+        say('an9b', 'narr', 'The path ends at a driftwood fire someone built low and friendly on the sand. Aurelia says she needs two minutes and a cabana door, and returns with a denim shirt knotted over a teal bikini top, black shorts, and the posture of a woman who has stopped checking her watch.', { sprite: 'aurelia.bonfire', outfit: 'bonfire', bg: 'night' }),
+        unlock('an9c', 'aurelia', 'bonfire', 'look_aurelia_bonfire'),
+        say('an9d', 'aurelia', 'Wine is for sitting. Denim is for fires. I told the desk I was inspecting the beach, which is technically what I am doing. Sit, closer than the log was built for, and let me be bad at professional.', { sprite: 'aurelia.bonfire', outfit: 'bonfire', bg: 'night' }),
+        say('an10', 'aurelia', 'Sunday. West balcony, after the resort pretends to sleep. Wear whatever makes you brave. I will wear the gold again, and less of my job. Good night, {name}. Try to dream in a way I would approve of. I have standards. You are meeting them.', { sprite: 'aurelia.bonfire', outfit: 'bonfire', bg: 'night' }),
         presence('an11', 'aurelia', 4)
       ]
     },
@@ -590,7 +629,10 @@
       id: 'ending_aurelia', who: 'aurelia', bg: 'night', when: 'Sunday',
       outfit: { aurelia: 'gala' },
       steps: [
-        say('ea1', 'narr', 'Sunday evening, the resort practices being asleep. The west balcony holds a moon, two lanterns, and Aurelia in strapless emerald, hands on the stone, hair down, the job finally set on a chair inside.', { sprite: 'aurelia.gala' }),
+        say('ea0', 'narr', 'Sunday evening, dinner is a table for two on the terrace, string lights overhead and the sea doing its slow work below. Aurelia is in royal-blue satin with a gold chain at her throat and a clutch she has not once opened, the whole weekend arranged in one candle between you.', { sprite: 'aurelia.date', outfit: 'date' }),
+        unlock('ea0b', 'aurelia', 'date', 'look_aurelia_date'),
+        say('ea0c', 'aurelia', 'Royal blue for dinner, because I wanted to be looked at while we pretend to eat. Order anything. I will steal half of it and none of the credit. After this, the balcony. I am saving the emerald for that.', { sprite: 'aurelia.date', outfit: 'date' }),
+        say('ea1', 'narr', 'After dinner the resort practices being asleep. The west balcony holds a moon, two lanterns, and Aurelia in strapless emerald, hands on the stone, hair down, the job finally set on a chair inside.', { sprite: 'aurelia.gala' }),
         unlock('ea2', 'aurelia', 'gala', 'look_aurelia_gala'),
         say('ea2b', 'aurelia', 'Emerald. Gold was for the guests and the desk. This is the one I wore for nobody until the balcony. You are looking at it, which is the whole point of a dress that fits like a decision.'),
         say('ea3', 'aurelia', 'You came. I would have waited past sensible and then past proud. I am glad I do not have to. The key in your pocket can keep working. I would like the rest of you to keep working here too.', { sprite: 'aurelia.evening' }),
@@ -601,6 +643,13 @@
         },
         endingChoice('ea5', 'aurelia', 'aurelia.evening'),
         say('ea7', 'narr', 'Aurelia kisses you. It is slow, and sure, and her fingers curl at your waist as the balcony, the moon, and the rest of the night fade to black.', { sprite: 'aurelia.evening', fade: true }),
+        say('ea7a', 'narr', 'Later, her suite is candlelight and sea air and a door she locked herself. Aurelia stands by the carved bedpost in crimson satin and solid crimson stockings, a black robe slipping off one shoulder, hair loose, every inch of the composure from the desk set aside.', { sprite: 'aurelia.corset', outfit: 'corset' }),
+        unlock('ea7u1', 'aurelia', 'corset', 'look_aurelia_corset'),
+        say('ea7b', 'aurelia', 'Crimson. I ordered it in March and told myself it was for nobody. Come closer. Closer than that. I spent all weekend leaning over a desk at strangers. Tonight I am leaning toward you on purpose.', { sprite: 'aurelia.corlean', outfit: 'corlean' }),
+        say('ea7c', 'aurelia', 'Do not laugh. I have wanted to do this since Friday: lie across a bed I did not have to make, chin on my hand, feet in the air, and simply look at you. Yes, I am kicking my feet. No, I will not be taking questions.', { sprite: 'aurelia.corlie', outfit: 'corlie' }),
+        unlock('ea7u2', 'aurelia', null, 'look_aurelia_corset_bed'),
+        say('ea7d', 'aurelia', 'Mm. The sheets are cool and you are warm, and I am done being the most organised person on this island. Let me stretch out. Let me take up the whole bed. You can have whatever part of it I leave you. Choose wisely.', { sprite: 'aurelia.corstretch', outfit: 'corstretch' }),
+        say('ea7e', 'aurelia', 'Fine, one indignity. The mattress is absurdly bouncy and I am absurdly happy, and nobody from guest services will ever hear about this. Look at me laughing. Remember it. Then come here and stay until the candles give up.', { sprite: 'aurelia.corbounce', outfit: 'corbounce' }),
         say('ea8', 'narr', 'Sunday morning finds the ferry optional. Coffee waits. The shell key is still yours. So is the woman who gave it to you, now that the desk is someone else\'s and the light is for the two of you.', { bg: 'beach' }),
         unlock('ea9', 'aurelia', 'gala', 'end_aurelia')
       ]
@@ -699,11 +748,12 @@
   const BONUS = {
     aurelia: {
       id: 'bonus_aurelia', who: 'aurelia', bg: 'night', when: 'Sunday',
-      outfit: { aurelia: 'gala' },
+      outfit: { aurelia: 'market' },
       steps: [
-        say('ba1', 'narr', 'Before the balcony lets the night go, Aurelia keeps one look back for herself. The lantern is behind her. The job is not in the room.'),
-        say('ba2', 'aurelia', 'That was the kiss. This is the part I do not put in a file. Stay in it with me for one more breath, {name}.', { sprite: 'aurelia.evening' }),
-        { op: 'video', id: 'ba3', video: 'aurelia.smile', who: 'aurelia', sprite: 'aurelia.evening', fallback: 'She smiles, winks, and tips her head, already sure of the morning.' },
+        say('ba1', 'narr', 'Before the balcony lets the night go, Aurelia takes you down to the night market instead. Paper lanterns, grilled pineapple, and Aurelia in a black satin bandeau and an emerald mini, hair loose, one paper lantern swinging from her hand, the job nowhere in sight.', { sprite: 'aurelia.market' }),
+        unlock('ba1b', 'aurelia', 'market', 'look_aurelia_market'),
+        say('ba2', 'aurelia', 'That was the kiss. This is the part I do not put in a file. Stay in it with me for one more breath, {name}.', { sprite: 'aurelia.market' }),
+        say('ba3', 'aurelia', 'Yes, emerald again. Gold was for the guests, and this is for the stalls, the lanterns, and you. Say one clever thing about the skirt. Quietly. I will pretend I am unmoved.', { sprite: 'aurelia.market' }),
         unlock('ba4', 'aurelia', 'gala', 'aurelia_smile')
       ]
     },
@@ -739,14 +789,14 @@
   const CHECKOUT = {
     aurelia: {
       id: 'checkout_aurelia', who: 'aurelia', bg: 'beach', when: 'Monday',
-      outfit: { aurelia: 'travel' },
+      outfit: { aurelia: 'dock' },
       steps: [
-        say('ca1', 'narr', 'Monday. The ferry noses the dock. Aurelia walks you down in an open sage linen shirt, a bikini top and a wrap skirt that moves when she does, hair down, the desk someone else\'s problem.', { sprite: 'aurelia.travel' }),
-        say('ca1b', 'aurelia', 'Yes, this is what I wear when nobody is checking me in. Linen is forgiving. I am not. Look as long as the ferry lets you, {name}.', { sprite: 'aurelia.travel' }),
+        say('ca1', 'narr', 'Monday. The ferry noses the dock. Aurelia walks you down in a striped tie-front top and crisp white sailor shorts, a captain\'s cap pushed back on her hair, the desk someone else\'s problem.', { sprite: 'aurelia.dock' }),
+        say('ca1b', 'aurelia', 'Yes, the cap is borrowed from a very confused boatman. A ferry deserves a proper send-off, and so do you. Look as long as it lets you, {name}.', { sprite: 'aurelia.dock' }),
         say('ca2', 'aurelia', 'The shell key still opens the room. I still open the weekend. Come back before both of us get professional about missing you.', { sprite: 'aurelia.pool' }),
         say('ca3', 'aurelia', 'Go on. I will be the one you see when you look back.', { sprite: 'aurelia.pool' }),
         { op: 'video', id: 'ca4', video: 'aurelia.kiss', who: 'aurelia', sprite: 'aurelia.evening', fallback: 'She blows you a kiss the lanterns would have been proud of, and the ferry takes the rest.' },
-        unlock('ca5', 'aurelia', 'travel', 'look_aurelia_travel')
+        unlock('ca5', 'aurelia', 'dock', 'look_aurelia_dock')
       ]
     },
     mika: {
@@ -811,6 +861,16 @@
       'aurelia.slip': 'aurelia.slip',
       'aurelia.gala': 'aurelia.gala',
       'aurelia.travel': 'aurelia.travel',
+      'aurelia.beach': 'aurelia.beach',
+      'aurelia.market': 'aurelia.market',
+      'aurelia.bonfire': 'aurelia.bonfire',
+      'aurelia.date': 'aurelia.date',
+      'aurelia.dock': 'aurelia.dock',
+      'aurelia.corset': 'aurelia.corset',
+      'aurelia.corlean': 'aurelia.corlean',
+      'aurelia.corlie': 'aurelia.corlie',
+      'aurelia.corstretch': 'aurelia.corstretch',
+      'aurelia.corbounce': 'aurelia.corbounce',
       'mika.night': 'mika.night',
       'celeste.starlit': 'celeste.starlit',
       'celeste.dock': 'celeste.dock',
@@ -831,7 +891,7 @@
     /* Fallback look by time of day, used only for lines that name no sprite
        and sit in a scene with no outfit field. */
     OUTFIT_BY_WHEN: {
-      aurelia: { 'Saturday night': 'slip', 'Sunday': 'gala', 'Monday': 'travel' },
+      aurelia: { 'Saturday night': 'slip', 'Sunday': 'gala', 'Monday': 'dock' },
       mika: { 'Saturday night': 'market', 'Sunday': 'night', 'Monday': 'market' },
       celeste: { 'Saturday night': 'hoodie', 'Sunday': 'starlit', 'Monday': 'dock' },
       sable: { 'Saturday night': 'bar', 'Sunday': 'steam', 'Monday': 'shirt' }
