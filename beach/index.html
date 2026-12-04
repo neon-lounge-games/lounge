@@ -497,10 +497,10 @@ window.addEventListener('error', function (e) {
   function start() {
     document.documentElement.dataset.unlocked = "1";
     var s = document.createElement("script");
-    s.src = "story.js?v=19";
+    s.src = "story.js?v=20";
     s.onload = function () {
       var e = document.createElement("script");
-      e.src = "engine.js?v=25";
+      e.src = "engine.js?v=26";
       document.body.appendChild(e);
     };
     s.onerror = function () {

@@ -44,6 +44,18 @@
     'aurelia.corstretch': 'art/aurelia_corset_stretch.webp',
     'aurelia.corbounce': 'art/aurelia_corset_bounce.webp',
     'mika.night': 'art/mika_night.webp',
+    /* mika_final: situational looks + maid corset night */
+    'mika.shift': 'art/mika_shift.webp',
+    'mika.pool': 'art/mika_pool.webp',
+    'mika.boardwalk': 'art/mika_boardwalk.webp',
+    'mika.bonfire': 'art/mika_bonfire.webp',
+    'mika.festival': 'art/mika_festival.webp',
+    'mika.dock': 'art/mika_dock.webp',
+    'mika.corset': 'art/mika_corset.webp',
+    'mika.corbow': 'art/mika_corset_bow.webp',
+    'mika.corlean': 'art/mika_corset_lean.webp',
+    'mika.corlie': 'art/mika_corset_lie.webp',
+    'mika.corbounce': 'art/mika_corset_bounce.webp',
     'celeste.starlit': 'art/celeste_starlit.webp',
     'celeste.dock': 'art/celeste_dock2.webp',
     'celeste.market': 'art/celeste_market.webp',
@@ -99,7 +111,18 @@
       { id: 'meet', src: 'video/mika_meet.mp4', poster: 'video/mika_meet_poster.jpg', still: 'art/mika_maid.webp', title: 'Sheepish', pos: 'center 22%' },
       { id: 'market', src: 'video/mika_market.mp4', poster: 'video/mika_market_poster.jpg', still: 'art/mika_market.webp', title: 'Market Wink', pos: '42% 20%' },
       { id: 'night', src: 'video/outfit_mika_night.mp4', poster: 'video/outfit_mika_night_poster.jpg', still: 'art/mika_night.webp', title: 'Lavender Night', pos: 'center 20%', loop: true },
-      { id: 'sundress', src: 'video/outfit_mika_sundress.mp4', poster: 'video/outfit_mika_sundress_poster.jpg', still: 'art/mika_market_v2.webp', title: 'Lantern Sundress', pos: 'center 20%', loop: true }
+      { id: 'sundress', src: 'video/outfit_mika_sundress.mp4', poster: 'video/outfit_mika_sundress_poster.jpg', still: 'art/mika_market_v2.webp', title: 'Lantern Sundress', pos: 'center 20%', loop: true },
+      { id: 'shift', src: 'video/outfit_mika_shift.mp4', poster: 'video/outfit_mika_shift_poster.jpg', still: 'art/mika_shift.webp', title: 'Summer Shift', pos: 'center 20%', loop: true },
+      { id: 'pool', src: 'video/outfit_mika_pool.mp4', poster: 'video/outfit_mika_pool_poster.jpg', still: 'art/mika_pool.webp', title: 'Popsicle Oops', pos: 'center 20%', loop: true },
+      { id: 'boardwalk', src: 'video/outfit_mika_boardwalk.mp4', poster: 'video/outfit_mika_boardwalk_poster.jpg', still: 'art/mika_boardwalk.webp', title: 'Boardwalk Wave', pos: 'center 20%', loop: true },
+      { id: 'bonfire', src: 'video/outfit_mika_bonfire.mp4', poster: 'video/outfit_mika_bonfire_poster.jpg', still: 'art/mika_bonfire.webp', title: 'Fireside Knit', pos: 'center 20%', loop: true },
+      { id: 'festival', src: 'video/outfit_mika_festival.mp4', poster: 'video/outfit_mika_festival_poster.jpg', still: 'art/mika_festival.webp', title: 'Lantern Yukata', pos: 'center 20%', loop: true },
+      { id: 'dock', src: 'video/outfit_mika_dock.mp4', poster: 'video/outfit_mika_dock_poster.jpg', still: 'art/mika_dock.webp', title: 'Boater Goodbye', pos: 'center 20%', loop: true },
+      { id: 'corset', src: 'video/outfit_mika_corset.mp4', poster: 'video/outfit_mika_corset_poster.jpg', still: 'art/mika_corset.webp', title: 'Maid Corset', pos: 'center 20%', loop: true },
+      { id: 'corbow', src: 'video/outfit_mika_corset_bow.mp4', poster: 'video/outfit_mika_corset_bow_poster.jpg', still: 'art/mika_corset_bow.webp', title: 'A Shy Curtsy', pos: 'center 20%', loop: true },
+      { id: 'corlean', src: 'video/outfit_mika_corset_lean.mp4', poster: 'video/outfit_mika_corset_lean_poster.jpg', still: 'art/mika_corset_lean.webp', title: 'Leaning In', pos: 'center 20%', loop: true },
+      { id: 'corlie', src: 'video/outfit_mika_corset_lie.mp4', poster: 'video/outfit_mika_corset_lie_poster.jpg', still: 'art/mika_corset_lie.webp', title: 'Feet in the Air', pos: 'center 20%', loop: true },
+      { id: 'corbounce', src: 'video/outfit_mika_corset_bounce.mp4', poster: 'video/outfit_mika_corset_bounce_poster.jpg', still: 'art/mika_corset_bounce.webp', title: 'Bed Bounce', pos: 'center 20%', loop: true }
     ],
     celeste: [
       { id: 'string', src: 'video/celeste_loop_1.mp4', poster: 'video/celeste_loop_1_poster.jpg', still: 'art/celeste_beach.webp', title: 'Blue String Bikini', pos: 'center 20%', loop: true },
@@ -182,7 +205,14 @@
       { id: 'beach', name: 'Ruffle White', hint: 'Seen on her day off.', sprite: 'mika.beach' },
       { id: 'market', name: 'Lantern Sundress', hint: 'Seen at the night market.', sprite: 'mika.market' },
       { id: 'evening', name: 'Lantern Night', hint: 'Seen in her ending.', sprite: 'mika.evening', legacy: true },
-      { id: 'night', name: 'Lavender Satin', hint: 'Seen in her ending.', sprite: 'mika.night' }
+      { id: 'night', name: 'Lavender Satin', hint: 'Seen in her ending.', sprite: 'mika.night' },
+      { id: 'shift', name: 'Summer Shift', hint: 'Seen on her Saturday morning shift.', sprite: 'mika.shift' },
+      { id: 'pool', name: 'Mint Gingham', hint: 'Seen at the pool, Saturday.', sprite: 'mika.pool' },
+      { id: 'boardwalk', name: 'Boardwalk Denim', hint: 'Seen on the boardwalk, Saturday afternoon.', sprite: 'mika.boardwalk' },
+      { id: 'bonfire', name: 'Fireside Knit', hint: 'Seen at the bonfire, Saturday night.', sprite: 'mika.bonfire' },
+      { id: 'festival', name: 'Lantern Yukata', hint: 'Seen at the lantern festival, Sunday.', sprite: 'mika.festival' },
+      { id: 'dock', name: 'Lilac Boater', hint: 'Seen at the Monday dock.', sprite: 'mika.dock' },
+      { id: 'corset', name: 'Maid Corset', hint: 'Seen on her night together.', sprite: 'mika.corset' }
     ],
     celeste: [
       { id: 'beach', name: 'Tide Blue', hint: 'Seen on the beach.', sprite: 'celeste.beach' },
@@ -238,6 +268,14 @@
     look_aurelia_dock: { who: 'aurelia', title: 'Sailor Send-Off', caption: 'Stripes, white shorts, a captain\'s cap, and a goodbye she waves all the way to the boat.', sprite: 'aurelia.dock', video: 'aurelia.dock', section: 'OUTFIT CHANGES' },
     look_aurelia_corset: { who: 'aurelia', title: 'Crimson Corset', caption: 'Crimson satin, solid crimson stockings, a black robe, and candlelight. The desk is very far away.', sprite: 'aurelia.corset', video: 'aurelia.corset', section: 'OUTFIT CHANGES' },
     look_aurelia_corset_bed: { who: 'aurelia', title: 'Feet in the Air', caption: 'Stretched out on the sheets, chin on her hand, feet kicking, looking right at you.', sprite: 'aurelia.corlie', video: 'aurelia.corlie', section: 'OUTFIT CHANGES' },
+    look_mika_shift: { who: 'mika', title: 'Summer Shift', caption: 'Pink and white, an armful of towels, and a blush she blames on the sun.', sprite: 'mika.shift', video: 'mika.shift', section: 'OUTFIT CHANGES' },
+    look_mika_pool: { who: 'mika', title: 'Popsicle Oops', caption: 'Mint gingham, a sun hat, and one very disobedient popsicle.', sprite: 'mika.pool', video: 'mika.pool', section: 'OUTFIT CHANGES' },
+    look_mika_boardwalk: { who: 'mika', title: 'Boardwalk Wave', caption: 'Yellow crop top, denim overalls, bubble tea, and a wave that is mostly nerves.', sprite: 'mika.boardwalk', video: 'mika.boardwalk', section: 'OUTFIT CHANGES' },
+    look_mika_bonfire: { who: 'mika', title: 'Fireside Knit', caption: 'An oversized knit slipping off one shoulder, and a marshmallow she forgot to eat.', sprite: 'mika.bonfire', video: 'mika.bonfire', section: 'OUTFIT CHANGES' },
+    look_mika_festival: { who: 'mika', title: 'Lantern Yukata', caption: 'Floral yukata, a red obi bow, a paper fan, and a candy apple.', sprite: 'mika.festival', video: 'mika.festival', section: 'OUTFIT CHANGES' },
+    look_mika_dock: { who: 'mika', title: 'Boater Goodbye', caption: 'Lilac puff sleeves, a straw boater, and a wave that lasts the whole crossing.', sprite: 'mika.dock', video: 'mika.dock', section: 'OUTFIT CHANGES' },
+    look_mika_corset: { who: 'mika', title: 'Maid Corset', caption: 'Black satin, white frills, solid black stockings, and a curtsy just for you.', sprite: 'mika.corset', video: 'mika.corset', section: 'OUTFIT CHANGES' },
+    look_mika_corset_bed: { who: 'mika', title: 'Feet in the Air', caption: 'Chin on her hands, feet kicking, too shy to look away.', sprite: 'mika.corlie', video: 'mika.corlie', section: 'OUTFIT CHANGES' },
     look_mika_night: { who: 'mika', title: 'Lavender Night', caption: 'Satin and bows, hair across her smile, and no more apologies.', sprite: 'mika.night', video: 'mika.night', section: 'OUTFIT CHANGES' },
     look_celeste_starlit: { who: 'celeste', title: 'Cobalt Starlight', caption: 'Barefoot at low tide in cobalt, laughing at the stars.', sprite: 'celeste.starlit', video: 'celeste.starlit', section: 'OUTFIT CHANGES' },
     look_celeste_hoodie: { who: 'celeste', title: 'Ember Hoodie', caption: 'A cropped gray hoodie, zipper down just enough, firelight on her face.', sprite: 'celeste.hoodie', video: 'celeste.hoodie', section: 'OUTFIT CHANGES' },
@@ -257,7 +295,7 @@
     'mika_meet', 'mika_beach', 'mika_market', 'end_mika',
     'celeste_beach', 'celeste_surf', 'celeste_bonfire', 'end_celeste',
     'sable_palms', 'sable_jetski', 'sable_tiki', 'end_sable',
-    'look_aurelia_gala', 'look_aurelia_travel', 'look_aurelia_beach', 'look_aurelia_bonfire', 'look_aurelia_date', 'look_aurelia_market', 'look_aurelia_dock', 'look_aurelia_corset', 'look_aurelia_corset_bed', 'look_mika_night', 'look_celeste_starlit', 'look_celeste_hoodie', 'look_celeste_market', 'look_celeste_dock', 'look_celeste_midnight', 'look_celeste_midnight_close',
+    'look_aurelia_gala', 'look_aurelia_travel', 'look_aurelia_beach', 'look_aurelia_bonfire', 'look_aurelia_date', 'look_aurelia_market', 'look_aurelia_dock', 'look_aurelia_corset', 'look_aurelia_corset_bed', 'look_mika_night', 'look_mika_shift', 'look_mika_pool', 'look_mika_boardwalk', 'look_mika_bonfire', 'look_mika_festival', 'look_mika_dock', 'look_mika_corset', 'look_mika_corset_bed', 'look_celeste_starlit', 'look_celeste_hoodie', 'look_celeste_market', 'look_celeste_dock', 'look_celeste_midnight', 'look_celeste_midnight_close',
     'look_sable_bar', 'look_sable_sport', 'look_sable_steam', 'look_sable_shirt',
     'suit_aurelia', 'suit_mika', 'suit_celeste', 'suit_celeste_surf', 'suit_sable'
   ];
@@ -385,6 +423,9 @@
     mika_day: {
       id: 'mika_day', who: 'mika', bg: 'beach', when: 'Saturday', marks: 'day',
       steps: [
+        say('md0', 'narr', 'Saturday starts in the staff corridor, where the sea shows up in every window like a guest who arrived early. Mika is finishing the morning round in a pink summer uniform, a frilled apron and white knee socks, an armful of towels stacked up to her chin.', { sprite: 'mika.shift', outfit: 'shift', bg: 'lobby' }),
+        unlock('md0b', 'mika', 'shift', 'look_mika_shift'),
+        say('md0c', 'mika', 'Oh. Good morning. Guest. You. These are your towels, actually, or they will be, or they are somebody\'s. My shift ends in four minutes and then I am a person on a day off. Please wait for the person. She is much more coherent.', { sprite: 'mika.shift', outfit: 'shift', bg: 'lobby' }),
         say('md1', 'narr', 'The sand just past the pool is brighter than the brochure. Mika stands in a white ruffled suit, hair trying to leave for the horizon, both hands on a towel that has achieved sentience and malice. She sees you and makes a sound like a kettle.'),
         unlock('md2', 'mika', 'beach', 'mika_beach'),
         say('md3', 'mika', 'This is my day off. I am being a person. Persons stand on beaches and do not trip over towels. I am working on the second part. Hi. You came this way on purpose. That is new information and I need a second.', { sprite: 'mika.beach' }),
@@ -401,13 +442,18 @@
           { text: 'Tease her, gently, about the book in the shoe.', aff: 3, sprite: 'mika.beach', reply: 'The book is a romance. Obviously. The heroine does not keep her literature in footwear. I am innovating. Stop smiling like that. No, do not stop. I changed my mind.' },
           { text: 'Change the subject to the tide.', aff: 0, sprite: 'mika.beach', reply: 'The tide is coming in. That is a fact. Facts are safe. I like you in an unsafe way and I will put that in a drawer and sit on the drawer. The tide is very punctual.' }
         ], { sprite: 'mika.beach' }),
+        say('md8b', 'narr', 'When the sun gets serious she drags you up to the pool and disappears into a cabana. She comes back in a mint gingham ruffle bikini, a white sun hat and an open cotton shirt, holding a strawberry popsicle like a trophy she has not earned yet.', { sprite: 'mika.pool', outfit: 'pool', bg: 'pool' }),
+        unlock('md8c', 'mika', 'pool', 'look_mika_pool'),
+        say('md8d', 'mika', 'Do not watch me eat this, it is a private struggle. It is melting faster than I can be cute. It is. Oh. Oh no. Oops. It dripped. Right there. Do not look. Okay, you looked. Hand me a napkin and pretend this is elegant.', { sprite: 'mika.pool', outfit: 'pool', bg: 'pool' }),
         say('md9', 'narr', 'The afternoon loosens. She tells you about the worst guest, who asked for seventeen towels and a seagull divorce, and about the best guest, who she refuses to admit is you until she admits it and then hides in her hair. The sun slips. Lanterns wake up along the coast road.'),
-        say('md10', 'mika', 'The night market opens when the sky goes juice-colored. I get nervous alone. I also want grilled pineapple and to show you the good stall, the one that does not yell. Come with me. That was brave. I am going to be brave again if you say yes, and also if you say no, but worse.', { sprite: 'mika.beach' }),
+        say('md9b', 'narr', 'By the boardwalk she has traded the pool for a yellow crop top, denim overall shorts with one strap undone, white sneakers and a bubble tea, waving at you from the ice cream stand as if you might have forgotten what she looks like in the last ten minutes.', { sprite: 'mika.boardwalk', outfit: 'boardwalk' }),
+        unlock('md9c', 'mika', 'boardwalk', 'look_mika_boardwalk'),
+        say('md10', 'mika', 'The night market opens when the sky goes juice-colored. I get nervous alone. I also want grilled pineapple and to show you the good stall, the one that does not yell. Come with me. That was brave. I am going to be brave again if you say yes, and also if you say no, but worse.', { sprite: 'mika.boardwalk', outfit: 'boardwalk' }),
         choice('md11', 'mika', [
-          { text: 'Offer her your arm for the walk into town.', aff: 5, sprite: 'mika.beach', reply: 'An arm. I have seen arms. I have not been offered one like a person in a song. I will take it. If I trip, we are going down as a team, which is romantic, medically speaking.' },
-          { text: 'Say you wanted to see the market anyway, with her.', aff: 3, sprite: 'mika.beach', reply: 'With me is the important half of that sentence. I am keeping it. Let me find my shoe. The book can stay. It has had enough plot for one day.' },
-          { text: 'Hesitate, then go because she asked.', aff: 0, sprite: 'mika.beach', reply: 'Hesitation noted, attendance appreciated. I will not make it weird. I will make it a little weird. It is my craft. Pineapple. Walking. No more speeches. One more speech. Thank you.' }
-        ], { sprite: 'mika.beach' }),
+          { text: 'Offer her your arm for the walk into town.', aff: 5, sprite: 'mika.boardwalk', reply: 'An arm. I have seen arms. I have not been offered one like a person in a song. I will take it. If I trip, we are going down as a team, which is romantic, medically speaking.' },
+          { text: 'Say you wanted to see the market anyway, with her.', aff: 3, sprite: 'mika.boardwalk', reply: 'With me is the important half of that sentence. I am keeping it. Let me find my shoe. The book can stay. It has had enough plot for one day.' },
+          { text: 'Hesitate, then go because she asked.', aff: 0, sprite: 'mika.boardwalk', reply: 'Hesitation noted, attendance appreciated. I will not make it weird. I will make it a little weird. It is my craft. Pineapple. Walking. No more speeches. One more speech. Thank you.' }
+        ], { sprite: 'mika.boardwalk', outfit: 'boardwalk' }),
         say('md12', 'narr', 'Town is paper lanterns, sweet smoke, and a cobbled lane that shines like it has been polished by a hundred good evenings. Mika has changed into a floral sundress and a little purse she holds like it might escape. She looks back to be sure you are real.'),
         unlock('md13', 'mika', 'market', 'mika_market'),
         say('md14', 'mika', 'This one. The pineapple. And the one with the terrible pun on the sign, we skip that one, he knows my name and uses this power for evil. Stay where I can see you. I get brave and then I get lost. Sometimes both.', { sprite: 'mika.market' }),
@@ -421,7 +467,9 @@
           { text: 'Keep the evening light and polite.', aff: 0, sprite: 'mika.market', reply: 'Polite is nice. Polite is also a door I do not know how to knock on. I will knock anyway, later, when I have more pineapple and fewer witnesses.' }
         ], { sprite: 'mika.market' }),
         say('md16', 'narr', 'You walk back along the water with the lanterns behind you and her shoulder finding yours every few steps, as if by accident, as if by a plan she is too shy to file. At the resort path she stops, folds her hands, and unfolds them.'),
-        say('md17', 'mika', 'Today was my favorite shift, and I was not on shift. If I dream about the towel, ignore that. If I dream about you, that is classified. Good night, {name}. I will try not to be under any furniture when you get back.', { sprite: 'mika.market' }),
+        say('md16b', 'narr', 'Down on the resort beach someone has left a bonfire burning low. She ducks into the staff hut and comes back in an oversized cream knit that slips off one shoulder, a pink bandeau and white shorts, sleeves over her hands, a marshmallow on a stick she keeps forgetting to toast.', { sprite: 'mika.bonfire', outfit: 'bonfire', bg: 'night' }),
+        unlock('md16c', 'mika', 'bonfire', 'look_mika_bonfire'),
+        say('md17', 'mika', 'Today was my favorite shift, and I was not on shift. If I dream about the towel, ignore that. If I dream about you, that is classified. Good night, {name}. I will try not to be under any furniture when you get back.', { sprite: 'mika.bonfire', outfit: 'bonfire', bg: 'night' }),
         presence('md18', 'mika', 6)
       ]
     },
@@ -669,6 +717,13 @@
         },
         endingChoice('em5', 'mika', 'mika.evening'),
         say('em7', 'narr', 'Mika kisses you. It is soft, a little shaky, and then not shaky at all. Her hands stay on your shoulders as the lanterns blur and the night fades to black.', { sprite: 'mika.evening', fade: true }),
+        say('em7a', 'narr', 'Later, in your suite, the candles are lit and the balcony door is open to the sea. Mika kneels on the end of the bed in a black satin corset with white frills at the neckline, a ribbon choker, her frilled headband and solid black stockings, a pale pink robe sliding off her shoulders. Her hands are folded in her lap and she cannot quite meet your eyes.', { sprite: 'mika.corset', outfit: 'corset' }),
+        unlock('em7u1', 'mika', 'corset', 'look_mika_corset'),
+        say('em7b', 'mika', 'I wore the headband on purpose. Is that strange? It is. Do not answer. I wanted to be the maid one more time, except only yours, and only tonight. Tell me where you want me, and I will be there. I will probably blush the whole way.', { sprite: 'mika.corbow', outfit: 'corbow' }),
+        say('em7c', 'mika', 'Can I come closer? I am asking permission, which is very correct of me. I am also already leaning, which is less correct. You are looking at me like I am doing it right. Am I doing it right? Please say yes very quietly.', { sprite: 'mika.corlean', outfit: 'corlean' }),
+        say('em7d', 'mika', 'I am lying on your bed with my feet in the air like a girl in a magazine. I practiced this in the linen closet. Not this exactly. Okay, this exactly. Do not laugh. You can look, though. I want you to look. That is new and I am keeping it.', { sprite: 'mika.corlie', outfit: 'corlie' }),
+        unlock('em7u2', 'mika', null, 'look_mika_corset_bed'),
+        say('em7e', 'mika', 'The mattress is so much bouncier than the staff beds. I am not being a professional anymore, I am being a person who is very happy and very shy and bouncing. Stay. Hold my hand until the candles give up. I will do whatever you ask, as long as it is that.', { sprite: 'mika.corbounce', outfit: 'corbounce' }),
         say('em8', 'narr', 'Monday is a rumor. She is off shift, barefoot, and done apologizing for wanting you beside her. The good stall will be there tomorrow. So will she, if you are.', { bg: 'beach' }),
         unlock('em9', 'mika', 'night', 'end_mika')
       ]
@@ -760,9 +815,10 @@
     mika: {
       id: 'bonus_mika', who: 'mika', bg: 'night', when: 'Sunday',
       steps: [
-        say('bm1', 'narr', 'The market is almost dark. Mika finds the last lit stall anyway, floral dress, bare feet, and a smile she does not apologize for.'),
-        say('bm2', 'mika', 'One more wink. Then I will be brave at the dock without hiding in a curtain. Watch this one, {name}. It is yours.', { sprite: 'mika.market' }),
-        { op: 'video', id: 'bm3', video: 'mika.market', who: 'mika', sprite: 'mika.market', fallback: 'Lantern light, her hair in the breeze, a smile and a wink meant only for you.' },
+        say('bm1', 'narr', 'The lantern festival takes over the market lane after dark. Mika finds you at the first stall in a floral yukata cut short, a red obi tied in a big bow, a flower pinned in her hair, a paper fan in one hand and a candy apple in the other.', { sprite: 'mika.festival', outfit: 'festival' }),
+        unlock('bm1b', 'mika', 'festival', 'look_mika_festival'),
+        say('bm2', 'mika', 'My grandmother would say the bow is too big. My grandmother is not here. Hold the apple. No, hold my hand, the apple can fend for itself. One more lantern, {name}, and then I will be brave at the dock without hiding in a curtain.', { sprite: 'mika.festival', outfit: 'festival' }),
+        say('bm3', 'narr', 'She fans you, then herself, then gives up and leans on your shoulder under the paper light.', { sprite: 'mika.festival', outfit: 'festival' }),
         unlock('bm4', 'mika', 'market', 'mika_market')
       ]
     },
@@ -801,13 +857,14 @@
     },
     mika: {
       id: 'checkout_mika', who: 'mika', bg: 'beach', when: 'Monday',
-      outfit: { mika: 'market' },
+      outfit: { mika: 'dock' },
       steps: [
-        say('cm1', 'narr', 'The ferry horn is rude about it. Mika is at the dock in the floral dress, shoes in one hand, the other hand not quite sure where to be until it finds yours.', { sprite: 'mika.market' }),
-        say('cm2', 'mika', 'I am not going to cry in front of a boat. I might wave until my arm files a complaint. Text me when you can see the island as a speck. I will still be looking.', { sprite: 'mika.evening' }),
-        say('cm3', 'narr', 'She steps back, finds her courage, and gives you the look she practiced.', { sprite: 'mika.evening' }),
-        { op: 'video', id: 'cm4', video: 'mika.glance', who: 'mika', sprite: 'mika.evening', fallback: 'She glances back, soft and sure, and lets that be the goodbye.' },
-        unlock('cm5', 'mika', 'market', 'end_mika')
+        say('cm1', 'narr', 'The ferry horn is rude about it. Mika is at the dock in a lilac sundress with puffed sleeves and a straw boater tied with a lilac ribbon, one hand holding the hat against the wind, the other not quite sure where to be until it finds yours.', { sprite: 'mika.dock' }),
+        unlock('cm1b', 'mika', 'dock', 'look_mika_dock'),
+        say('cm2', 'mika', 'I am not going to cry in front of a boat. I might wave until my arm files a complaint. Text me when you can see the island as a speck. I will still be looking.', { sprite: 'mika.dock' }),
+        say('cm3', 'narr', 'She steps back, finds her courage, and gives you the look she practiced.', { sprite: 'mika.dock' }),
+        say('cm4', 'narr', 'She glances back, soft and sure, waves the boater once over her head, and lets that be the goodbye.', { sprite: 'mika.dock' }),
+        unlock('cm5', 'mika', 'dock', 'end_mika')
       ]
     },
     celeste: {
@@ -872,6 +929,17 @@
       'aurelia.corstretch': 'aurelia.corstretch',
       'aurelia.corbounce': 'aurelia.corbounce',
       'mika.night': 'mika.night',
+      'mika.shift': 'mika.shift',
+      'mika.pool': 'mika.pool',
+      'mika.boardwalk': 'mika.boardwalk',
+      'mika.bonfire': 'mika.bonfire',
+      'mika.festival': 'mika.festival',
+      'mika.dock': 'mika.dock',
+      'mika.corset': 'mika.corset',
+      'mika.corbow': 'mika.corbow',
+      'mika.corlean': 'mika.corlean',
+      'mika.corlie': 'mika.corlie',
+      'mika.corbounce': 'mika.corbounce',
       'celeste.starlit': 'celeste.starlit',
       'celeste.dock': 'celeste.dock',
       'celeste.market': 'celeste.market',
@@ -892,7 +960,7 @@
        and sit in a scene with no outfit field. */
     OUTFIT_BY_WHEN: {
       aurelia: { 'Saturday night': 'slip', 'Sunday': 'gala', 'Monday': 'dock' },
-      mika: { 'Saturday night': 'market', 'Sunday': 'night', 'Monday': 'market' },
+      mika: { 'Saturday night': 'market', 'Sunday': 'night', 'Monday': 'dock' },
       celeste: { 'Saturday night': 'hoodie', 'Sunday': 'starlit', 'Monday': 'dock' },
       sable: { 'Saturday night': 'bar', 'Sunday': 'steam', 'Monday': 'shirt' }
     },
