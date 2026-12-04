@@ -70,7 +70,20 @@
     'sable.bar': 'art/sable_bar.webp',
     'sable.sport': 'art/sable_sport.webp',
     'sable.steam': 'art/sable_steam.webp',
-    'sable.shirt': 'art/sable_shirt.webp'
+    'sable.shirt': 'art/sable_shirt.webp',
+    /* sable_final: situational looks + black corset night */
+    'sable.cabana': 'art/sable_cabana.webp',
+    'sable.yacht': 'art/sable_yacht.webp',
+    'sable.run': 'art/sable_run.webp',
+    'sable.rooftop': 'art/sable_rooftop.webp',
+    'sable.spa': 'art/sable_spa.webp',
+    'sable.dock': 'art/sable_dock.webp',
+    'sable.corset': 'art/sable_corset.webp',
+    'sable.corlean': 'art/sable_corset_lean.webp',
+    'sable.corlie': 'art/sable_corset_lie.webp',
+    'sable.corstretch': 'art/sable_corset_stretch.webp',
+    'sable.corbounce': 'art/sable_corset_bounce.webp',
+    'sable.corface': 'art/sable_corset_face.webp'
   };
 
   const BG_FILES = {
@@ -152,7 +165,19 @@
       { id: 'bar', src: 'video/outfit_sable_bar.mp4', poster: 'video/outfit_sable_bar_poster.jpg', still: 'art/sable_bar.webp', title: 'Bar Black', pos: 'center 20%', loop: true },
       { id: 'sport', src: 'video/outfit_sable_sport.mp4', poster: 'video/outfit_sable_sport_poster.jpg', still: 'art/sable_sport.webp', title: 'Open Water Sport', pos: 'center 20%', loop: true },
       { id: 'steam', src: 'video/outfit_sable_steam.mp4', poster: 'video/outfit_sable_steam_poster.jpg', still: 'art/sable_steam.webp', title: 'Steam Black', pos: 'center 20%', loop: true },
-      { id: 'shirt', src: 'video/outfit_sable_shirt.mp4', poster: 'video/outfit_sable_shirt_poster.jpg', still: 'art/sable_shirt.webp', title: 'Open Shirt Goodbye', pos: 'center 20%', loop: true }
+      { id: 'shirt', src: 'video/outfit_sable_shirt.mp4', poster: 'video/outfit_sable_shirt_poster.jpg', still: 'art/sable_shirt.webp', title: 'Open Shirt Goodbye', pos: 'center 20%', loop: true },
+      { id: 'cabana', src: 'video/outfit_sable_cabana.mp4', poster: 'video/outfit_sable_cabana_poster.jpg', still: 'art/sable_cabana.webp', title: 'Cabana Gold Ring', pos: 'center 20%', loop: true },
+      { id: 'yacht', src: 'video/outfit_sable_yacht.mp4', poster: 'video/outfit_sable_yacht_poster.jpg', still: 'art/sable_yacht.webp', title: 'Wind on the Deck', pos: 'center 20%', loop: true },
+      { id: 'run', src: 'video/outfit_sable_run.mp4', poster: 'video/outfit_sable_run_poster.jpg', still: 'art/sable_run.webp', title: 'Sunrise Warm-Up', pos: 'center 20%', loop: true },
+      { id: 'rooftop', src: 'video/outfit_sable_rooftop.mp4', poster: 'video/outfit_sable_rooftop_poster.jpg', still: 'art/sable_rooftop.webp', title: 'Over Her Shoulder', pos: 'center 20%', loop: true },
+      { id: 'spa', src: 'video/outfit_sable_spa.mp4', poster: 'video/outfit_sable_spa_poster.jpg', still: 'art/sable_spa.webp', title: 'Spa Sip', pos: 'center 20%', loop: true },
+      { id: 'dock', src: 'video/outfit_sable_dock.mp4', poster: 'video/outfit_sable_dock_poster.jpg', still: 'art/sable_dock.webp', title: 'Over the Sunglasses', pos: 'center 20%', loop: true },
+      { id: 'corset', src: 'video/outfit_sable_corset.mp4', poster: 'video/outfit_sable_corset_poster.jpg', still: 'art/sable_corset.webp', title: 'The Bedpost', pos: 'center 20%', loop: true },
+      { id: 'corlean', src: 'video/outfit_sable_corset_lean.mp4', poster: 'video/outfit_sable_corset_lean_poster.jpg', still: 'art/sable_corset_lean.webp', title: 'Come Here', pos: 'center 20%', loop: true },
+      { id: 'corlie', src: 'video/outfit_sable_corset_lie.mp4', poster: 'video/outfit_sable_corset_lie_poster.jpg', still: 'art/sable_corset_lie.webp', title: 'Feet in the Air', pos: 'center 20%', loop: true },
+      { id: 'corstretch', src: 'video/outfit_sable_corset_stretch.mp4', poster: 'video/outfit_sable_corset_stretch_poster.jpg', still: 'art/sable_corset_stretch.webp', title: 'The Long Stretch', pos: 'center 0%', loop: true },
+      { id: 'corbounce', src: 'video/outfit_sable_corset_bounce.mp4', poster: 'video/outfit_sable_corset_bounce_poster.jpg', still: 'art/sable_corset_bounce.webp', title: 'Ridiculous Bed', pos: 'center 20%', loop: true },
+      { id: 'corface', src: 'video/outfit_sable_corset_face.mp4', poster: 'video/outfit_sable_corset_face_poster.jpg', still: 'art/sable_corset_face.webp', title: 'Look at Me', pos: 'center 20%', loop: true }
     ]
   };
 
@@ -233,7 +258,14 @@
       { id: 'bar', name: 'Bar Black', hint: 'Seen at the tiki bar after dark.', sprite: 'sable.bar' },
       { id: 'sport', name: 'Open Water Sport', hint: 'Seen on the jet ski.', sprite: 'sable.sport' },
       { id: 'steam', name: 'Steam Black', hint: 'Seen at the closed pool.', sprite: 'sable.steam' },
-      { id: 'shirt', name: 'Open Shirt', hint: 'Seen at the Monday dock.', sprite: 'sable.shirt' }
+      { id: 'shirt', name: 'Open Shirt', hint: 'Seen on the walk back from the yacht.', sprite: 'sable.shirt' },
+      { id: 'run', name: 'Sunrise Red', hint: 'Seen on the beach path at sunrise.', sprite: 'sable.run' },
+      { id: 'cabana', name: 'Cabana Black', hint: 'Seen at the pool cabanas, Saturday.', sprite: 'sable.cabana' },
+      { id: 'rooftop', name: 'Rooftop Crimson', hint: 'Seen on the rooftop, Saturday night.', sprite: 'sable.rooftop' },
+      { id: 'yacht', name: 'Yacht Linen', hint: 'Seen on the Sunday sail.', sprite: 'sable.yacht' },
+      { id: 'spa', name: 'Spa Robe', hint: 'Seen at the spa, Sunday evening.', sprite: 'sable.spa' },
+      { id: 'dock', name: 'Dock Black', hint: 'Seen at the Monday dock.', sprite: 'sable.dock' },
+      { id: 'corset', name: 'Night Corset', hint: 'Seen on her night together.', sprite: 'sable.corset' }
     ]
   };
 
@@ -283,6 +315,14 @@
     look_celeste_dock: { who: 'celeste', title: 'Knotted Tee', caption: 'A knotted tee, denim shorts, and a wave built to be remembered.', sprite: 'celeste.dock', video: 'celeste.dock', section: 'OUTFIT CHANGES' },
     look_celeste_midnight: { who: 'celeste', title: 'Midnight Robe', caption: 'Midnight satin, an open robe, and candlelight. She is leaning on the bedpost, waiting for you.', sprite: 'celeste.midnight', video: 'celeste.midnight', section: 'OUTFIT CHANGES' },
     look_celeste_midnight_close: { who: 'celeste', title: 'Closer', caption: 'A soft blush, a bitten lip, and a lock of hair tucked behind her ear.', sprite: 'celeste.midface', video: 'celeste.midface', section: 'OUTFIT CHANGES' },
+    look_sable_run: { who: 'sable', title: 'Sunrise Warm-Up', caption: 'Red sports crop, black shorts, a ponytail, and a lane she does not share.', sprite: 'sable.run', video: 'sable.run', section: 'OUTFIT CHANGES' },
+    look_sable_cabana: { who: 'sable', title: 'Cabana Gold Ring', caption: 'Black one-shoulder, a gold ring at the waist, and sunglasses she lowers on purpose.', sprite: 'sable.cabana', video: 'sable.cabana', section: 'OUTFIT CHANGES' },
+    look_sable_rooftop: { who: 'sable', title: 'Over Her Shoulder', caption: 'Crimson satin, an open back, and a sip she makes you wait for.', sprite: 'sable.rooftop', video: 'sable.rooftop', section: 'OUTFIT CHANGES' },
+    look_sable_yacht: { who: 'sable', title: 'Wind on the Deck', caption: 'Red halter, white linen, and a laugh the wind cannot take.', sprite: 'sable.yacht', video: 'sable.yacht', section: 'OUTFIT CHANGES' },
+    look_sable_spa: { who: 'sable', title: 'Spa Sip', caption: 'Black satin robe, red underneath, and cucumber water she treats like champagne.', sprite: 'sable.spa', video: 'sable.spa', section: 'OUTFIT CHANGES' },
+    look_sable_dock: { who: 'sable', title: 'Over the Sunglasses', caption: 'Black linen jumpsuit, a straw tote, and one long look over the lenses.', sprite: 'sable.dock', video: 'sable.dock', section: 'OUTFIT CHANGES' },
+    look_sable_corset: { who: 'sable', title: 'The Bedpost', caption: 'Black satin trimmed in red, solid black stockings, and a red silk robe that is losing.', sprite: 'sable.corset', video: 'sable.corset', section: 'OUTFIT CHANGES' },
+    look_sable_corset_bed: { who: 'sable', title: 'Feet in the Air', caption: 'Chin on her hands, feet kicking, and entirely sure who won.', sprite: 'sable.corlie', video: 'sable.corlie', section: 'OUTFIT CHANGES' },
     look_sable_bar: { who: 'sable', title: 'Bar Black', caption: 'Black crop, tight skirt, and sunglasses up for a sunset that lost.', sprite: 'sable.bar', video: 'sable.bar', section: 'OUTFIT CHANGES' },
     look_sable_sport: { who: 'sable', title: 'Open Water Sport', caption: 'Zip-front neoprene, short shorts, and the spray as her only excuse.', sprite: 'sable.sport', video: 'sable.sport', section: 'OUTFIT CHANGES' },
     look_sable_steam: { who: 'sable', title: 'Steam Black', caption: 'The closed pool, a black bikini, and a look that says come down.', sprite: 'sable.steam', video: 'sable.steam', section: 'OUTFIT CHANGES' },
@@ -296,7 +336,7 @@
     'celeste_beach', 'celeste_surf', 'celeste_bonfire', 'end_celeste',
     'sable_palms', 'sable_jetski', 'sable_tiki', 'end_sable',
     'look_aurelia_gala', 'look_aurelia_travel', 'look_aurelia_beach', 'look_aurelia_bonfire', 'look_aurelia_date', 'look_aurelia_market', 'look_aurelia_dock', 'look_aurelia_corset', 'look_aurelia_corset_bed', 'look_mika_night', 'look_mika_shift', 'look_mika_pool', 'look_mika_boardwalk', 'look_mika_bonfire', 'look_mika_festival', 'look_mika_dock', 'look_mika_corset', 'look_mika_corset_bed', 'look_celeste_starlit', 'look_celeste_hoodie', 'look_celeste_market', 'look_celeste_dock', 'look_celeste_midnight', 'look_celeste_midnight_close',
-    'look_sable_bar', 'look_sable_sport', 'look_sable_steam', 'look_sable_shirt',
+    'look_sable_bar', 'look_sable_sport', 'look_sable_steam', 'look_sable_shirt', 'look_sable_run', 'look_sable_cabana', 'look_sable_rooftop', 'look_sable_yacht', 'look_sable_spa', 'look_sable_dock', 'look_sable_corset', 'look_sable_corset_bed',
     'suit_aurelia', 'suit_mika', 'suit_celeste', 'suit_celeste_surf', 'suit_sable'
   ];
 
@@ -513,7 +553,10 @@
     sable_day: {
       id: 'sable_day', who: 'sable', bg: 'beach', when: 'Saturday', marks: 'day',
       steps: [
-        say('sd1', 'narr', 'Under the palms the light goes striped. A woman with wet black hair and a red suit has claimed the lounger, one knee up, sunglasses nowhere yet because she wants you to see her eyes do the work. She looks you over like a menu she already intends to order from.'),
+        say('sd0', 'narr', 'Saturday, barely sunrise. The beach path is empty except for one runner who clearly considers it hers: red sports crop, black running shorts, a black ponytail swinging like a metronome. She stops in front of you to stretch, as if you were scenery she had booked.', { sprite: 'sable.run', outfit: 'run', bg: 'beach' }),
+        unlock('sd0b', 'sable', 'run', 'look_sable_run'),
+        say('sd0c', 'sable', 'Morning. You are standing in my lane. Keep up, or enjoy the view from behind. Both are allowed. Only one of them gets you my name.', { sprite: 'sable.run', outfit: 'run', bg: 'beach' }),
+        say('sd1', 'narr', 'Later, under the palms, the light goes striped. The runner from sunrise, now in a red suit with her black hair wet, has claimed the lounger, one knee up, sunglasses nowhere yet because she wants you to see her eyes do the work. She looks you over like a menu she already intends to order from.'),
         unlock('sd2', 'sable', 'palms', 'sable_palms'),
         say('sd3', 'sable', 'You found the good shade. Most people walk past it on their way to being busy. I am Sable. Twenty-seven. I am on nobody\'s schedule, including the resort\'s, which has learned to live with the disappointment.', { sprite: 'sable.palms' }),
         {
@@ -549,6 +592,9 @@
           { text: 'Thank her for the lift and leave it there.', aff: 0, sprite: 'sable.sport', reply: 'Polite landing. Cute. The bar is there if your courage catches up with your hands. They were ahead of you today. I liked them.' }
         ], { sprite: 'sable.sport' }),
         say('sd14', 'narr', 'She kills the engine and the world gets loud with ordinary water again. Sable stays seated a moment longer than she needs to, looking at you over her shoulder, pleased and not humble about it. Then she hops to the dock and walks up the sand without checking whether you follow. She does not have to.'),
+        say('sd14b', 'narr', 'By the time you reach the pool she has a cabana, a lounger and a waiter who already knows her order. She has also changed: a black one-shoulder swimsuit with a gold ring at the waist, gold hoops, aviators pushed up into her hair.', { sprite: 'sable.cabana', outfit: 'cabana', bg: 'pool' }),
+        unlock('sd14c', 'sable', 'cabana', 'look_sable_cabana'),
+        say('sd14d', 'sable', 'Red is for the sea. Black is for sitting still and being looked at. Sit on the end of my lounger. I will lower the sunglasses when I want you to see me looking. That will be soon.', { sprite: 'sable.cabana', outfit: 'cabana', bg: 'pool' }),
         presence('sd15', 'sable', 6)
       ]
     },
@@ -630,7 +676,9 @@
           { text: 'Smile, and let the moment stay unfinished.', aff: 0, sprite: 'sable.bar', reply: 'Unfinished is a style. It is not mine. I will leave the door unlocked in the only way I know how: I will be there, and if you are not, I will swim anyway and think of your hands on the grip. Your loss. Maybe mine too.' }
         ], { sprite: 'sable.bar' }),
         say('sn9', 'narr', 'She finishes her drink without rushing, sets the glass down where the bartender will see it, and brushes two fingers along your wrist on her way past. It is not an accident. She does not do accidents. The string lights buzz. The ocean takes the sun the rest of the way down.'),
-        say('sn10', 'sable', 'Sleep if you can. I do not plan to be forgettable. And {name}? Wear something you can stand to have remembered. I remember everything I decide to keep.', { sprite: 'sable.bar' }),
+        say('sn9b', 'narr', 'She does not let you go to bed yet. A service stair, a door that should be locked, and the hotel roof opens up under string lights and a black sea. She has swapped the crop top for a crimson satin halter mini with no back to speak of, gold heels, a cocktail she carried up three floors without spilling.', { sprite: 'sable.rooftop', outfit: 'rooftop', bg: 'night' }),
+        unlock('sn9c', 'sable', 'rooftop', 'look_sable_rooftop'),
+        say('sn10', 'sable', 'Sleep if you can. I do not plan to be forgettable. And {name}? Wear something you can stand to have remembered. I remember everything I decide to keep.', { sprite: 'sable.rooftop', outfit: 'rooftop', bg: 'night' }),
         presence('sn11', 'sable', 4)
       ]
     },
@@ -760,6 +808,9 @@
       id: 'ending_sable', who: 'sable', bg: 'night', when: 'Sunday',
       outfit: { sable: 'steam' },
       steps: [
+        say('es0', 'narr', 'Sunday evening she takes the spa courtyard for herself: teak, stone, orchids, steam. She sits on a bench in a black satin kimono robe tied over a red bikini, hair pinned up loose, a glass of cucumber water held like it is champagne.', { sprite: 'sable.spa', outfit: 'spa', bg: 'pool' }),
+        unlock('es0b', 'sable', 'spa', 'look_sable_spa'),
+        say('es0c', 'sable', 'Warm-up. The real steam is after dark, at the pool they think is locked. Drink some water. You will want to be hydrated for the part where I stop being patient.', { sprite: 'sable.spa', outfit: 'spa', bg: 'pool' }),
         say('es1', 'narr', 'The sign on the garden pool says closed. Steam does not care. Lanterns burn low along the rocks. Sable sits at the edge in a black halter bikini, hair a dark river, feet in the water, looking up like she heard you decide a long time ago.', { sprite: 'sable.steam' }),
         unlock('es2', 'sable', 'steam'),
         say('es3', 'sable', 'You found the steam. Good. I do not reward almosts after sunset. Come down here. The water is warm, my patience is not, and I have spent a whole weekend being clearer than this island deserves.', { sprite: 'sable.evening' }),
@@ -770,6 +821,15 @@
         },
         endingChoice('es5', 'sable', 'sable.evening'),
         say('es7', 'narr', 'Sable kisses you. It is deep, unhurried, and entirely sure. Her hand stays at your jaw as the lanterns smear into gold and the night fades to black.', { sprite: 'sable.evening', fade: true }),
+        say('es7a', 'narr', 'Later, the suite. She lit the candles herself and left the balcony open to the sea. Sable leans on the tall bedpost in a black satin corset trimmed in red, solid black stockings and a gold choker, a red silk robe sliding off one shoulder. She does not pose. She waits, which on her is louder.', { sprite: 'sable.corset', outfit: 'corset', bg: 'room' }),
+        unlock('es7u1', 'sable', 'corset', 'look_sable_corset'),
+        say('es7b', 'sable', 'I told you to wear something you could stand to have remembered. I took my own advice. Look as long as you like, {name}. I dressed for exactly this much attention.', { sprite: 'sable.corset', outfit: 'corset', bg: 'room' }),
+        say('es7c', 'sable', 'Come here. Closer. No, closer than polite. I have been patient all weekend, and I am finished being patient with you.', { sprite: 'sable.corlean', outfit: 'corlean', bg: 'room' }),
+        say('es7d', 'narr', 'She stretches out on her stomach across the bed, chin on her hands, stockinged feet kicking lazily in the air, watching you like the night is a game she has already won.', { sprite: 'sable.corlie', outfit: 'corlie', bg: 'room' }),
+        unlock('es7u2', 'sable', 'corset', 'look_sable_corset_bed'),
+        say('es7e', 'sable', 'I raced you on the water, beat you at the bar and walked you into the steam. I am allowed to be lazy now. Watch me stretch. You are allowed to stare. I insist.', { sprite: 'sable.corstretch', outfit: 'corstretch', bg: 'room' }),
+        say('es7f', 'sable', 'This bed is ridiculous. I approve. Stop smiling like that or I will make you bounce with me, and I do not lose at anything.', { sprite: 'sable.corbounce', outfit: 'corbounce', bg: 'room' }),
+        say('es7g', 'sable', 'Last thing. Look at me, {name}. I do not say this to people. Stay. Not for the night. For as long as you can stand being kept.', { sprite: 'sable.corface', outfit: 'corface', bg: 'room' }),
         say('es8', 'narr', 'The pool opens to the public whenever the public is ready. The two of you are not in a hurry to be the public. Sunday can start when she says so. She says so against your shoulder, pleased, and not humble about it.', { bg: 'night' }),
         unlock('es9', 'sable', 'steam', 'end_sable')
       ]
@@ -833,11 +893,13 @@
       ]
     },
     sable: {
-      id: 'bonus_sable', who: 'sable', bg: 'palms', when: 'Sunday',
+      id: 'bonus_sable', who: 'sable', bg: 'beach', when: 'Sunday',
       steps: [
-        say('bs1', 'narr', 'Before the dock, she takes you back under the striped shade. Sunglasses up. The red suit. No audience she cares about.'),
-        say('bs2', 'sable', 'You earned the version of me that does not perform. One look. Then we walk down and I send you off properly.', { sprite: 'sable.palms' }),
-        { op: 'video', id: 'bs3', video: 'sable.stand', who: 'sable', sprite: 'sable.palms', fallback: 'She stands with her head up, and lets the smirk arrive just for you.' },
+        say('bs1', 'narr', 'Sunday, she borrows a yacht the way other people borrow a pen. On deck she wears a red halter crop, high-waisted white linen trousers and a gold belt, sunglasses in her hair, and lets the wind do whatever it wants with the rest.', { sprite: 'sable.yacht', outfit: 'yacht' }),
+        unlock('bs1b', 'sable', 'yacht', 'look_sable_yacht'),
+        say('bs2', 'sable', 'You earned the version of me that does not perform. No jet ski, no bar, no audience. Just the deck, the wind, and me laughing at it. Watch. Then we sail back and I send you off properly.', { sprite: 'sable.yacht', outfit: 'yacht' }),
+        say('bs3', 'narr', 'On the walk back up the pier she trades the linen for cut-off shorts and knots a white shirt over the red top instead of buttoning it, sunglasses still in her hair.', { sprite: 'sable.shirt', outfit: 'shirt' }),
+        unlock('bs3b', 'sable', 'shirt', 'look_sable_shirt'),
         unlock('bs4', 'sable', 'palms', 'sable_palms')
       ]
     }
@@ -879,12 +941,13 @@
     },
     sable: {
       id: 'checkout_sable', who: 'sable', bg: 'beach', when: 'Monday',
-      outfit: { sable: 'shirt' },
+      outfit: { sable: 'dock' },
       steps: [
-        say('cs1', 'narr', 'Sable does not hurry the gangway. Sunglasses in her hair, a red top under a white shirt she knotted instead of buttoning, shorts cut for the sun, she walks you to the edge and stops where the dock still counts as hers.', { sprite: 'sable.shirt' }),
-        say('cs2', 'sable', 'Do not make me shout. I do not shout. I will do this once, and you will take it with you.', { sprite: 'sable.evening' }),
-        { op: 'video', id: 'cs3', video: 'sable.kiss', who: 'sable', sprite: 'sable.evening', fallback: 'She blows the kiss like a decision, and the ferry is lucky to leave with it.' },
-        unlock('cs4', 'sable', 'shirt', 'look_sable_shirt')
+        say('cs1', 'narr', 'Sable does not hurry the gangway. Black linen halter jumpsuit, wide legs moving in the wind, a straw tote on one shoulder and oversized sunglasses she has no intention of keeping on, she walks you to the edge and stops where the dock still counts as hers.', { sprite: 'sable.dock' }),
+        unlock('cs1b', 'sable', 'dock', 'look_sable_dock'),
+        say('cs2', 'sable', 'Do not make me shout. I do not shout. I will do this once, and you will take it with you.', { sprite: 'sable.dock' }),
+        say('cs3', 'narr', 'She lowers the sunglasses just enough to look at you over them, and blows the kiss like a decision. The ferry is lucky to leave with it.', { sprite: 'sable.dock' }),
+        unlock('cs4', 'sable', 'dock')
       ]
     }
   };
@@ -954,7 +1017,19 @@
       'sable.bar': 'sable.bar',
       'sable.sport': 'sable.sport',
       'sable.steam': 'sable.steam',
-      'sable.shirt': 'sable.shirt'
+      'sable.shirt': 'sable.shirt',
+      'sable.cabana': 'sable.cabana',
+      'sable.yacht': 'sable.yacht',
+      'sable.run': 'sable.run',
+      'sable.rooftop': 'sable.rooftop',
+      'sable.spa': 'sable.spa',
+      'sable.dock': 'sable.dock',
+      'sable.corset': 'sable.corset',
+      'sable.corlean': 'sable.corlean',
+      'sable.corlie': 'sable.corlie',
+      'sable.corstretch': 'sable.corstretch',
+      'sable.corbounce': 'sable.corbounce',
+      'sable.corface': 'sable.corface'
     },
     /* Fallback look by time of day, used only for lines that name no sprite
        and sit in a scene with no outfit field. */
@@ -962,7 +1037,7 @@
       aurelia: { 'Saturday night': 'slip', 'Sunday': 'gala', 'Monday': 'dock' },
       mika: { 'Saturday night': 'market', 'Sunday': 'night', 'Monday': 'dock' },
       celeste: { 'Saturday night': 'hoodie', 'Sunday': 'starlit', 'Monday': 'dock' },
-      sable: { 'Saturday night': 'bar', 'Sunday': 'steam', 'Monday': 'shirt' }
+      sable: { 'Saturday night': 'bar', 'Sunday': 'steam', 'Monday': 'dock' }
     },
     SCENES: SCENES,
     ENDINGS: ENDINGS,

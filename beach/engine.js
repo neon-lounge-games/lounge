@@ -8,7 +8,7 @@
   const AUTO_KEY = 'neonlounge_beach_auto';
   const GATE_KEY = 'neonlounge_beach_gate';
   const MUTE_KEY = 'neonlounge_muted';
-  const ART_V = '?v=5';
+  const ART_V = '?v=6';
   const SPEEDS = [0, 12, 26, 48];
   const IDS = ['aurelia', 'mika', 'celeste', 'sable'];
 
