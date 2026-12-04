@@ -22,7 +22,7 @@ E.newState = function () {
     girls, owned: ['nova_base', 'ivy_base'],
     studio: { cam: 0, light: 0, audio: 0, set: 0, inter: 0, gimbal: 0 }, loc: 0, hires: {},
     insights: {}, history: [], trends: [], request: null, next: {}, contract: null, holiday: 0,
-    milestones: {}, won: false, strikes: 0, pendingEvent: null, lastPlan: null, news: [], seenIntro: false, streams: 0
+    milestones: {}, won: false, strikes: 0, pendingEvent: null, lastPlan: null, news: [], seenIntro: false, streams: 0, twins: {}
   };
   E.retrend(s); E.newRequest(s);
   return s;
@@ -47,6 +47,8 @@ E.migrate = function (o) {
   ['history', 'trends', 'news'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   if (!o.trends.length || typeof o.trendUntil !== 'number') E.retrend(o);
   if (!o.request) E.newRequest(o);
+  if (!o.twins || typeof o.twins !== 'object') o.twins = {};
+  if (o.live && typeof o.live === 'object') { o.live.twinGain = +o.live.twinGain || 0; o.live.twinSegs = +o.live.twinSegs || 0; }
   if (typeof o.cash !== 'number' || isNaN(o.cash)) o.cash = 0;
   o.level = clamp(Math.round(o.level || 1), 1, D.LEVELS.length);
   o.loc = clamp(Math.round(o.loc || 0), 0, D.LOCATIONS.length - 1);
@@ -78,6 +80,21 @@ E.atmOpen = (s, id) => D.ATMOS[id].tier <= s.studio.light;
 E.frameOpen = (s, id, lineup) => { const f = D.FRAMES[id]; if (f.duo && lineup !== 'duo') return false; if (f.needs && !s.studio[f.needs]) return false; return f.tier <= s.studio.cam; };
 E.promoOpen = (s, id) => D.PROMOS[id].lvl <= s.level;
 E.streamers = plan => plan.lineup === 'duo' ? ['nova', 'ivy'] : [plan.lineup];
+// Twin Fit: on a Duo stream, both girls in the same outfit style = one joint stream (shared video + bonus).
+E.twinOf = function (plan) {
+  if (!plan || plan.lineup !== 'duo') return null;
+  const o = plan.cur || plan.outfits || {}; const a = D.OUTFITS[o.nova], b = D.OUTFITS[o.ivy];
+  return a && b && a.style && a.style === b.style && D.DUO_STYLES[a.style] ? a.style : null;
+};
+// styles both girls own (so the player can see which Twin Fits are available)
+E.twinOptions = function (s) {
+  const out = [];
+  for (const st in D.DUO_STYLES) {
+    const n = s.owned.filter(o => D.OUTFITS[o].girl === 'nova' && D.OUTFITS[o].style === st), i = s.owned.filter(o => D.OUTFITS[o].girl === 'ivy' && D.OUTFITS[o].style === st);
+    if (n.length && i.length) out.push({ style: st, nova: n[n.length - 1], ivy: i[i.length - 1] });
+  }
+  return out;
+};
 
 // ---------- fit ----------
 function themeTags(s, th) { return th.wild ? [s.request.tag] : th.tags; }
@@ -134,6 +151,7 @@ E.reach = function (s, plan) {
   if (s.trends.includes(plan.theme)) mult *= 1.25;
   if (s.holiday > 0 && plan.theme === 'holiday') mult *= 1.4;
   mult *= D.LOCATIONS[s.loc].mult;
+  if (E.twinOf(plan)) mult *= D.TWIN.viewers;
   mult *= 1 + (s.next.nextViewers || 0);
   mult *= 0.8 + 0.2 * (s.rep / 50);
   return Math.max(8, Math.round(base * mult + flat));
@@ -159,7 +177,7 @@ E.startStream = function (s, plan) {
     plan, cost, reach, viewers: Math.round(reach * (0.55 + 0.1 * R())), peak: 0, seg: 0, segs: lv.segs, heat: (s.next.nextHeat || 0) + ((plan.promos || []).includes('event') ? 15 : 0),
     rev: { tips: 0, subs: 0, mem: 0, don: 0, spon: 0, ev: 0 }, goalIdx: 0, goalFill: 0, goalHits: [], used: {}, lastCat: null,
     series: [], eSeries: [], chat: [], newF: 0, buffs: [], accessory: null, perform: false, premium: false, over: false, strike: false,
-    fit: E.fit(s, plan), mix: E.streamMix(s, plan), moments: [], specialUsed: false
+    fit: E.fit(s, plan), mix: E.streamMix(s, plan), moments: [], specialUsed: false, twinGain: 0, twinSegs: 0
   };
   live.series.push(live.viewers);
   s.lastPlan = { lineup: plan.lineup, theme: plan.theme, outfits: plan.outfits, atm: plan.atm, frame: plan.frame, promos: plan.promos, idle: plan.idle };
@@ -194,7 +212,9 @@ E.doAction = function (s, live, actId, opt) {
   const a = D.ACTIONS.find(x => x.id === actId); const th = D.THEMES[live.plan.theme];
   const ids = E.streamers(live.plan); const duo = ids.length > 1;
   const out = { act: a, chat: [], goals: [], swapped: null };
-  if (a.swap && opt && opt.outfit) { const o = D.OUTFITS[opt.outfit]; const before = live.fit.total; live.plan.cur[o.girl] = opt.outfit; live.fit = E.fit(s, live.plan); out.swapped = { outfit: opt.outfit, gain: live.fit.total - before }; }
+  if (a.swap && opt && opt.outfit) { const o = D.OUTFITS[opt.outfit]; const before = live.fit.total; const tw0 = E.twinOf(live.plan); live.plan.cur[o.girl] = opt.outfit; live.fit = E.fit(s, live.plan); out.swapped = { outfit: opt.outfit, gain: live.fit.total - before };
+    const tw1 = E.twinOf(live.plan); if (!!tw0 !== !!tw1) { const f = (tw1 ? D.TWIN.viewers : 1) / (tw0 ? D.TWIN.viewers : 1); live.reach = Math.round(live.reach * f); live.viewers = Math.max(3, Math.round(live.viewers * f)); live.peak = Math.max(live.peak, live.viewers); }
+    out.twin = tw1 ? { on: true, style: tw1 } : { on: false, lost: !!tw0 }; }
   if (a.special) live.specialUsed = true;
   live.heat = Math.max(0, live.heat - 4);
   const times = live.used[actId] || 0; live.used[actId] = times + 1;
@@ -231,7 +251,9 @@ E.doAction = function (s, live, actId, opt) {
   const heatF = 1 + Math.min(live.heat, 100) / 250;
   let revMult = 1; if (live.premium) { revMult = 2; live.premium = false; out.premium = true; }
   const lurk = 1 / Math.pow(1 + live.viewers / 1000, 0.45);
-  const amt = live.viewers * e * E.SPEND_K * lurk * spend * lvMult * heatF * revMult;
+  const twin = E.twinOf(live.plan); const twM = twin ? D.TWIN.spend : 1;
+  const amt = live.viewers * e * E.SPEND_K * lurk * spend * lvMult * heatF * revMult * twM;
+  if (twin) { live.twinGain = (live.twinGain || 0) + amt * (1 - 1 / (1 + D.TWIN.pct / 100)); live.twinSegs = (live.twinSegs || 0) + 1; live.twinStyle = twin; }
   out.rev = addRev(live, a.cat, amt, s); out.amt = amt; out.e = e;
   // heat
   live.heat = clamp(live.heat + a.heat + D.ATMOS[live.plan.atm].heat * 0.35, 0, 100);
@@ -337,6 +359,11 @@ E.endStream = function (s, live) {
     fit: live.fit, mix: live.mix, best: sorted[0], worst: sorted[sorted.length - 1], goals: live.goalHits.length, strike: live.strike, heat: live.heat,
     trending: s.trends.includes(plan.theme), outfits: Object.assign({}, plan.cur), atm: plan.atm, frame: plan.frame, tips: []
   };
+  if (live.twinSegs > 0) {
+    const st = E.twinOf(plan) || live.twinStyle;
+    rep.twin = { style: st, name: D.STYLES[st].name, segs: live.twinSegs, of: live.segs, gain: Math.max(0, live.twinGain || 0), viewers: D.TWIN.viewers, spend: D.TWIN.spend, pct: D.TWIN.pct };
+    s.twins = s.twins || {}; s.twins[st] = (s.twins[st] || 0) + 1; put('twin|' + st, 1);
+  } else if (plan.lineup === 'duo' && E.twinOptions(s).length) rep.twinHint = true;
   rep.tips = E.tipsFor(s, rep, plan);
   s.history.push({ day: s.day, theme: plan.theme, lineup: plan.lineup, total: Math.round(total), net: Math.round(total - live.cost), peak: live.peak, newF, score });
   if (s.history.length > 60) s.history.shift();

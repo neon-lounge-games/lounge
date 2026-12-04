@@ -37,11 +37,11 @@ document.addEventListener('touchend', () => { if (media.querySelector('video') &
 function renderMedia(o) {
   // o: {lineup, outfits:{nova,ivy}, atm, frame, live, caption}
   o = o || { lineup: 'duo', outfits: { nova: S ? S.girls.nova.outfit : 'nova_base', ivy: S ? S.girls.ivy.outfit : 'ivy_base' }, atm: 'bright', frame: 'none' };
-  let pics;
+  let pics, twin = null;
   if (o.single) pics = [{ img: o.single, vid: o.singleVid }];
   else if (o.lineup === 'duo') {
-    if (o.outfits.nova === 'nova_base' && o.outfits.ivy === 'ivy_base') pics = [{ img: D.DUO_ART.base, vid: D.DUO_ART.baseVid }];
-    else if (o.outfits.nova === 'nova_glam' && o.outfits.ivy === 'ivy_glam') pics = [{ img: D.DUO_ART.finale, vid: D.DUO_ART.finaleVid }];
+    twin = E.twinOf({ lineup: 'duo', outfits: o.outfits });
+    if (twin) pics = [{ img: D.DUO_STYLES[twin].img, vid: D.DUO_STYLES[twin].vid }];   // Twin Fit: one shared joint stream
     else pics = [outfitArt(o.outfits.nova), outfitArt(o.outfits.ivy)];
   } else pics = [outfitArt(o.outfits[o.lineup])];
   const A = D.ATMOS[o.atm] || D.ATMOS.bright;
@@ -63,6 +63,7 @@ function renderMedia(o) {
     <div class="glowline" style="background:${A.glow};box-shadow:0 0 18px ${A.glow}"></div>
     <div class="particles"></div>
     <div class="corner l">${L ? `<span class="chip live">● LIVE</span><span class="chip" id="mViewers">👁 ${N(L.viewers)}</span>` : (o.caption ? `<span class="chip">${o.caption}</span>` : '')}${L && L.accessory ? `<span class="chip">${esc(L.accessory)}</span>` : ''}</div>
+    ${twin && o.badge ? `<div class="twinbadge" id="twinBadge">💞 ${D.TWIN.name.toUpperCase()} · ${D.STYLES[twin].icon} ${esc(D.STYLES[twin].name)} · +${D.TWIN.pct}%</div>` : ''}
     <div class="corner r">${L ? `<span class="chip gold" id="mRev">${M(liveTotal())}</span>` : ''}<button class="fsbtn" data-a="fs" aria-label="Full screen">${fs ? '✕' : '⤢'}</button></div>`;
   if (old) media.replaceChild(old, media.querySelector('.stage'));
   kickVideos();
@@ -135,7 +136,15 @@ function defaultPlan() {
   if (!p.idle) p.idle = 'rest';
   return p;
 }
-function planMedia() { renderMedia({ lineup: P.lineup, outfits: P.outfits, atm: P.atm, frame: P.frame, caption: '👀 Preview' }); }
+function planMedia() { renderMedia({ lineup: P.lineup, outfits: P.outfits, atm: P.atm, frame: P.frame, caption: '👀 Preview', badge: true }); }
+function twinMatch(id, o) { if (P.lineup !== 'duo') return false; const other = id === 'nova' ? 'ivy' : 'nova'; const a = D.OUTFITS[o], b = D.OUTFITS[P.outfits[other]]; return !!(a && b && a.style && a.style === b.style && D.DUO_STYLES[a.style]); }
+function twinPanel() {
+  if (P.lineup !== 'duo') return '<p style="font-size:11px" class="muted">💞 Twin Fit: on a Duo stream, both girls in the same style share one video and earn +' + D.TWIN.pct + '%.</p>';
+  const tw = E.twinOf({ lineup: 'duo', outfits: P.outfits }), opts = E.twinOptions(S);
+  return `<div class="card twincard ${tw ? 'on' : ''}" style="margin-top:8px"><b>💞 ${D.TWIN.name}${tw ? ' · ' + D.STYLES[tw].icon + ' ' + esc(D.STYLES[tw].name) + ' ACTIVE' : ''}</b>
+    <p style="font-size:11px;margin:3px 0">${tw ? 'Matching looks = one shared stream with a joint video, viewers ×' + D.TWIN.viewers + ' and tips/subs ×' + D.TWIN.spend + ' (about +' + D.TWIN.pct + '% earnings).' : 'Dress both girls in the same style for a shared stream, joint video and about +' + D.TWIN.pct + '% earnings.'}</p>
+    <div class="row wrap">${opts.map(x => `<button class="btn sm ${tw === x.style ? 'pri' : ''}" data-a="twin" data-v="${x.style}">${D.STYLES[x.style].icon} ${esc(D.STYLES[x.style].name)}</button>`).join('') || '<span class="muted" style="font-size:11px">Buy a matching style for both girls in Shop → Wardrobe.</span>'}</div></div>`;
+}
 function renderPlan() {
   view = 'plan'; planMedia();
   const st = planStep;
@@ -158,8 +167,8 @@ function renderPlan() {
   }
   if (st === 2) {
     body = E.streamers(P).map(id => `<h3>${D.GIRLS[id].name}'s outfit</h3><div class="grid3">${S.owned.filter(o => D.OUTFITS[o].girl === id).map(o => { const O = D.OUTFITS[o];
-      return `<button class="opt ${P.outfits[id] === o ? 'on' : ''}" data-a="outfit" data-g="${id}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt=""><b style="font-size:11px">${O.name}</b><small>${O.tags.join(' · ')}</small></button>`; }).join('')}</div>`).join('') +
-      `<p style="font-size:11px">Buy more looks in Shop → Wardrobe. Theme wants: <b>${(D.THEMES[P.theme].wild ? [S.request.tag] : D.THEMES[P.theme].tags).join(', ')}</b></p>`;
+      return `<button class="opt ${P.outfits[id] === o ? 'on' : ''}" data-a="outfit" data-g="${id}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt=""><b style="font-size:11px">${O.name}</b><small>${D.STYLES[O.style] ? D.STYLES[O.style].icon + ' ' + D.STYLES[O.style].name : ''}${twinMatch(id, o) ? ' <span class="tag hot">💞 Twin</span>' : ''}</small></button>`; }).join('')}</div>`).join('') +
+      twinPanel() + `<p style="font-size:11px">Buy more looks in Shop → Wardrobe. Theme wants: <b>${(D.THEMES[P.theme].wild ? [S.request.tag] : D.THEMES[P.theme].tags).join(', ')}</b></p>`;
   }
   if (st === 3) {
     body = `<div class="grid2">${Object.keys(D.ATMOS).map(a => { const A = D.ATMOS[a]; const open = E.atmOpen(S, a); const k = insight('combo|' + P.theme + '|atm|' + a);
@@ -181,6 +190,7 @@ function renderPlan() {
     body = `<div class="card"><div class="row"><span class="lbl">Lineup</span><span class="sp"></span><b>${P.lineup === 'duo' ? 'Nova & Ivy' : D.GIRLS[P.lineup].name}</b></div>
       <div class="row"><span class="lbl">Theme</span><span class="sp"></span><b>${D.THEMES[P.theme].icon} ${D.THEMES[P.theme].name}</b></div>
       <div class="row"><span class="lbl">Look</span><span class="sp"></span><b>${ids.map(i => D.OUTFITS[P.outfits[i]].name).join(' + ')}</b></div>
+      ${E.twinOf(P) ? `<div class="row"><span class="lbl">💞 ${D.TWIN.name}</span><span class="sp"></span><b class="ok">${D.STYLES[E.twinOf(P)].icon} ${esc(D.STYLES[E.twinOf(P)].name)} · +${D.TWIN.pct}%</b></div>` : ''}
       <div class="row"><span class="lbl">Vibe · Camera</span><span class="sp"></span><b>${D.ATMOS[P.atm].name} · ${D.FRAMES[P.frame].name}</b></div>
       <div class="row"><span class="lbl">Promo</span><span class="sp"></span><b>${P.promos.length ? P.promos.map(p => D.PROMOS[p].name).join(', ') : 'None'}</b></div></div>
       <div class="grid2" style="margin-top:6px"><div class="card"><div class="lbl">Expected viewers</div><div class="stat">${N(fc.lo)}–${N(fc.hi)}</div></div>
@@ -195,7 +205,7 @@ function renderPlan() {
 }
 
 // ---------------- live ----------------
-function liveMedia() { renderMedia({ lineup: LIVE.plan.lineup, outfits: LIVE.plan.cur, atm: LIVE.plan.atm, frame: LIVE.plan.frame, live: LIVE }); }
+function liveMedia() { renderMedia({ lineup: LIVE.plan.lineup, outfits: LIVE.plan.cur, atm: LIVE.plan.atm, frame: LIVE.plan.frame, live: LIVE, badge: true }); }
 function renderLive() {
   view = 'live';
   const th = D.THEMES[LIVE.plan.theme];
@@ -247,6 +257,7 @@ function doAct(id, opt) {
   particles(out.e > 0.6 ? emo.concat(['💸']) : ['💤'], Math.round(2 + out.e * 5));
   let msgs = [];
   if (out.e >= 1.2) msgs.push('🔥 Chat is going wild! ' + a.name + ' hit hard.'); else if (out.e < 0.5) msgs.push('😬 That one fell flat.');
+  if (out.twin && out.twin.on) msgs.push('💞 TWIN FIT! Matching ' + D.STYLES[out.twin.style].name + ' looks — shared stream, +' + D.TWIN.pct + '%'); else if (out.twin && out.twin.lost) msgs.push('💔 Twin Fit lost — the looks no longer match.');
   if (out.swapped) msgs.push('👗 Outfit swap: ' + D.OUTFITS[out.swapped.outfit].name + (out.swapped.gain > 0.02 ? ' — better fit!' : ''));
   for (const g of out.goals) msgs.push('🎯 Goal reached: ' + g.name + (g.fx === 'song' ? ' — "' + out.song + '"' : g.fx === 'accessory' ? ' — ' + out.accessory : g.fx === 'event' ? ' — +' + M(out.eventBonus) : g.fx === 'premium' ? ' — +1 bonus segment, next action ×2 revenue' : g.fx === 'perform' ? ' — next action ×1.6' : ''));
   if (out.statUp) for (const u of out.statUp) msgs.push('⭐ ' + D.GIRLS[u[0]].name + ' ' + D.STATS[u[1]] + ' → ' + u[2]);
@@ -290,7 +301,7 @@ function spark(series, color) {
 }
 function renderReport() {
   view = 'report'; const R = REPORT;
-  renderMedia({ lineup: R.lineup, outfits: R.outfits, atm: R.atm, frame: 'none', caption: '📊 Stream report' });
+  renderMedia({ lineup: R.lineup, outfits: R.outfits, atm: R.atm, frame: 'none', caption: '📊 Stream report', badge: !!R.twin });
   const tot = R.total || 1;
   const g = (lbl, v) => `<div style="text-align:center"><span class="grade g${E.grade(v)}">${E.grade(v)}</span><div class="lbl" style="margin-top:2px">${lbl}</div></div>`;
   const segs = Object.keys(R.mix).sort((a, b) => R.mix[b] - R.mix[a]);
@@ -302,6 +313,7 @@ function renderReport() {
      <div class="card"><div class="lbl">Retention</div><div class="stat ${R.retention >= 1 ? 'ok' : R.retention < 0.8 ? 'bad' : ''}">${Math.round(R.retention * 100)}%</div></div>
      <div class="card"><div class="lbl">New followers</div><div class="stat ${R.newF >= 0 ? 'ok' : 'bad'}">${R.newF >= 0 ? '+' : ''}${N(R.newF)}</div></div></div>
     <h3>Viewers per segment</h3>${spark(R.series, '#ff3fa4')}
+    ${R.twin ? `<div class="card twincard on" style="margin-top:6px"><b>💞 ${D.TWIN.name} · ${D.STYLES[R.twin.style].icon} ${esc(R.twin.name)}</b><div class="row" style="margin-top:3px"><span class="muted" style="font-size:11px">Matching looks for ${R.twin.segs}/${R.twin.of} segments: viewers ×${R.twin.viewers}, tips &amp; subs ×${R.twin.spend}</span><span class="sp"></span><b class="ok">+${M(R.twin.gain)} (≈ +${R.twin.pct}%)</b></div></div>` : R.twinHint ? `<p style="font-size:11px" class="muted">💞 Tip: match both girls' outfit styles on a Duo stream for Twin Fit (+${D.TWIN.pct}% earnings).</p>` : ''}
     <h3>Revenue = views × engagement × spending</h3>
     <div class="hbar">${Object.keys(REVC).map(k => `<i style="width:${R.rev[k] / tot * 100}%;background:${REVC[k][1]}"></i>`).join('')}</div>
     <div class="legend">${Object.keys(REVC).filter(k => R.rev[k] > 0.5).map(k => `<span style="--c:${REVC[k][1]}">${REVC[k][0]} ${M(R.rev[k])}</span>`).join('')}</div>
@@ -431,6 +443,7 @@ function act(a, el) {
     case 'idle': P.idle = v; renderPlan(); break;
     case 'theme': P.theme = v; renderPlan(); break;
     case 'outfit': P.outfits[el.dataset.g] = v; renderPlan(); break;
+    case 'twin': { const x = E.twinOptions(S).find(q => q.style === v); if (x) { P.outfits.nova = x.nova; P.outfits.ivy = x.ivy; } renderPlan(); break; }
     case 'atm': P.atm = v; renderPlan(); break;
     case 'frame': P.frame = v; renderPlan(); break;
     case 'promo': P.promos = P.promos.includes(v) ? P.promos.filter(x => x !== v) : P.promos.concat([v]); renderPlan(); break;
@@ -478,6 +491,7 @@ function intro(again) {
 function resume() {
   const o = load(); if (!o) { S = E.newState(); save(); return intro(); }
   LIVE = o.live || null; REPORT = o.report || null; delete o.live; delete o.report; S = E.migrate(o);
+  if (LIVE) { LIVE.twinGain = +LIVE.twinGain || 0; LIVE.twinSegs = +LIVE.twinSegs || 0; }
   try {
     if (LIVE) { P = JSON.parse(JSON.stringify(LIVE.plan)); liveMedia(); renderLive(); if (LIVE.over) finishStream(); return; }
     if (REPORT) return renderReport();

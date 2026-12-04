@@ -38,27 +38,52 @@ D.GIRLS = {
 
 // Wardrobe: art, tags, price, career level needed
 D.OUTFITS = {
-  nova_base:   { girl: 'nova', name: 'Crop Top & Hoodie',     tags: ['casual', 'cozy'],             cost: 0,     lvl: 1 },
-  nova_workout:{ girl: 'nova', name: 'Hot-Pink Sport Set',    tags: ['sporty'],                     cost: 250,   lvl: 1 },
-  nova_shirt:  { girl: 'nova', name: 'Slipping Jersey',       tags: ['cozy', 'casual', 'night'],    cost: 450,   lvl: 2 },
-  nova_date:   { girl: 'nova', name: 'Plunging Satin Slip',   tags: ['glam'],                       cost: 1200,  lvl: 2 },
-  nova_elf:    { girl: 'nova', name: 'Naughty-List Elf',      tags: ['cosplay', 'festive'],         cost: 1800,  lvl: 3 },
-  nova_night:  { girl: 'nova', name: 'Midnight Satin Set',    tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
-  nova_club:   { girl: 'nova', name: 'Black Vinyl Bustier',   tags: ['club', 'glam'],               cost: 6000,  lvl: 4 },
-  nova_boudoir:{ girl: 'nova', name: 'Boudoir Satin Corset',  tags: ['lingerie', 'night', 'glam'],  cost: 9000,  lvl: 4 },
-  nova_glam:   { girl: 'nova', name: 'Leather Corset Finale', tags: ['finale', 'club', 'glam'],     cost: 30000, lvl: 5 },
-  ivy_base:    { girl: 'ivy',  name: 'Plunging Off-Shoulder Knit', tags: ['casual', 'cozy'],       cost: 0,     lvl: 1 },
-  ivy_workout: { girl: 'ivy',  name: 'Emerald Active Set',    tags: ['sporty'],                     cost: 250,   lvl: 1 },
-  ivy_shirt:   { girl: 'ivy',  name: 'His Oversized Shirt',   tags: ['cozy', 'night'],              cost: 450,   lvl: 2 },
-  ivy_date:    { girl: 'ivy',  name: 'Scarlet Slit Gown',     tags: ['glam'],                       cost: 1500,  lvl: 2 },
-  ivy_ribbons: { girl: 'ivy',  name: 'Gift-Wrapped Velvet',   tags: ['festive', 'glam'],            cost: 1800,  lvl: 3 },
-  ivy_night:   { girl: 'ivy',  name: 'Burgundy Satin Cami',   tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
-  ivy_elf:     { girl: 'ivy',  name: 'Forest Elf Corset',     tags: ['cosplay'],                    cost: 2200,  lvl: 3 },
-  ivy_club:    { girl: 'ivy',  name: 'Emerald Sequin Plunge', tags: ['club', 'glam'],               cost: 7000,  lvl: 4 },
-  ivy_glam:    { girl: 'ivy',  name: 'Emerald Corset Gown',   tags: ['finale', 'glam', 'lingerie'], cost: 30000, lvl: 5 }
+  nova_base:   { girl: 'nova', style: 'cozy', name: 'Crop Top & Hoodie',     tags: ['casual', 'cozy'],             cost: 0,     lvl: 1 },
+  nova_workout:{ girl: 'nova', style: 'workout', name: 'Hot-Pink Sport Set',    tags: ['sporty'],                     cost: 250,   lvl: 1 },
+  nova_shirt:  { girl: 'nova', style: 'shirt', name: 'Slipping Boyfriend Shirt', tags: ['cozy', 'casual', 'night'],    cost: 450,   lvl: 2 },
+  nova_date:   { girl: 'nova', style: 'date', name: 'Plunging Satin Slip',   tags: ['glam'],                       cost: 1200,  lvl: 2 },
+  nova_elf:    { girl: 'nova', style: 'elf', name: 'Naughty-List Elf',      tags: ['cosplay', 'festive'],         cost: 1800,  lvl: 3 },
+  nova_night:  { girl: 'nova', style: 'night', name: 'Midnight Satin Set',    tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
+  nova_club:   { girl: 'nova', style: 'club', name: 'Black Vinyl Bustier',   tags: ['club', 'glam'],               cost: 6000,  lvl: 4 },
+  nova_boudoir:{ girl: 'nova', style: 'boudoir', name: 'Boudoir Satin Corset',  tags: ['lingerie', 'night', 'glam'],  cost: 9000,  lvl: 4 },
+  nova_glam:   { girl: 'nova', style: 'finale', name: 'Leather Corset Finale', tags: ['finale', 'club', 'glam'],     cost: 30000, lvl: 5 },
+  ivy_base:    { girl: 'ivy',  style: 'cozy', name: 'Plunging Off-Shoulder Knit', tags: ['casual', 'cozy'],       cost: 0,     lvl: 1 },
+  ivy_workout: { girl: 'ivy',  style: 'workout', name: 'Emerald Active Set',    tags: ['sporty'],                     cost: 250,   lvl: 1 },
+  ivy_shirt:   { girl: 'ivy',  style: 'shirt', name: 'His Oversized Shirt',   tags: ['cozy', 'night'],              cost: 450,   lvl: 2 },
+  ivy_date:    { girl: 'ivy',  style: 'date', name: 'Scarlet Slit Gown',     tags: ['glam'],                       cost: 1500,  lvl: 2 },
+  ivy_ribbons: { girl: 'ivy',  style: 'festive', name: 'Gift-Wrapped Velvet',   tags: ['festive', 'glam'],            cost: 1800,  lvl: 3 },
+  ivy_night:   { girl: 'ivy',  style: 'night', name: 'Burgundy Satin Cami',   tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
+  ivy_elf:     { girl: 'ivy',  style: 'elf', name: 'Forest Elf Corset',     tags: ['cosplay'],                    cost: 2200,  lvl: 3 },
+  ivy_club:    { girl: 'ivy',  style: 'club', name: 'Emerald Sequin Plunge', tags: ['club', 'glam'],               cost: 7000,  lvl: 4 },
+  ivy_glam:    { girl: 'ivy',  style: 'finale', name: 'Emerald Corset Gown',   tags: ['finale', 'glam', 'lingerie'], cost: 30000, lvl: 5 }
 };
 for (const k in D.OUTFITS) { D.OUTFITS[k].art = 'art2/' + k + '.jpg'; D.OUTFITS[k].vid = 'vid/' + k + '.mp4'; }
-D.DUO_ART = { base: 'art2/duo.jpg', finale: 'art2/duo_finale.jpg', baseVid: 'vid/duo.mp4', finaleVid: 'vid/duo_finale.mp4' };
+// v4: Nova's elf / shirt / cozy solo art was remade (spicier, matching Ivy's); '?v=4' busts stale caches.
+['nova_elf', 'nova_shirt', 'nova_base'].forEach(k => { D.OUTFITS[k].art += '?v=4'; D.OUTFITS[k].vid += '?v=4'; });
+// Duo art was remade in v4 (spicier, 286-frame loops); '?v=4' busts stale phone caches of the old same-named files.
+D.DUO_V = '?v=4';
+D.DUO_ART = { base: 'art2/duo.jpg' + D.DUO_V, finale: 'art2/duo_finale.jpg' + D.DUO_V, baseVid: 'vid/duo.mp4' + D.DUO_V, finaleVid: 'vid/duo_finale.mp4' + D.DUO_V };
+
+// Outfit styles (v3). Both girls wearing the same style on a Duo stream = "Twin Fit": one shared video + earnings bonus.
+D.STYLES = {
+  cozy:    { name: 'Cozy Casual',     icon: '🧸' },
+  workout: { name: 'Workout',         icon: '💪' },
+  shirt:   { name: 'Oversized Shirt', icon: '👕' },
+  date:    { name: 'Date-Night Glam', icon: '🌹' },
+  elf:     { name: 'Naughty Elves',   icon: '🎄' },
+  night:   { name: 'Midnight Satin',  icon: '🌙' },
+  club:    { name: 'Club Nights',     icon: '🪩' },
+  finale:  { name: 'Corset Finale',   icon: '👑' },
+  boudoir: { name: 'Boudoir',         icon: '💋' },
+  festive: { name: 'Gift-Wrapped',    icon: '🎁' }
+};
+// Shared duo poster + loop for every style BOTH girls own (boudoir and festive have no twin, so they never match).
+D.DUO_STYLES = {};
+['workout', 'shirt', 'date', 'elf', 'night', 'club'].forEach(k => { D.DUO_STYLES[k] = { img: 'art2/duo_' + k + '.jpg' + D.DUO_V, vid: 'vid/duo_' + k + '.mp4' + D.DUO_V }; });
+D.DUO_STYLES.cozy = { img: D.DUO_ART.base, vid: D.DUO_ART.baseVid };
+D.DUO_STYLES.finale = { img: D.DUO_ART.finale, vid: D.DUO_ART.finaleVid };
+// Twin Fit bonus: viewers x1.2 (reach) and tips/subs/memberships/donations x1.2 per action. Measured in paired sims (tools/twin_sim.js): about +50-60% earnings, viewers +20%, subs +40%. pct is the headline / report estimate.
+D.TWIN = { viewers: 1.2, spend: 1.2, pct: 50, name: 'Twin Fit' };
 
 // Stream themes
 D.THEMES = {

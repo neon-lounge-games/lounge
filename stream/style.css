@@ -118,3 +118,8 @@ svg.spark{width:100%;height:58px;display:block}
 .cast{display:flex;gap:6px;margin:8px 0}.cast img{flex:1;width:30%;height:150px;object-fit:cover;object-position:50% 0;border-radius:12px;border:1px solid var(--line)}
 html:not([data-unlocked="1"]) #app{display:none}
 html[data-unlocked="1"] #lock{display:none}
+
+/* Twin Fit (v3) */
+.twinbadge{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;pointer-events:none;white-space:nowrap;padding:5px 12px;border-radius:999px;font:800 11.5px/1.2 system-ui;letter-spacing:.04em;color:#fff;background:linear-gradient(90deg,#ff3fa4,#c43cff 55%,#f2c66d);border:1px solid rgba(255,255,255,.55);box-shadow:0 0 16px rgba(255,63,164,.65);animation:twinpulse 2s ease-in-out infinite}
+@keyframes twinpulse{0%,100%{box-shadow:0 0 12px rgba(255,63,164,.5)}50%{box-shadow:0 0 22px rgba(255,63,164,.95)}}
+.twincard{border-color:rgba(255,255,255,.14)}.twincard.on{border-color:#ff3fa4;box-shadow:0 0 12px rgba(255,63,164,.35)}
