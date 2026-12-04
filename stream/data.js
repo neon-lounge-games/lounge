@@ -60,8 +60,8 @@ D.OUTFITS = {
 for (const k in D.OUTFITS) { D.OUTFITS[k].art = 'art2/' + k + '.jpg'; D.OUTFITS[k].vid = 'vid/' + k + '.mp4'; }
 // v4: Nova's elf / shirt / cozy solo art was remade (spicier, matching Ivy's); '?v=4' busts stale caches.
 ['nova_elf', 'nova_shirt', 'nova_base'].forEach(k => { D.OUTFITS[k].art += '?v=4'; D.OUTFITS[k].vid += '?v=4'; });
-// Duo art was remade in v4 (spicier, 286-frame loops); '?v=4' busts stale phone caches of the old same-named files.
-D.DUO_V = '?v=4';
+// Duo asset URLs carry D.DUO_V so phones drop stale loops after the v6 Twin Fit loop picks.
+D.DUO_V = '?v=6';
 D.DUO_ART = { base: 'art2/duo.jpg' + D.DUO_V, finale: 'art2/duo_finale.jpg' + D.DUO_V, baseVid: 'vid/duo.mp4' + D.DUO_V, finaleVid: 'vid/duo_finale.mp4' + D.DUO_V };
 
 // Outfit styles (v3). Both girls wearing the same style on a Duo stream = "Twin Fit": one shared video + earnings bonus.

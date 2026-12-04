@@ -41,7 +41,8 @@ function renderMedia(o) {
   if (o.single) pics = [{ img: o.single, vid: o.singleVid }];
   else if (o.lineup === 'duo') {
     twin = E.twinOf({ lineup: 'duo', outfits: o.outfits });
-    if (twin) pics = [{ img: D.DUO_STYLES[twin].img, vid: D.DUO_STYLES[twin].vid }];   // Twin Fit: one shared joint stream
+    if (twin === 'shirt') pics = [outfitArt(o.outfits.nova), outfitArt(o.outfits.ivy)]; // Shirt Twin Fit: keep Ivy's original ivy_shirt.mp4 (and Nova's shirt) in split view; badge + bonus still apply. duo_shirt is unused.
+    else if (twin) pics = [{ img: D.DUO_STYLES[twin].img, vid: D.DUO_STYLES[twin].vid }];   // Twin Fit: one shared joint stream
     else pics = [outfitArt(o.outfits.nova), outfitArt(o.outfits.ivy)];
   } else pics = [outfitArt(o.outfits[o.lineup])];
   const A = D.ATMOS[o.atm] || D.ATMOS.bright;

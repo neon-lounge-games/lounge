@@ -9,7 +9,7 @@
 <title>Afterglow Live</title>
 <script>try{if(localStorage.getItem("neon-stories-unlock")==="1")document.documentElement.dataset.unlocked="1";}catch(e){}</script>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <section id="lock">
@@ -40,7 +40,7 @@ window.addEventListener('error', function (e) { var p = document.getElementById(
   function start() {
     if (started) return; started = true;
     document.documentElement.dataset.unlocked = "1";
-    var files = ["data.js?v=4", "engine.js?v=4", "ui.js?v=4"], i = 0;
+    var files = ["data.js?v=6", "engine.js?v=6", "ui.js?v=6"], i = 0;
     (function next() { if (i >= files.length) return; var s = document.createElement("script"); s.src = files[i++]; s.onload = next; document.body.appendChild(s); })();
   }
   if (document.documentElement.dataset.unlocked === "1") { start(); return; }
