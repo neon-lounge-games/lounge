@@ -58,8 +58,10 @@ D.OUTFITS = {
   ivy_glam:    { girl: 'ivy',  style: 'finale', name: 'Emerald Corset Gown',   tags: ['finale', 'glam', 'lingerie'], cost: 30000, lvl: 5 }
 };
 for (const k in D.OUTFITS) { D.OUTFITS[k].art = 'art2/' + k + '.jpg'; D.OUTFITS[k].vid = 'vid/' + k + '.mp4'; }
-// v4: Nova's elf / shirt / cozy solo art was remade (spicier, matching Ivy's); '?v=4' busts stale caches.
-['nova_elf', 'nova_shirt', 'nova_base'].forEach(k => { D.OUTFITS[k].art += '?v=4'; D.OUTFITS[k].vid += '?v=4'; });
+// v4: Nova's elf and cozy solo art was remade; '?v=4' busts stale caches.
+['nova_elf', 'nova_base'].forEach(k => { D.OUTFITS[k].art += '?v=4'; D.OUTFITS[k].vid += '?v=4'; });
+// nova_shirt restored to the original pull-off loop; '?v=7' drops the remake from phone caches.
+D.OUTFITS.nova_shirt.art += '?v=7'; D.OUTFITS.nova_shirt.vid += '?v=7';
 // Duo asset URLs carry D.DUO_V so phones drop stale loops after the v6 Twin Fit loop picks.
 D.DUO_V = '?v=6';
 D.DUO_ART = { base: 'art2/duo.jpg' + D.DUO_V, finale: 'art2/duo_finale.jpg' + D.DUO_V, baseVid: 'vid/duo.mp4' + D.DUO_V, finaleVid: 'vid/duo_finale.mp4' + D.DUO_V };
