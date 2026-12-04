@@ -123,3 +123,10 @@ html[data-unlocked="1"] #lock{display:none}
 .twinbadge{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;pointer-events:none;white-space:nowrap;padding:5px 12px;border-radius:999px;font:800 11.5px/1.2 system-ui;letter-spacing:.04em;color:#fff;background:linear-gradient(90deg,#ff3fa4,#c43cff 55%,#f2c66d);border:1px solid rgba(255,255,255,.55);box-shadow:0 0 16px rgba(255,63,164,.65);animation:twinpulse 2s ease-in-out infinite}
 @keyframes twinpulse{0%,100%{box-shadow:0 0 12px rgba(255,63,164,.5)}50%{box-shadow:0 0 22px rgba(255,63,164,.95)}}
 .twincard{border-color:rgba(255,255,255,.14)}.twincard.on{border-color:#ff3fa4;box-shadow:0 0 12px rgba(255,63,164,.35)}
+/* v9: roster of N girls (Nova, Ivy, Mika) */
+.girls{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.girls.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gcard{min-width:0;padding:6px 7px}
+.gcard .gh{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .gi{width:13px;flex:0 0 13px;text-align:center}
+.gcard b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

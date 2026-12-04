@@ -9,17 +9,21 @@ const R = () => E.rng();
 const pick = a => a[Math.floor(R() * a.length)];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 E.clamp = clamp; E.pick = pick;
-const GIRL_IDS = ['nova', 'ivy'];
+// v9: N streamers. Every girl in D.GIRLS is on the roster; Duo streams use the D.DUO_PAIR (the only pair with shared Twin Fit loops).
+const GIRL_IDS = Object.keys(D.GIRLS);
+const DUO = D.DUO_PAIR || GIRL_IDS.slice(0, 2);
+E.GIRL_IDS = GIRL_IDS; E.DUO_PAIR = DUO;
+E.baseOutfit = id => (D.GIRLS[id] && D.GIRLS[id].base) || id + '_base';
 
 E.newState = function () {
   const girls = {};
   for (const id of GIRL_IDS) {
     const g = D.GIRLS[id];
-    girls[id] = { f: g.followers, energy: 100, mood: 70, stats: Object.assign({}, g.stats), xp: { cha: 0, gam: 0, dan: 0, all: 0, wit: 0 }, mix: Object.assign({}, g.mix), outfit: id + '_base', idleLast: 'rest' };
+    girls[id] = { f: g.followers, energy: 100, mood: 70, stats: Object.assign({}, g.stats), xp: { cha: 0, gam: 0, dan: 0, all: 0, wit: 0 }, mix: Object.assign({}, g.mix), outfit: E.baseOutfit(id), idleLast: 'rest' };
   }
   const s = {
     v: 1, day: 1, cash: 400, earned: 0, best: 0, rep: 50, level: 1, chem: 25,
-    girls, owned: ['nova_base', 'ivy_base'],
+    girls, owned: GIRL_IDS.map(E.baseOutfit),
     studio: { cam: 0, light: 0, audio: 0, set: 0, inter: 0, gimbal: 0 }, loc: 0, hires: {},
     insights: {}, history: [], trends: [], request: null, next: {}, contract: null, holiday: 0,
     milestones: {}, won: false, strikes: 0, pendingEvent: null, lastPlan: null, news: [], seenIntro: false, streams: 0, twins: {}
@@ -34,12 +38,17 @@ E.migrate = function (o) {
   if (!o || typeof o !== 'object') return d;
   for (const k in d) if (o[k] === undefined || (o[k] === null && d[k] !== null && typeof d[k] === 'object')) o[k] = d[k];
   if (!o.girls || typeof o.girls !== 'object') o.girls = d.girls;
+  const joined = [];
   for (const id of GIRL_IDS) {
-    const g = o.girls[id] = o.girls[id] || d.girls[id]; const dg = d.girls[id];
+    if (!o.girls[id] || typeof o.girls[id] !== 'object') { o.girls[id] = d.girls[id]; joined.push(id); }
+    const g = o.girls[id]; const dg = d.girls[id];
+    if (!g.stats || typeof g.stats !== 'object') g.stats = Object.assign({}, dg.stats);
+    if (!g.xp || typeof g.xp !== 'object') g.xp = Object.assign({}, dg.xp);
+    if (!g.mix || typeof g.mix !== 'object') g.mix = Object.assign({}, dg.mix);
     for (const k in dg) if (g[k] === undefined || g[k] === null) g[k] = dg[k];
     for (const k in dg.stats) if (typeof g.stats[k] !== 'number') g.stats[k] = dg.stats[k];
     for (const k in dg.xp) if (typeof g.xp[k] !== 'number') g.xp[k] = 0;
-    if (!D.OUTFITS[g.outfit]) g.outfit = id + '_base';
+    if (!D.OUTFITS[g.outfit] || D.OUTFITS[g.outfit].girl !== id) g.outfit = E.baseOutfit(id);
   }
   for (const k in d.studio) if (typeof o.studio[k] !== 'number') o.studio[k] = 0;
   if (!Array.isArray(o.owned)) o.owned = d.owned.slice();
@@ -48,6 +57,10 @@ E.migrate = function (o) {
   if (!o.trends.length || typeof o.trendUntil !== 'number') E.retrend(o);
   if (!o.request) E.newRequest(o);
   if (!o.twins || typeof o.twins !== 'object') o.twins = {};
+  // girls added after this save was made (v9: Mika) join fresh; the UI shows a one-time welcome
+  if (joined.length && (o.day > 1 || o.streams > 0)) o.joined = (Array.isArray(o.joined) ? o.joined : []).concat(joined.filter(x => !(o.joined || []).includes(x)));
+  if (o.lastPlan && typeof o.lastPlan === 'object') { const lp = o.lastPlan; lp.outfits = lp.outfits && typeof lp.outfits === 'object' ? lp.outfits : {}; for (const id of GIRL_IDS) if (!lp.outfits[id]) lp.outfits[id] = o.girls[id].outfit; if (lp.lineup !== 'duo' && !D.GIRLS[lp.lineup]) lp.lineup = 'duo'; }
+  if (!Array.isArray(o.streamedToday)) o.streamedToday = [];
   if (o.live && typeof o.live === 'object') { o.live.twinGain = +o.live.twinGain || 0; o.live.twinSegs = +o.live.twinSegs || 0; }
   if (typeof o.cash !== 'number' || isNaN(o.cash)) o.cash = 0;
   o.level = clamp(Math.round(o.level || 1), 1, D.LEVELS.length);
@@ -56,7 +69,7 @@ E.migrate = function (o) {
 };
 E.actOf = m => D.ACTIONS.find(x => x.id === m.id) || D.ACTIONS.find(x => x.name === m.act);
 
-E.F = s => s.girls.nova.f + s.girls.ivy.f;
+E.F = s => GIRL_IDS.reduce((a, id) => a + ((s.girls[id] && s.girls[id].f) || 0), 0);
 E.studioScore = s => Object.values(s.studio).reduce((a, b) => a + b, 0);
 E.lvl = s => D.LEVELS[s.level - 1];
 E.promoCost = (s, id) => Math.round(D.PROMOS[id].cost * D.PROMO_SCALE[s.level - 1]);
@@ -79,19 +92,20 @@ E.themeOpen = (s, id) => D.THEMES[id].lvl <= s.level;
 E.atmOpen = (s, id) => D.ATMOS[id].tier <= s.studio.light;
 E.frameOpen = (s, id, lineup) => { const f = D.FRAMES[id]; if (f.duo && lineup !== 'duo') return false; if (f.needs && !s.studio[f.needs]) return false; return f.tier <= s.studio.cam; };
 E.promoOpen = (s, id) => D.PROMOS[id].lvl <= s.level;
-E.streamers = plan => plan.lineup === 'duo' ? ['nova', 'ivy'] : [plan.lineup];
+E.streamers = plan => plan.lineup === 'duo' ? DUO.slice() : (D.GIRLS[plan.lineup] ? [plan.lineup] : [GIRL_IDS[0]]);
+E.offDuty = plan => GIRL_IDS.filter(id => !E.streamers(plan).includes(id));
 // Twin Fit: on a Duo stream, both girls in the same outfit style = one joint stream (shared video + bonus).
 E.twinOf = function (plan) {
   if (!plan || plan.lineup !== 'duo') return null;
-  const o = plan.cur || plan.outfits || {}; const a = D.OUTFITS[o.nova], b = D.OUTFITS[o.ivy];
-  return a && b && a.style && a.style === b.style && D.DUO_STYLES[a.style] ? a.style : null;
+  const o = plan.cur || plan.outfits || {}; const a = D.OUTFITS[o[DUO[0]]], b = D.OUTFITS[o[DUO[1]]];
+  return a && b && a.girl === DUO[0] && b.girl === DUO[1] && a.style && a.style === b.style && D.DUO_STYLES[a.style] ? a.style : null;
 };
 // styles both girls own (so the player can see which Twin Fits are available)
 E.twinOptions = function (s) {
   const out = [];
   for (const st in D.DUO_STYLES) {
-    const n = s.owned.filter(o => D.OUTFITS[o].girl === 'nova' && D.OUTFITS[o].style === st), i = s.owned.filter(o => D.OUTFITS[o].girl === 'ivy' && D.OUTFITS[o].style === st);
-    if (n.length && i.length) out.push({ style: st, nova: n[n.length - 1], ivy: i[i.length - 1] });
+    const n = s.owned.filter(o => D.OUTFITS[o].girl === DUO[0] && D.OUTFITS[o].style === st), i = s.owned.filter(o => D.OUTFITS[o].girl === DUO[1] && D.OUTFITS[o].style === st);
+    if (n.length && i.length) out.push({ style: st, [DUO[0]]: n[n.length - 1], [DUO[1]]: i[i.length - 1] });
   }
   return out;
 };
@@ -142,7 +156,7 @@ E.streamMix = function (s, plan) {
 };
 E.reach = function (s, plan) {
   const ids = E.streamers(plan);
-  let base = plan.lineup === 'duo' ? (s.girls.nova.f + s.girls.ivy.f) * 0.115 * (1 + s.chem / 400) : s.girls[ids[0]].f * 0.13;
+  let base = plan.lineup === 'duo' ? ids.reduce((a, id) => a + s.girls[id].f, 0) * 0.115 * (1 + s.chem / 400) : s.girls[ids[0]].f * 0.13;
   let mult = 1, flat = 0;
   const promos = (plan.promos || []).slice(); if (s.next.freeCollab && !promos.includes('collab')) promos.push('collab');
   if (s.hires.editor && !promos.includes('teaser')) promos.push('teaser');
@@ -412,7 +426,7 @@ E.nextDay = function (s, opts) {
   opts = opts || {};
   const rep = { bills: [], income: [], news: [], event: null };
   const streamed = s.streamedToday || [];
-  for (const id of ['nova', 'ivy']) {
+  for (const id of GIRL_IDS) {
     const g = s.girls[id];
     let gain = streamed.includes(id) ? 36 : 55;
     if (opts.restDay) gain = 75;
@@ -432,7 +446,7 @@ E.nextDay = function (s, opts) {
   if ((s.day - 1) % 7 === 0) { const rent = D.LOCATIONS[s.loc].rent; s.cash -= rent; rep.bills.push(['Weekly rent — ' + D.LOCATIONS[s.loc].name, rent]); }
   // passive income
   const F = E.F(s);
-  if (s.hires.editor) { for (const id of ['nova', 'ivy']) s.girls[id].f += Math.round(s.girls[id].f * 0.02); rep.income.push(['Editor clips', '+2% followers']); }
+  if (s.hires.editor) { for (const id of GIRL_IDS) s.girls[id].f += Math.round(s.girls[id].f * 0.02); rep.income.push(['Editor clips', '+2% followers']); }
   if (s.hires.manager) { const v = Math.round(F * 0.012 * (s.rep / 50) * E.lvl(s).mult); s.cash += v; s.earned += v; rep.income.push(['Sponsor deals (manager)', v]); }
   if (s.hires.merch) { const v = Math.round(F * 0.02 * E.lvl(s).mult); s.cash += v; s.earned += v; rep.income.push(['Merch sales', v]); }
   if (s.hires.agency) { const recent = s.history.slice(-5); const avg = recent.length ? recent.reduce((a, b) => a + b.total, 0) / recent.length : 0; const v = Math.round(avg * 0.12); s.cash += v; s.earned += v; rep.income.push(['Agency cut', v]); }
@@ -453,7 +467,7 @@ E.nextDay = function (s, opts) {
 };
 E.buildEvent = function (s, ev) {
   const e = { id: ev.id, title: ev.title, text: ev.text, choices: ev.choices ? ev.choices.map(c => Object.assign({}, c, { cost: c.cost ? Math.round(c.cost * Math.pow(D.PROMO_SCALE[s.level - 1], 0.7)) : 0 })) : null, fx: ev.fx || null };
-  if (ev.id === 'tired') e.girl = pick(['nova', 'ivy']), e.text = D.GIRLS[e.girl].name + ' is exhausted after too many late nights.';
+  if (ev.id === 'tired') e.girl = pick(GIRL_IDS), e.text = D.GIRLS[e.girl].name + ' is exhausted after too many late nights.';
   if (ev.sponsor) {
     const sp = pick(D.SPONSORS.filter(x => D.THEMES[x.theme].lvl <= s.level)); const pay = Math.round((60 + E.F(s) * 0.03) * E.lvl(s).mult * (s.hires.manager ? 1.5 : 1) * (s.rep / 50));
     e.text = sp.brand + ' will pay ' + fmtMoney(pay) + ' per ' + D.THEMES[sp.theme].name + ' stream for 5 days, plus a ' + fmtMoney(pay * 2) + ' bonus for 3 of them.';
@@ -467,7 +481,7 @@ E.resolveEvent = function (s, idx) {
   if (e.choices) { const c = e.choices[idx || 0]; fx = c.fx || {}; cost = c.cost || 0; }
   s.cash -= cost;
   const msg = [];
-  const both = ['nova', 'ivy'];
+  const both = GIRL_IDS;
   if (fx.mood) both.forEach(id => s.girls[id].mood = clamp(s.girls[id].mood + fx.mood, 0, 100));
   if (fx.moodNova) s.girls.nova.mood = clamp(s.girls.nova.mood + fx.moodNova, 0, 100);
   if (fx.moodIvy) s.girls.ivy.mood = clamp(s.girls.ivy.mood + fx.moodIvy, 0, 100);

@@ -33,8 +33,21 @@ D.GIRLS = {
     mix: { gamers: .08, hype: .22, romantics: .45, cosplay: .10, whales: .15 },
     aff: { gaming: 0.75, competition: 0.85, cosplay: 1.10, workout: 1.05, date: 1.35, cozy: 1.30, dance: 1.25, club: 1.15, qa: 0.95, holiday: 1.20, gala: 1.25, boudoir: 1.35, request: 1.0,
            t_sporty: 0.95, t_cosplay: 1.05, t_night: 1.15, t_glam: 1.15, t_club: 1.10, t_festive: 1.15, t_lingerie: 1.25 }
+  },
+  // v9: Mika joins the roster (solo streams; no Twin Fit loops yet). Her starter look is mika_cozy.
+  mika: {
+    name: 'Mika', handle: 'MikaMoon', age: 26, color: '#b58cff', base: 'mika_cozy',
+    blurb: 'Silver-haired cosplay shapeshifter with a mischievous grin. Sweet one minute, wicked the next, and a brand-new character every stream.',
+    traits: ['Theatrical', 'Mischievous', 'Shapeshifter'],
+    stats: { cha: 7, gam: 5, dan: 5, all: 8, wit: 8 },
+    comfort: 55, followers: 150,
+    mix: { gamers: .15, hype: .20, romantics: .15, cosplay: .40, whales: .10 },
+    aff: { gaming: 1.00, competition: 1.05, cosplay: 1.40, workout: 0.85, date: 1.05, cozy: 1.15, dance: 1.00, club: 1.00, qa: 1.10, holiday: 1.05, gala: 1.00, boudoir: 1.10, request: 1.0,
+           t_sporty: 0.90, t_cosplay: 1.30, t_night: 1.10, t_glam: 1.05, t_club: 1.00, t_festive: 1.05, t_lingerie: 1.00 }
   }
 };
+// Duo streams (and Twin Fit loops) are Nova + Ivy only.
+D.DUO_PAIR = ['nova', 'ivy'];
 
 // Wardrobe: art, tags, price, career level needed
 D.OUTFITS = {
@@ -57,7 +70,11 @@ D.OUTFITS = {
   ivy_beach:   { girl: 'ivy',  style: 'beach', name: 'Emerald Tie-Side Bikini', tags: ['beach', 'swim'],              cost: 3500,  lvl: 3 },
   ivy_elf:     { girl: 'ivy',  style: 'elf', name: 'Forest Elf Corset',     tags: ['cosplay'],                    cost: 2200,  lvl: 3 },
   ivy_club:    { girl: 'ivy',  style: 'club', name: 'Emerald Sequin Plunge', tags: ['club', 'glam'],               cost: 7000,  lvl: 4 },
-  ivy_glam:    { girl: 'ivy',  style: 'finale', name: 'Emerald Corset Gown',   tags: ['finale', 'glam', 'lingerie'], cost: 30000, lvl: 5 }
+  ivy_glam:    { girl: 'ivy',  style: 'finale', name: 'Emerald Corset Gown',   tags: ['finale', 'glam', 'lingerie'], cost: 30000, lvl: 5 },
+  mika_cozy:   { girl: 'mika', style: 'cozy', name: 'Off-Duty Sweater',      tags: ['casual', 'cozy'],             cost: 0,     lvl: 1 },
+  mika_date:   { girl: 'mika', style: 'date', name: 'Purr-fect Maid',        tags: ['cosplay', 'glam'],            cost: 1200,  lvl: 2 },
+  mika_night:  { girl: 'mika', style: 'night', name: "Witch's Cloak",        tags: ['night', 'cosplay', 'glam'],   cost: 1800,  lvl: 3 },
+  mika_cosplay:{ girl: 'mika', style: 'cosplay', name: 'Little Demon',       tags: ['cosplay', 'glam'],            cost: 2200,  lvl: 3 }
 };
 for (const k in D.OUTFITS) { D.OUTFITS[k].art = 'art2/' + k + '.jpg'; D.OUTFITS[k].vid = 'vid/' + k + '.mp4'; }
 // v4: Nova's elf and cozy solo art was remade; '?v=4' busts stale caches.
@@ -66,6 +83,8 @@ for (const k in D.OUTFITS) { D.OUTFITS[k].art = 'art2/' + k + '.jpg'; D.OUTFITS[
 D.OUTFITS.nova_shirt.art += '?v=7'; D.OUTFITS.nova_shirt.vid += '?v=7';
 // v8: Beach Day looks.
 ['nova_beach', 'ivy_beach'].forEach(k => { D.OUTFITS[k].art += '?v=8'; D.OUTFITS[k].vid += '?v=8'; });
+// v9: Mika's looks.
+['mika_cozy', 'mika_date', 'mika_night', 'mika_cosplay'].forEach(k => { D.OUTFITS[k].art += '?v=9'; D.OUTFITS[k].vid += '?v=9'; });
 // Duo asset URLs carry D.DUO_V so phones drop stale loops after the v6 Twin Fit loop picks.
 D.DUO_V = '?v=6';
 D.DUO_ART = { base: 'art2/duo.jpg' + D.DUO_V, finale: 'art2/duo_finale.jpg' + D.DUO_V, baseVid: 'vid/duo.mp4' + D.DUO_V, finaleVid: 'vid/duo_finale.mp4' + D.DUO_V };
@@ -82,7 +101,8 @@ D.STYLES = {
   club:    { name: 'Club Nights',     icon: '🪩' },
   finale:  { name: 'Corset Finale',   icon: '👑' },
   boudoir: { name: 'Boudoir',         icon: '💋' },
-  festive: { name: 'Gift-Wrapped',    icon: '🎁' }
+  festive: { name: 'Gift-Wrapped',    icon: '🎁' },
+  cosplay: { name: 'Cosplay',         icon: '🎭' }
 };
 // Shared duo poster + loop for every style BOTH girls own (boudoir and festive have no twin, so they never match).
 D.DUO_STYLES = {};

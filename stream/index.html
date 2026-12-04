@@ -9,14 +9,14 @@
 <title>Afterglow Live</title>
 <script>try{if(localStorage.getItem("neon-stories-unlock")==="1")document.documentElement.dataset.unlocked="1";}catch(e){}</script>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <section id="lock">
   <form id="lockForm" autocomplete="off">
     <p class="lbl" style="color:var(--gold)">18+</p>
     <h1>Afterglow Live</h1>
-    <p>Two adult streamers. One business. Suggestive, never explicit.</p>
+    <p>Three adult streamers. One business. Suggestive, never explicit.</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lockAge"> I am 18 or older</label>
     <label for="lockPw">Password</label>
     <div class="row"><input id="lockPw" type="password" autocomplete="current-password" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Password"><button type="button" class="btn sm" id="lockShow">Show</button></div>
@@ -40,7 +40,7 @@ window.addEventListener('error', function (e) { var p = document.getElementById(
   function start() {
     if (started) return; started = true;
     document.documentElement.dataset.unlocked = "1";
-    var files = ["data.js?v=8", "engine.js?v=8", "ui.js?v=8"], i = 0;
+    var files = ["data.js?v=9", "engine.js?v=9", "ui.js?v=9"], i = 0;
     (function next() { if (i >= files.length) return; var s = document.createElement("script"); s.src = files[i++]; s.onload = next; document.body.appendChild(s); })();
   }
   if (document.documentElement.dataset.unlocked === "1") { start(); return; }
