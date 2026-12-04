@@ -44,6 +44,7 @@ D.OUTFITS = {
   nova_date:   { girl: 'nova', style: 'date', name: 'Plunging Satin Slip',   tags: ['glam'],                       cost: 1200,  lvl: 2 },
   nova_elf:    { girl: 'nova', style: 'elf', name: 'Naughty-List Elf',      tags: ['cosplay', 'festive'],         cost: 1800,  lvl: 3 },
   nova_night:  { girl: 'nova', style: 'night', name: 'Midnight Satin Set',    tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
+  nova_beach:  { girl: 'nova', style: 'beach', name: 'Hot-Pink Halter Bikini',  tags: ['beach', 'swim'],              cost: 3500,  lvl: 3 },
   nova_club:   { girl: 'nova', style: 'club', name: 'Black Vinyl Bustier',   tags: ['club', 'glam'],               cost: 6000,  lvl: 4 },
   nova_boudoir:{ girl: 'nova', style: 'boudoir', name: 'Boudoir Satin Corset',  tags: ['lingerie', 'night', 'glam'],  cost: 9000,  lvl: 4 },
   nova_glam:   { girl: 'nova', style: 'finale', name: 'Leather Corset Finale', tags: ['finale', 'club', 'glam'],     cost: 30000, lvl: 5 },
@@ -53,6 +54,7 @@ D.OUTFITS = {
   ivy_date:    { girl: 'ivy',  style: 'date', name: 'Scarlet Slit Gown',     tags: ['glam'],                       cost: 1500,  lvl: 2 },
   ivy_ribbons: { girl: 'ivy',  style: 'festive', name: 'Gift-Wrapped Velvet',   tags: ['festive', 'glam'],            cost: 1800,  lvl: 3 },
   ivy_night:   { girl: 'ivy',  style: 'night', name: 'Burgundy Satin Cami',   tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
+  ivy_beach:   { girl: 'ivy',  style: 'beach', name: 'Emerald Tie-Side Bikini', tags: ['beach', 'swim'],              cost: 3500,  lvl: 3 },
   ivy_elf:     { girl: 'ivy',  style: 'elf', name: 'Forest Elf Corset',     tags: ['cosplay'],                    cost: 2200,  lvl: 3 },
   ivy_club:    { girl: 'ivy',  style: 'club', name: 'Emerald Sequin Plunge', tags: ['club', 'glam'],               cost: 7000,  lvl: 4 },
   ivy_glam:    { girl: 'ivy',  style: 'finale', name: 'Emerald Corset Gown',   tags: ['finale', 'glam', 'lingerie'], cost: 30000, lvl: 5 }
@@ -62,6 +64,8 @@ for (const k in D.OUTFITS) { D.OUTFITS[k].art = 'art2/' + k + '.jpg'; D.OUTFITS[
 ['nova_elf', 'nova_base'].forEach(k => { D.OUTFITS[k].art += '?v=4'; D.OUTFITS[k].vid += '?v=4'; });
 // nova_shirt restored to the original pull-off loop; '?v=7' drops the remake from phone caches.
 D.OUTFITS.nova_shirt.art += '?v=7'; D.OUTFITS.nova_shirt.vid += '?v=7';
+// v8: Beach Day looks.
+['nova_beach', 'ivy_beach'].forEach(k => { D.OUTFITS[k].art += '?v=8'; D.OUTFITS[k].vid += '?v=8'; });
 // Duo asset URLs carry D.DUO_V so phones drop stale loops after the v6 Twin Fit loop picks.
 D.DUO_V = '?v=6';
 D.DUO_ART = { base: 'art2/duo.jpg' + D.DUO_V, finale: 'art2/duo_finale.jpg' + D.DUO_V, baseVid: 'vid/duo.mp4' + D.DUO_V, finaleVid: 'vid/duo_finale.mp4' + D.DUO_V };
@@ -74,6 +78,7 @@ D.STYLES = {
   date:    { name: 'Date-Night Glam', icon: '🌹' },
   elf:     { name: 'Naughty Elves',   icon: '🎄' },
   night:   { name: 'Midnight Satin',  icon: '🌙' },
+  beach:   { name: 'Beach Day',       icon: '🏖️' },
   club:    { name: 'Club Nights',     icon: '🪩' },
   finale:  { name: 'Corset Finale',   icon: '👑' },
   boudoir: { name: 'Boudoir',         icon: '💋' },
@@ -84,6 +89,7 @@ D.DUO_STYLES = {};
 ['workout', 'shirt', 'date', 'elf', 'night', 'club'].forEach(k => { D.DUO_STYLES[k] = { img: 'art2/duo_' + k + '.jpg' + D.DUO_V, vid: 'vid/duo_' + k + '.mp4' + D.DUO_V }; });
 D.DUO_STYLES.cozy = { img: D.DUO_ART.base, vid: D.DUO_ART.baseVid };
 D.DUO_STYLES.finale = { img: D.DUO_ART.finale, vid: D.DUO_ART.finaleVid };
+D.DUO_STYLES.beach = { img: 'art2/duo_beach.jpg?v=8', vid: 'vid/duo_beach.mp4?v=8' };
 // Twin Fit bonus: viewers x1.2 (reach) and tips/subs/memberships/donations x1.2 per action. Measured in paired sims (tools/twin_sim.js): about +50-60% earnings, viewers +20%, subs +40%. pct is the headline / report estimate.
 D.TWIN = { viewers: 1.2, spend: 1.2, pct: 50, name: 'Twin Fit' };
 
