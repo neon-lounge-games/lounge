@@ -18,28 +18,54 @@ function toast(t, ms) { if (fs) return; document.querySelectorAll('.toast').forE
 function particles(emo, n) { const box = media.querySelector('.particles'); if (!box) return; for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.textContent = emo[i % emo.length]; s.style.left = (Math.random() * 70) + '%'; s.style.animationDelay = (i * 0.12) + 's'; box.appendChild(s); setTimeout(() => s.remove(), 3000 + i * 120); } }
 
 // ---------------- media ----------------
-function outfitArt(id) { return D.OUTFITS[id].art; }
+function outfitArt(id) { const O = D.OUTFITS[id] || D.OUTFITS.nova_base; return { img: O.art, vid: O.vid }; }
+let NOVID = /[?&]novid=1/.test(location.search); try { if (sessionStorage.getItem('ag-novid') === '1') NOVID = true; } catch (e) {}
+let slowSwaps = 0;
+function picHTML(p) {
+  if (NOVID) p = { img: p.img };
+  return `<div class="pic"><img src="${p.img}" alt="">${p.vid ? `<video src="${p.vid}" poster="${p.img}" autoplay muted loop playsinline webkit-playsinline preload="auto" disableremoteplayback></video>` : ''}</div>`;
+}
+function kickVideos() {
+  media.querySelectorAll('video').forEach(v => {
+    if (!v.muted) v.muted = true; if (v.playbackRate !== 1) v.playbackRate = 1;
+    if (!v.dataset.wired) { v.dataset.wired = '1'; v.addEventListener('playing', () => v.classList.add('on')); v.addEventListener('error', () => v.remove()); }
+    if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kickVideos(); });
+document.addEventListener('touchend', () => { if (media.querySelector('video') && [].some.call(media.querySelectorAll('video'), v => v.paused)) kickVideos(); }, { passive: true });
 function renderMedia(o) {
   // o: {lineup, outfits:{nova,ivy}, atm, frame, live, caption}
   o = o || { lineup: 'duo', outfits: { nova: S ? S.girls.nova.outfit : 'nova_base', ivy: S ? S.girls.ivy.outfit : 'ivy_base' }, atm: 'bright', frame: 'none' };
   let pics;
-  if (o.single) pics = [o.single];
+  if (o.single) pics = [{ img: o.single, vid: o.singleVid }];
   else if (o.lineup === 'duo') {
-    if (o.outfits.nova === 'nova_base' && o.outfits.ivy === 'ivy_base') pics = [D.DUO_ART.base];
-    else if (o.outfits.nova === 'nova_glam' && o.outfits.ivy === 'ivy_club') pics = [D.DUO_ART.finale];
+    if (o.outfits.nova === 'nova_base' && o.outfits.ivy === 'ivy_base') pics = [{ img: D.DUO_ART.base, vid: D.DUO_ART.baseVid }];
+    else if (o.outfits.nova === 'nova_glam' && o.outfits.ivy === 'ivy_glam') pics = [{ img: D.DUO_ART.finale, vid: D.DUO_ART.finaleVid }];
     else pics = [outfitArt(o.outfits.nova), outfitArt(o.outfits.ivy)];
   } else pics = [outfitArt(o.outfits[o.lineup])];
   const A = D.ATMOS[o.atm] || D.ATMOS.bright;
   const fx = o.frame && D.FRAMES[o.frame] ? D.FRAMES[o.frame].fx : 'none';
   media.className = 'fx-' + fx;
   const L = o.live;
-  media.innerHTML = `<div class="bgblur" style="background-image:url(${pics[0]})"></div>
-    <div class="stage${pics.length > 1 ? ' split' : ''}">${pics.map(p => `<div class="pic"><img src="${p}" alt=""></div>`).join('')}</div>
+  const key = pics.map(p => p.img).join('|');
+  const old = media.dataset.key === key ? media.querySelector('.stage') : null;
+  media.dataset.key = key;
+  if (!old) {
+    // release the decoders of the look we are leaving; if this device stalls doing it, fall back to posters
+    const t0 = Date.now();
+    media.querySelectorAll('video').forEach(v => { try { v.removeAttribute('src'); v.load(); } catch (e) {} });
+    if (Date.now() - t0 > 600 && ++slowSwaps >= 2) { NOVID = true; try { sessionStorage.setItem('ag-novid', '1'); } catch (e) {} console.warn('video swaps are slow on this device; using still posters'); }
+  }
+  media.innerHTML = `<div class="bgblur" style="background-image:url(${pics[0].img})"></div>
+    <div class="stage${pics.length > 1 ? ' split' : ''}">${old ? '' : pics.map(picHTML).join('')}</div>
     <div class="tint" style="background:${A.tint}"></div><div class="dof"></div><div class="ots"></div><div class="bars"></div><div class="vf"><i></i><i></i><i></i><i></i></div>
     <div class="glowline" style="background:${A.glow};box-shadow:0 0 18px ${A.glow}"></div>
     <div class="particles"></div>
     <div class="corner l">${L ? `<span class="chip live">● LIVE</span><span class="chip" id="mViewers">👁 ${N(L.viewers)}</span>` : (o.caption ? `<span class="chip">${o.caption}</span>` : '')}${L && L.accessory ? `<span class="chip">${esc(L.accessory)}</span>` : ''}</div>
     <div class="corner r">${L ? `<span class="chip gold" id="mRev">${M(liveTotal())}</span>` : ''}<button class="fsbtn" data-a="fs" aria-label="Full screen">${fs ? '✕' : '⤢'}</button></div>`;
+  if (old) media.replaceChild(old, media.querySelector('.stage'));
+  kickVideos();
 }
 function liveTotal() { return LIVE ? Object.values(LIVE.rev).reduce((a, b) => a + b, 0) : 0; }
 function setFS(v) { fs = v; app.classList.toggle('fs', fs); const b = media.querySelector('.fsbtn'); if (b) b.textContent = fs ? '✕' : '⤢'; }
@@ -61,7 +87,7 @@ function girlCard(id) {
 }
 function renderTitle() {
   view = 'title';
-  renderMedia({ single: D.DUO_ART.base, caption: '18+ · All characters are adults' });
+  renderMedia({ single: D.DUO_ART.base, singleVid: D.DUO_ART.baseVid, caption: '18+ · All characters are adults' });
   const has = !!load();
   panel.innerHTML = `<h1>Afterglow Live</h1>
    <p style="margin-top:2px">Nova and Ivy are two stunning streamers with one shared dream: turn a bedroom webcam into a streaming empire. Plan every stream, read the chat, learn what your audience pays for, and reinvest until you own <b class="gold">Afterglow Media HQ</b>.</p>
@@ -105,7 +131,7 @@ function defaultPlan() {
   for (const id of ['nova', 'ivy']) if (!S.owned.includes(p.outfits[id])) p.outfits[id] = id + '_base';
   if (!E.atmOpen(S, p.atm)) p.atm = 'bright';
   if (!E.frameOpen(S, p.frame, p.lineup)) p.frame = 'webcam';
-  p.promos = (p.promos || []).filter(x => E.promoOpen(S, x));
+  p.promos = (p.promos || []).filter(x => E.promoOpen(S, x) && (E.promoCost(S, x) === 0 || E.promoCost(S, x) <= S.cash));
   if (!p.idle) p.idle = 'rest';
   return p;
 }
@@ -126,7 +152,7 @@ function renderPlan() {
   if (st === 1) {
     body = `<div class="grid2">${Object.keys(D.THEMES).map(t => { const T = D.THEMES[t]; const open = E.themeOpen(S, t);
       const kn = E.streamers(P).map(id => insight(id + '|theme|' + t)).filter(Boolean);
-      return `<button class="opt ${P.theme === t ? 'on' : ''} ${open ? '' : 'lock'}" data-a="theme" data-v="${t}" ${open ? '' : 'disabled'}><b>${T.icon} ${T.name}${S.trends.includes(t) ? '<span class="tag hot">🔥</span>' : ''}${S.contract && S.contract.theme === t ? '<span class="tag sp">💼</span>' : ''}</b>
+      return `<button class="opt ${P.theme === t ? 'on' : ''} ${open ? '' : 'locked'}" data-a="theme" data-v="${t}" ${open ? '' : 'disabled'}><b>${T.icon} ${T.name}${S.trends.includes(t) ? '<span class="tag hot">🔥</span>' : ''}${S.contract && S.contract.theme === t ? '<span class="tag sp">💼</span>' : ''}</b>
        <small>${open ? (T.wild ? 'Chat wants: ' + S.request.tag + ' look, ' + D.ATMOS[S.request.atm].name + ' vibe' : Object.keys(T.mix).sort((a, b) => T.mix[b] - T.mix[a]).slice(0, 2).map(k => D.SEGMENTS[k].icon + D.SEGMENTS[k].name).join(' ')) : '🔒 Level ' + T.lvl}${T.fee ? ' · fee ' + M(T.fee) : ''}</small>
        ${kn.length ? `<small class="stars">${stars(kn.reduce((a, b) => a + b, 0) / kn.length)}</small>` : ''}</button>`; }).join('')}</div>`;
   }
@@ -137,17 +163,17 @@ function renderPlan() {
   }
   if (st === 3) {
     body = `<div class="grid2">${Object.keys(D.ATMOS).map(a => { const A = D.ATMOS[a]; const open = E.atmOpen(S, a); const k = insight('combo|' + P.theme + '|atm|' + a);
-      return `<button class="opt ${P.atm === a ? 'on' : ''} ${open ? '' : 'lock'}" data-a="atm" data-v="${a}" ${open ? '' : 'disabled'}><b><span style="color:${A.glow}">●</span> ${A.name}</b><small>${open ? '+' + A.heat + ' heat/segment' : '🔒 Lighting tier ' + A.tier}</small>${k ? `<small class="stars"> ${stars(k)}</small>` : ''}</button>`; }).join('')}</div>`;
+      return `<button class="opt ${P.atm === a ? 'on' : ''} ${open ? '' : 'locked'}" data-a="atm" data-v="${a}" ${open ? '' : 'disabled'}><b><span style="color:${A.glow}">●</span> ${A.name}</b><small>${open ? '+' + A.heat + ' heat/segment' : '🔒 Lighting tier ' + A.tier}</small>${k ? `<small class="stars"> ${stars(k)}</small>` : ''}</button>`; }).join('')}</div>`;
   }
   if (st === 4) {
     body = `<div class="grid2">${Object.keys(D.FRAMES).map(f => { const F = D.FRAMES[f]; const open = E.frameOpen(S, f, P.lineup); const k = insight('combo|' + P.theme + '|frame|' + f);
       const why = F.duo && P.lineup !== 'duo' ? 'Duo only' : F.needs && !S.studio[F.needs] ? '🔒 Needs gimbal' : '🔒 Camera tier ' + F.tier;
-      return `<button class="opt ${P.frame === f ? 'on' : ''} ${open ? '' : 'lock'}" data-a="frame" data-v="${f}" ${open ? '' : 'disabled'}><b>${F.name}</b><small>${open ? (f === 'girlcam' ? 'One girl films the other' : 'Ready') : why}</small>${k ? `<small class="stars"> ${stars(k)}</small>` : ''}</button>`; }).join('')}</div>`;
+      return `<button class="opt ${P.frame === f ? 'on' : ''} ${open ? '' : 'locked'}" data-a="frame" data-v="${f}" ${open ? '' : 'disabled'}><b>${F.name}</b><small>${open ? (f === 'girlcam' ? 'One girl films the other' : 'Ready') : why}</small>${k ? `<small class="stars"> ${stars(k)}</small>` : ''}</button>`; }).join('')}</div>`;
   }
   if (st === 5) {
     body = `<div class="grid2">${Object.keys(D.PROMOS).map(p => { const X = D.PROMOS[p]; const open = E.promoOpen(S, p); const on = P.promos.includes(p);
       const free = (p === 'collab' && S.next.freeCollab) || (p === 'teaser' && S.hires.editor);
-      return `<button class="opt ${on ? 'on' : ''} ${open ? '' : 'lock'}" data-a="promo" data-v="${p}" ${open ? '' : 'disabled'}><b>${X.name}</b><small>${open ? (free ? '<span class="ok">FREE</span>' : M(E.promoCost(S, p))) + ' · ' + X.desc : '🔒 Level ' + X.lvl}</small></button>`; }).join('')}</div>`;
+      return `<button class="opt ${on ? 'on' : ''} ${open ? '' : 'locked'}" data-a="promo" data-v="${p}" ${open ? '' : 'disabled'}><b>${X.name}</b><small>${open ? (free ? '<span class="ok">FREE</span>' : M(E.promoCost(S, p))) + ' · ' + X.desc : '🔒 Level ' + X.lvl}</small></button>`; }).join('')}</div>`;
   }
   if (st === 6) {
     const f = E.fit(S, P), fc = E.forecast(S, P), cost = E.planCost(S, P);
@@ -239,7 +265,7 @@ function chooseSwap(id) {
   modal(`<h2>Outfit swap reveal</h2><p>Pick the look she changes into mid-stream.</p><div class="grid3">${opts.map(o => `<button class="opt" data-a="swapto" data-v="${o}" data-id="${id}" style="padding:4px"><img class="thumb" src="${D.OUTFITS[o].art}" alt=""><b style="font-size:11px">${D.OUTFITS[o].name}</b><small>${D.GIRLS[D.OUTFITS[o].girl].name}</small></button>`).join('')}</div><div style="height:8px"></div><button class="btn" data-a="close" style="text-align:center">Cancel</button>`);
 }
 function goLive() {
-  if (E.planCost(S, P) > S.cash) return toast('Not enough cash for that promo.');
+  const pc = E.planCost(S, P); if (pc > 0 && pc > S.cash) return toast('Not enough cash for that promo — untick the paid promos.');
   for (const id of ['nova', 'ivy']) if (E.streamers(P).includes(id)) S.girls[id].outfit = P.outfits[id];
   LIVE = E.startStream(S, P); liveCat = null; chatBuf.length = 0;
   chatBuf.push({ u: 'system', t: 'Stream started — ' + D.THEMES[P.theme].name });
@@ -247,7 +273,8 @@ function goLive() {
   pushChat(E.chatFor(S, LIVE, D.ACTIONS[0], 0.8, { rev: {} }).slice(0, 3));
 }
 function finishStream() {
-  REPORT = E.endStream(S, LIVE);
+  try { REPORT = E.endStream(S, LIVE); }
+  catch (err) { console.error('endStream failed', err); LIVE = null; REPORT = null; save(); toast('Stream wrapped — the recap glitched, but your fans stayed.'); return renderHub(); }
   REPORT.idle = P ? P.idle : 'rest';
   LIVE = null; save(); renderReport();
 }
@@ -336,7 +363,7 @@ function renderShop() {
   }
   if (shopTab === 'wardrobe') {
     body = ['nova', 'ivy'].map(id => `<h3>${D.GIRLS[id].name}</h3><div class="grid3">${Object.keys(D.OUTFITS).filter(o => D.OUTFITS[o].girl === id).map(o => { const O = D.OUTFITS[o]; const own = S.owned.includes(o); const lock = O.lvl > S.level;
-      return `<button class="opt ${own ? 'on' : ''} ${lock ? 'lock' : ''}" data-a="${own ? 'preview' : 'buyout'}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt="" ${lock ? 'style="filter:blur(5px) brightness(.6)"' : ''}><b style="font-size:11px">${O.name}</b><small>${own ? '✓ Owned' : lock ? '🔒 Level ' + O.lvl : M(O.cost)}</small><small>${O.tags.join(' · ')}</small></button>`; }).join('')}</div>`).join('');
+      return `<button class="opt ${own ? 'on' : ''} ${lock ? 'locked' : ''}" data-a="${own ? 'preview' : 'buyout'}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt="" ${lock ? 'style="filter:blur(5px) brightness(.6)"' : ''}><b style="font-size:11px">${O.name}</b><small>${own ? '✓ Owned' : lock ? '🔒 Level ' + O.lvl : M(O.cost)}</small><small>${O.tags.join(' · ')}</small></button>`; }).join('')}</div>`).join('');
   }
   if (shopTab === 'classes') {
     body = ['nova', 'ivy'].map(id => `<h3>${D.GIRLS[id].name} · ⚡${Math.round(S.girls[id].energy)}</h3><div class="grid2">${Object.keys(D.STATS).map(k => { const v = S.girls[id].stats[k];
@@ -359,10 +386,10 @@ function renderShop() {
 // ---------------- journal ----------------
 function renderJournal() {
   view = 'journal'; const id = journalGirl;
-  renderMedia({ lineup: id, outfits: { nova: S.girls.nova.outfit, ivy: S.girls.ivy.outfit }, atm: 'moody', frame: 'none', caption: '📓 What we\'ve learned' });
+  renderMedia({ lineup: id === 'combos' ? 'duo' : id, outfits: { nova: S.girls.nova.outfit, ivy: S.girls.ivy.outfit }, atm: 'moody', frame: 'none', caption: '📓 What we\'ve learned' });
   const I = S.insights; const g = S.girls[id];
   const row = (label, v) => `<div class="req"><span>${label}</span><span class="stars">${v ? stars(v) : '<span class="muted">? untested</span>'}</span></div>`;
-  const tags = ['casual', 'cozy', 'sporty', 'glam', 'night', 'cosplay', 'festive', 'club', 'finale'];
+  const tags = ['casual', 'cozy', 'sporty', 'glam', 'night', 'lingerie', 'cosplay', 'festive', 'club', 'finale'];
   panel.innerHTML = `<div class="row" style="margin-bottom:4px"><button class="btn sm" data-a="hub">←</button><b style="font-size:14px">Insights</b></div>
    <div class="tabs">${['nova', 'ivy', 'combos'].map(t => `<button class="${t === id ? 'on' : ''}" data-a="jtab" data-v="${t}">${t === 'combos' ? '🧪 Combos' : D.GIRLS[t].name}</button>`).join('')}</div>
    ${id === 'combos' ? Object.keys(D.THEMES).filter(t => E.themeOpen(S, t)).map(t => { const ks = Object.keys(I).filter(k => k.startsWith('combo|' + t + '|'));
@@ -381,7 +408,7 @@ function renderLevels() {
 }
 function renderEnding() {
   view = 'ending'; setFS(false);
-  renderMedia({ single: D.DUO_ART.finale, caption: '🏢 Afterglow Media HQ' });
+  renderMedia({ single: D.DUO_ART.finale, singleVid: D.DUO_ART.finaleVid, caption: '🏢 Afterglow Media HQ' });
   panel.innerHTML = `<div class="lbl gold">The end of the beginning</div><h1>Afterglow Media</h1>
    <p>From a shared bedroom and a laptop webcam to a headquarters with their names on the door. Nova runs the esports wing, Ivy runs the creators, and the two of them still go live together every Friday — just for old times' sake.</p>
    <div class="grid3" style="margin:8px 0"><div class="card"><div class="lbl">Days</div><div class="stat">${S.day}</div></div><div class="card"><div class="lbl">Followers</div><div class="stat">${N(E.F(S))}</div></div><div class="card"><div class="lbl">Lifetime</div><div class="stat gold">${M(S.earned)}</div></div></div>
@@ -450,15 +477,17 @@ function intro(again) {
 }
 function resume() {
   const o = load(); if (!o) { S = E.newState(); save(); return intro(); }
-  LIVE = o.live || null; REPORT = o.report || null; delete o.live; delete o.report; S = o;
-  if (LIVE) { P = JSON.parse(JSON.stringify(LIVE.plan)); liveMedia(); renderLive(); if (LIVE.over) finishStream(); return; }
-  if (REPORT) return renderReport();
+  LIVE = o.live || null; REPORT = o.report || null; delete o.live; delete o.report; S = E.migrate(o);
+  try {
+    if (LIVE) { P = JSON.parse(JSON.stringify(LIVE.plan)); liveMedia(); renderLive(); if (LIVE.over) finishStream(); return; }
+    if (REPORT) return renderReport();
+  } catch (err) { console.warn('resume fallback', err); LIVE = null; REPORT = null; save(); }
   renderHub();
 }
 document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return; ev.preventDefault(); act(el.dataset.a, el); });
 function fit() { app.classList.toggle('short', window.innerHeight < 700); window.scrollTo(0, 0); }
 window.addEventListener('resize', fit); fit();
 window.__AGOK = true;
-window.__AG_UI = { get S() { return S; }, get LIVE() { return LIVE; }, get view() { return view; }, act, doAct, goLive, endDay, setP: p => { P = p; }, get P() { return P; }, renderHub, renderShop, resume };
+window.__AG_UI = { get S() { return S; }, get LIVE() { return LIVE; }, get view() { return view; }, act, doAct, goLive, endDay, setP: p => { P = p; }, get P() { return P; }, renderHub, renderShop, resume, liveMedia, renderMedia };
 renderTitle();
 })();

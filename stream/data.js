@@ -15,47 +15,50 @@ D.STATS = { cha: 'Charisma', gam: 'Gaming', dan: 'Dance', all: 'Allure', wit: 'W
 D.GIRLS = {
   nova: {
     name: 'Nova', handle: 'NovaByte', age: 24, color: '#ff3fa4',
-    blurb: 'Bold gamer brat. Competitive, loud, fearless — and secretly soft after midnight.',
+    blurb: 'Bold gamer brat with a wicked smirk. Competitive, loud, fearless — and dangerously soft after midnight.',
     traits: ['Competitive', 'Night Owl', 'Hot-headed'],
     stats: { cha: 6, gam: 8, dan: 4, all: 6, wit: 7 },
     comfort: 60, followers: 230,
     mix: { gamers: .45, hype: .35, romantics: .08, cosplay: .10, whales: .02 },
     // hidden chemistry with themes / outfit tags (discovered through play)
-    aff: { gaming: 1.30, competition: 1.35, cosplay: 1.25, workout: 1.20, date: 0.88, cozy: 1.18, dance: 0.92, club: 1.10, qa: 1.05, holiday: 0.95, gala: 1.10, request: 1.0,
-           t_sporty: 1.10, t_cosplay: 1.12, t_night: 1.10, t_glam: 0.95, t_club: 1.05, t_festive: 0.95 }
+    aff: { gaming: 1.30, competition: 1.35, cosplay: 1.25, workout: 1.20, date: 0.88, cozy: 1.18, dance: 0.92, club: 1.10, qa: 1.05, holiday: 0.95, gala: 1.10, boudoir: 1.15, request: 1.0,
+           t_sporty: 1.10, t_cosplay: 1.12, t_night: 1.10, t_glam: 0.95, t_club: 1.05, t_festive: 0.95, t_lingerie: 1.12 }
   },
   ivy: {
     name: 'Ivy', handle: 'IvyVelvet', age: 26, color: '#2fd68a',
-    blurb: 'Sultry, slow-burn elegance. A dancer with a velvet voice who makes chat feel like a date.',
+    blurb: 'Sultry slow-burn bombshell. A dancer with a velvet voice who makes every viewer feel like her date.',
     traits: ['Romantic', 'Perfectionist', 'Introvert'],
     stats: { cha: 8, gam: 3, dan: 8, all: 9, wit: 5 },
     comfort: 70, followers: 190,
     mix: { gamers: .08, hype: .22, romantics: .45, cosplay: .10, whales: .15 },
-    aff: { gaming: 0.75, competition: 0.85, cosplay: 1.10, workout: 1.05, date: 1.35, cozy: 1.30, dance: 1.25, club: 1.15, qa: 0.95, holiday: 1.20, gala: 1.25, request: 1.0,
-           t_sporty: 0.95, t_cosplay: 1.05, t_night: 1.15, t_glam: 1.15, t_club: 1.10, t_festive: 1.15 }
+    aff: { gaming: 0.75, competition: 0.85, cosplay: 1.10, workout: 1.05, date: 1.35, cozy: 1.30, dance: 1.25, club: 1.15, qa: 0.95, holiday: 1.20, gala: 1.25, boudoir: 1.35, request: 1.0,
+           t_sporty: 0.95, t_cosplay: 1.05, t_night: 1.15, t_glam: 1.15, t_club: 1.10, t_festive: 1.15, t_lingerie: 1.25 }
   }
 };
 
 // Wardrobe: art, tags, price, career level needed
 D.OUTFITS = {
-  nova_base:   { girl: 'nova', name: 'Pink-Trim Hoodie',    tags: ['casual', 'cozy'],           cost: 0,     lvl: 1, art: 'art/nova_base.jpg' },
-  nova_workout:{ girl: 'nova', name: 'Hot-Pink Sport Set',  tags: ['sporty'],                   cost: 250,   lvl: 1, art: 'art/nova_workout.jpg' },
-  nova_shirt:  { girl: 'nova', name: 'Oversized Jersey',    tags: ['cozy', 'casual', 'night'],  cost: 450,   lvl: 2, art: 'art/nova_shirt.jpg' },
-  nova_date:   { girl: 'nova', name: 'Satin Date Dress',    tags: ['glam'],                     cost: 1200,  lvl: 2, art: 'art/nova_date.jpg' },
-  nova_elf:    { girl: 'nova', name: 'Emerald Elf Corset',  tags: ['cosplay', 'festive'],       cost: 1800,  lvl: 3, art: 'art/nova_elf.jpg' },
-  nova_night:  { girl: 'nova', name: 'Midnight Satin PJs',  tags: ['night', 'cozy'],            cost: 1500,  lvl: 3, art: 'art/nova_night.jpg' },
-  nova_club:   { girl: 'nova', name: 'Gloss Club Dress',    tags: ['club', 'glam'],             cost: 6000,  lvl: 4, art: 'art/nova_club.jpg' },
-  nova_glam:   { girl: 'nova', name: 'Corset & Leather',    tags: ['finale', 'club', 'glam'],   cost: 30000, lvl: 5, art: 'art/nova_glam.jpg' },
-  ivy_base:    { girl: 'ivy',  name: 'Off-Shoulder Knit',   tags: ['casual', 'cozy'],           cost: 0,     lvl: 1, art: 'art/ivy_base.jpg' },
-  ivy_workout: { girl: 'ivy',  name: 'Emerald Active Set',  tags: ['sporty'],                   cost: 250,   lvl: 1, art: 'art/ivy_workout.jpg' },
-  ivy_shirt:   { girl: 'ivy',  name: 'His Oversized Shirt', tags: ['cozy', 'night'],            cost: 450,   lvl: 2, art: 'art/ivy_shirt.jpg' },
-  ivy_date:    { girl: 'ivy',  name: 'Scarlet Satin Gown',  tags: ['glam'],                     cost: 1500,  lvl: 2, art: 'art/ivy_date.jpg' },
-  ivy_ribbons: { girl: 'ivy',  name: 'Gift-Wrapped Velvet', tags: ['festive', 'glam'],          cost: 1800,  lvl: 3, art: 'art/ivy_ribbons.jpg' },
-  ivy_night:   { girl: 'ivy',  name: 'Burgundy Satin PJs',  tags: ['night', 'cozy'],            cost: 1500,  lvl: 3, art: 'art/ivy_night.jpg' },
-  ivy_elf:     { girl: 'ivy',  name: 'Forest Velvet Elf',   tags: ['cosplay'],                  cost: 2200,  lvl: 3, art: 'art/ivy_elf.jpg' },
-  ivy_club:    { girl: 'ivy',  name: 'Emerald Sequins',     tags: ['club', 'glam', 'finale'],   cost: 7000,  lvl: 4, art: 'art/ivy_club.jpg' }
+  nova_base:   { girl: 'nova', name: 'Crop Top & Hoodie',     tags: ['casual', 'cozy'],             cost: 0,     lvl: 1 },
+  nova_workout:{ girl: 'nova', name: 'Hot-Pink Sport Set',    tags: ['sporty'],                     cost: 250,   lvl: 1 },
+  nova_shirt:  { girl: 'nova', name: 'Slipping Jersey',       tags: ['cozy', 'casual', 'night'],    cost: 450,   lvl: 2 },
+  nova_date:   { girl: 'nova', name: 'Plunging Satin Slip',   tags: ['glam'],                       cost: 1200,  lvl: 2 },
+  nova_elf:    { girl: 'nova', name: 'Naughty-List Elf',      tags: ['cosplay', 'festive'],         cost: 1800,  lvl: 3 },
+  nova_night:  { girl: 'nova', name: 'Midnight Satin Set',    tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
+  nova_club:   { girl: 'nova', name: 'Black Vinyl Bustier',   tags: ['club', 'glam'],               cost: 6000,  lvl: 4 },
+  nova_boudoir:{ girl: 'nova', name: 'Boudoir Satin Corset',  tags: ['lingerie', 'night', 'glam'],  cost: 9000,  lvl: 4 },
+  nova_glam:   { girl: 'nova', name: 'Leather Corset Finale', tags: ['finale', 'club', 'glam'],     cost: 30000, lvl: 5 },
+  ivy_base:    { girl: 'ivy',  name: 'Plunging Off-Shoulder Knit', tags: ['casual', 'cozy'],       cost: 0,     lvl: 1 },
+  ivy_workout: { girl: 'ivy',  name: 'Emerald Active Set',    tags: ['sporty'],                     cost: 250,   lvl: 1 },
+  ivy_shirt:   { girl: 'ivy',  name: 'His Oversized Shirt',   tags: ['cozy', 'night'],              cost: 450,   lvl: 2 },
+  ivy_date:    { girl: 'ivy',  name: 'Scarlet Slit Gown',     tags: ['glam'],                       cost: 1500,  lvl: 2 },
+  ivy_ribbons: { girl: 'ivy',  name: 'Gift-Wrapped Velvet',   tags: ['festive', 'glam'],            cost: 1800,  lvl: 3 },
+  ivy_night:   { girl: 'ivy',  name: 'Burgundy Satin Cami',   tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
+  ivy_elf:     { girl: 'ivy',  name: 'Forest Elf Corset',     tags: ['cosplay'],                    cost: 2200,  lvl: 3 },
+  ivy_club:    { girl: 'ivy',  name: 'Emerald Sequin Plunge', tags: ['club', 'glam'],               cost: 7000,  lvl: 4 },
+  ivy_glam:    { girl: 'ivy',  name: 'Emerald Corset Gown',   tags: ['finale', 'glam', 'lingerie'], cost: 30000, lvl: 5 }
 };
-D.DUO_ART = { base: 'art/duo.jpg', finale: 'art/duo_finale.jpg' };
+for (const k in D.OUTFITS) { D.OUTFITS[k].art = 'art2/' + k + '.jpg'; D.OUTFITS[k].vid = 'vid/' + k + '.mp4'; }
+D.DUO_ART = { base: 'art2/duo.jpg', finale: 'art2/duo_finale.jpg', baseVid: 'vid/duo.mp4', finaleVid: 'vid/duo_finale.mp4' };
 
 // Stream themes
 D.THEMES = {
@@ -69,6 +72,7 @@ D.THEMES = {
   cosplay:     { name: 'Cosplay Quest',    lvl: 3, icon: '🧝', mix: { cosplay: .6, gamers: .25, whales: .15 }, tags: ['cosplay'], atm: ['moody', 'bold'], frame: ['cinematic', 'low'], stat: 'cha', cats: ['entertain', 'provoke'] },
   cozy:        { name: 'Cozy Night In',    lvl: 3, icon: '🌙', mix: { romantics: .5, whales: .3, hype: .2 }, tags: ['night', 'cozy'], atm: ['intimate', 'moody'], frame: ['closeup', 'high', 'shallow'], stat: 'all', cats: ['flirt', 'exclusive', 'provoke'] },
   holiday:     { name: 'Ribbons Holiday',  lvl: 3, icon: '🎀', mix: { romantics: .35, hype: .3, cosplay: .15, whales: .2 }, tags: ['festive'], atm: ['cozy', 'romantic'], frame: ['closeup', 'high'], stat: 'cha', cats: ['engage', 'flirt', 'special'] },
+  boudoir:     { name: 'Boudoir After Dark', lvl: 4, icon: '🖤', mix: { romantics: .45, whales: .45, hype: .1 }, tags: ['lingerie', 'night', 'glam'], atm: ['seductive', 'intimate'], frame: ['shallow', 'closeup', 'high'], stat: 'all', cats: ['provoke', 'exclusive', 'flirt'] },
   club:        { name: 'Club Night',       lvl: 4, icon: '🪩', mix: { hype: .45, whales: .35, romantics: .2 }, tags: ['club'], atm: ['bold', 'seductive'], frame: ['low', 'cinematic', 'girlcam'], stat: 'dan', cats: ['entertain', 'provoke', 'special'] },
   gala:        { name: 'All-In Gala',      lvl: 5, icon: '👑', mix: { whales: .6, romantics: .2, hype: .2 }, tags: ['finale', 'glam'], atm: ['seductive', 'tension', 'bold'], frame: ['cinematic', 'girlcam'], stat: 'cha', cats: ['special', 'exclusive', 'provoke'], fee: 12000 }
 };
@@ -153,24 +157,26 @@ D.CATS = {
   special:  { name: 'Special Events', rev: 'Very High', split: { ev: .6, don: .3, tips: .1 } }
 };
 D.ACTIONS = [
-  { id: 'names',    cat: 'engage',    name: 'Read Usernames',     lvl: 1, pow: .80, en: 4,  heat: 0,  stat: 'cha', like: { romantics: 1.1 } },
-  { id: 'answer',   cat: 'engage',    name: 'Answer Questions',   lvl: 1, pow: .90, en: 5,  heat: 1,  stat: 'wit', like: { romantics: 1.15, gamers: 1.05 } },
-  { id: 'poll',     cat: 'engage',    name: 'Run a Poll',         lvl: 1, pow: .85, en: 3,  heat: 0,  stat: 'wit', like: { gamers: 1.1, hype: 1.05 } },
-  { id: 'ranked',   cat: 'entertain', name: 'Play a Ranked Match',lvl: 1, pow: 1.00, en: 8, heat: 2,  stat: 'gam', like: { gamers: 1.35, hype: 1.1 } },
-  { id: 'dancebrk', cat: 'entertain', name: 'Dance Break',        lvl: 1, pow: 1.05, en: 10, heat: 6, stat: 'dan', like: { hype: 1.25, romantics: 1.1, whales: 1.1 } },
-  { id: 'comedy',   cat: 'entertain', name: 'Comedy Bit',         lvl: 1, pow: .95, en: 6,  heat: 1,  stat: 'wit', like: { hype: 1.15, gamers: 1.1 } },
-  { id: 'karaoke',  cat: 'entertain', name: 'Sing a Request',     lvl: 2, pow: 1.05, en: 7, heat: 2,  stat: 'cha', like: { romantics: 1.2 } },
-  { id: 'compl',    cat: 'flirt',     name: 'Compliment Chat',    lvl: 2, pow: 1.10, en: 5, heat: 5,  stat: 'cha', like: { romantics: 1.3, whales: 1.15 } },
-  { id: 'banter',   cat: 'flirt',     name: 'Playful Banter',     lvl: 2, pow: 1.15, en: 6, heat: 6,  stat: 'wit', like: { hype: 1.2, romantics: 1.15 } },
-  { id: 'wink',     cat: 'flirt',     name: 'Wink & Tease',       lvl: 2, pow: 1.25, en: 6, heat: 9,  stat: 'all', like: { romantics: 1.25, whales: 1.25, hype: 1.1 } },
+  { id: 'names',    cat: 'engage',    name: 'Whisper Usernames',     lvl: 1, pow: .80, en: 4,  heat: 0,  stat: 'cha', like: { romantics: 1.1 } },
+  { id: 'answer',   cat: 'engage',    name: 'Answer Cheeky Questions',   lvl: 1, pow: .90, en: 5,  heat: 1,  stat: 'wit', like: { romantics: 1.15, gamers: 1.05 } },
+  { id: 'poll',     cat: 'engage',    name: 'Poll: What Should I Wear?',         lvl: 1, pow: .85, en: 3,  heat: 0,  stat: 'wit', like: { gamers: 1.1, hype: 1.05 } },
+  { id: 'ranked',   cat: 'entertain', name: 'Ranked Match (Loser Poses)',lvl: 1, pow: 1.00, en: 8, heat: 2,  stat: 'gam', like: { gamers: 1.35, hype: 1.1 } },
+  { id: 'dancebrk', cat: 'entertain', name: 'Hip-Sway Dance Break',        lvl: 1, pow: 1.05, en: 10, heat: 6, stat: 'dan', like: { hype: 1.25, romantics: 1.1, whales: 1.1 } },
+  { id: 'comedy',   cat: 'entertain', name: 'Flirty Comedy Bit',         lvl: 1, pow: .95, en: 6,  heat: 1,  stat: 'wit', like: { hype: 1.15, gamers: 1.1 } },
+  { id: 'karaoke',  cat: 'entertain', name: 'Breathy Love Song',     lvl: 2, pow: 1.05, en: 7, heat: 2,  stat: 'cha', like: { romantics: 1.2 } },
+  { id: 'compl',    cat: 'flirt',     name: 'Compliment Chat Back',    lvl: 2, pow: 1.10, en: 5, heat: 5,  stat: 'cha', like: { romantics: 1.3, whales: 1.15 } },
+  { id: 'banter',   cat: 'flirt',     name: 'Playful Teasing',     lvl: 2, pow: 1.15, en: 6, heat: 6,  stat: 'wit', like: { hype: 1.2, romantics: 1.15 } },
+  { id: 'wink',     cat: 'flirt',     name: 'Wink & Lip Bite',       lvl: 2, pow: 1.25, en: 6, heat: 9,  stat: 'all', like: { romantics: 1.25, whales: 1.25, hype: 1.1 } },
   { id: 'kiss',     cat: 'flirt',     name: 'Blow a Kiss to Top Fan', lvl: 3, pow: 1.35, en: 6, heat: 10, stat: 'all', like: { whales: 1.45, romantics: 1.3 } },
-  { id: 'vchal',    cat: 'challenge', name: 'Viewer Challenge',   lvl: 2, pow: 1.30, en: 9, heat: 6,  stat: 'gam', like: { hype: 1.3, gamers: 1.2 } },
-  { id: 'timed',    cat: 'challenge', name: 'Timed Speedrun',     lvl: 2, pow: 1.35, en: 10, heat: 4, stat: 'gam', like: { gamers: 1.45, hype: 1.2 } },
+  { id: 'vchal',    cat: 'challenge', name: 'Viewer Dare',   lvl: 2, pow: 1.30, en: 9, heat: 6,  stat: 'gam', like: { hype: 1.3, gamers: 1.2 } },
+  { id: 'timed',    cat: 'challenge', name: 'Speedrun: Lose = Pose',     lvl: 2, pow: 1.35, en: 10, heat: 4, stat: 'gam', like: { gamers: 1.45, hype: 1.2 } },
   { id: 'truth',    cat: 'challenge', name: 'Spicy Truth or Dare',lvl: 3, pow: 1.50, en: 9, heat: 13, stat: 'wit', like: { hype: 1.35, romantics: 1.2, whales: 1.2 } },
-  { id: 'showdown', cat: 'challenge', name: 'Duo Showdown',       lvl: 2, pow: 1.55, en: 10, heat: 8, stat: 'gam', duo: true, like: { hype: 1.4, gamers: 1.3, whales: 1.1 } },
-  { id: 'subhang',  cat: 'exclusive', name: 'Sub-Only Hangout',   lvl: 3, pow: 1.45, en: 7, heat: 6,  stat: 'cha', like: { romantics: 1.3, whales: 1.35 } },
-  { id: 'vip',      cat: 'exclusive', name: 'VIP Shoutouts',      lvl: 3, pow: 1.40, en: 5, heat: 3,  stat: 'cha', like: { whales: 1.6 } },
-  { id: 'privqa',   cat: 'exclusive', name: 'Members-Only Q&A',   lvl: 4, pow: 1.65, en: 7, heat: 9,  stat: 'all', like: { whales: 1.5, romantics: 1.35 } },
+  { id: 'showdown', cat: 'challenge', name: 'Duo Showdown: Loser\'s Penalty',       lvl: 2, pow: 1.55, en: 10, heat: 8, stat: 'gam', duo: true, like: { hype: 1.4, gamers: 1.3, whales: 1.1 } },
+  { id: 'subhang',  cat: 'exclusive', name: 'Sub-Only Pillow Talk',   lvl: 3, pow: 1.45, en: 7, heat: 6,  stat: 'cha', like: { romantics: 1.3, whales: 1.35 } },
+  { id: 'vip',      cat: 'exclusive', name: 'VIP Name Purrs',      lvl: 3, pow: 1.40, en: 5, heat: 3,  stat: 'cha', like: { whales: 1.6 } },
+  { id: 'privqa',   cat: 'exclusive', name: 'After-Dark Members Q&A',   lvl: 4, pow: 1.65, en: 7, heat: 9,  stat: 'all', like: { whales: 1.5, romantics: 1.35 } },
+  { id: 'leanin',   cat: 'flirt',     name: 'Lean Into the Lens',  lvl: 2, pow: 1.30, en: 5, heat: 11, stat: 'all', like: { whales: 1.35, romantics: 1.3, hype: 1.15 } },
+  { id: 'glance',   cat: 'provoke',   name: 'Over-the-Shoulder Glance', lvl: 3, pow: 1.50, en: 6, heat: 13, stat: 'all', like: { romantics: 1.3, whales: 1.35, hype: 1.2 } },
   { id: 'swap',     cat: 'provoke',   name: 'Outfit Swap Reveal', lvl: 3, pow: 1.55, en: 8, heat: 14, stat: 'all', swap: true, like: { hype: 1.3, whales: 1.3, cosplay: 1.3 } },
   { id: 'poses',    cat: 'provoke',   name: 'Daring Pose Series', lvl: 3, pow: 1.60, en: 9, heat: 16, stat: 'all', like: { hype: 1.3, whales: 1.4, romantics: 1.15 } },
   { id: 'slowdance',cat: 'provoke',   name: 'Slow Dance Tease',   lvl: 4, pow: 1.80, en: 11, heat: 18, stat: 'dan', like: { whales: 1.5, romantics: 1.35, hype: 1.2 } },
@@ -178,21 +184,22 @@ D.ACTIONS = [
   { id: 'milestone',cat: 'special',   name: 'Milestone Party',    lvl: 4, pow: 1.95, en: 12, heat: 8, stat: 'cha', like: { hype: 1.4, romantics: 1.2, gamers: 1.2 }, special: true },
   { id: 'tourney',  cat: 'special',   name: 'Viewer Tournament',  lvl: 4, pow: 2.00, en: 14, heat: 8, stat: 'gam', like: { gamers: 1.5, hype: 1.4 }, special: true },
   { id: 'marathon', cat: 'special',   name: 'Charity Marathon',   lvl: 4, pow: 1.85, en: 16, heat: 2, stat: 'cha', like: { romantics: 1.3, gamers: 1.2, hype: 1.2 }, special: true, rep: 4 },
+  { id: 'fashion',  cat: 'special',   name: 'Satin Lingerie Fashion Show', lvl: 5, pow: 2.30, en: 15, heat: 20, stat: 'all', like: { whales: 1.7, romantics: 1.45, hype: 1.35 }, special: true },
   { id: 'grand',    cat: 'special',   name: 'Grand Finale Show',  lvl: 5, pow: 2.40, en: 18, heat: 22, stat: 'dan', like: { whales: 1.7, hype: 1.5, romantics: 1.3 }, special: true }
 ];
 
 // Escalation levels (career intensity). req evaluated in engine.
 D.LEVELS = [
   { n: 1, name: 'Getting Started',      rank: 'Bedroom Streamers', mult: 1.00, goalScale: 1,   segs: 5, req: null,
-    desc: 'Casual streams, introductions, friendly chat, basic outfits.' },
+    desc: 'Cute and casual: crop tops, cheeky winks, getting chat hooked.' },
   { n: 2, name: 'Building an Audience', rank: 'Rising Duo',        mult: 1.20, goalScale: 3,   segs: 6, req: { followers: 1000, earned: 800 },
-    desc: 'Flirting, themed outfits, playful challenges, more personal moments.' },
+    desc: 'Flirting gets real: date dresses, oversized shirts, lip bites and dares.' },
   { n: 3, name: 'Pushing Boundaries',   rank: 'Trending',          mult: 1.45, goalScale: 10,  segs: 6, req: { followers: 6000, studio: 5, rep: 40 },
-    desc: 'Daring challenges, outfit reveals, exclusives, provocative themes.' },
+    desc: 'Bikinis, corsets, outfit reveals, spicy truth-or-dare and sub-only pillow talk.' },
   { n: 4, name: 'Maximum Engagement',   rank: 'Headliners',        mult: 1.75, goalScale: 35,  segs: 7, req: { followers: 35000, studio: 10, loc: 1, rep: 50 },
-    desc: 'High-stakes challenges, exclusive events, elaborate performances.' },
+    desc: 'Boudoir after dark: satin lingerie looks, slow dances, bed-edge lounging, huge events.' },
   { n: 5, name: 'All-In',               rank: 'Icons',             mult: 2.10, goalScale: 120, segs: 7, req: { followers: 150000, studio: 15, loc: 2, rep: 60 },
-    desc: 'Premium galas, extreme showmanship, high-cost productions.' }
+    desc: 'Everything on the table: finale corsets, fashion shows and the most seductive galas online.' }
 ];
 
 // Donation-goal ladder (scaled by level goalScale)
@@ -222,19 +229,19 @@ D.MILESTONES = [
   { id: 'nw1m',  name: 'Millionaires',       test: s => s.earned >= 1000000, cash: 50000 }
 ];
 
-D.TRENDABLE = ['gaming', 'qa', 'workout', 'dance', 'date', 'competition', 'cosplay', 'cozy', 'holiday', 'club'];
+D.TRENDABLE = ['gaming', 'qa', 'workout', 'dance', 'date', 'competition', 'cosplay', 'cozy', 'holiday', 'club', 'boudoir'];
 
 D.CHAT_NAMES = ['xXGrinderXx','pixelpete','neonwolf','lowkey_luke','sir_simps_alot','duckdad','rngesus','vel_vet_fan','juniper_j','toastyboi','captain_yikes','lagmaster','moonmoth','big_tipper_tom','w33dle','kiwikai','ok_boomerang','slowburn99','marcoPolo','glitchgoblin','frostbyte','heartsforivy','novanation','gg_greg','dazedjay','emeraldeye','rizzlord','quiet_carl','mr_whale','sundae_sam'];
 
 D.CHAT = {
-  generic: ['hiii 👋','first time here, wow','LETS GOOO','this stream is a vibe','chat is moving fast lol','W stream','ok I\'m staying','10/10 setup','the lighting 🔥','she\'s so good at this'],
-  engage:  ['she said my name 😭','answer mine next!!','voted B obviously','I love how she reads chat','where did you get that outfit?','what\'s your fave snack','hi from Brazil 🇧🇷','sub hype!'],
-  entertain:['HAHAHA','that move 😮','clip it CLIP IT','ok she can actually dance','GG EZ','the timing lol','encore!!','nah that was insane'],
-  flirt:   ['stop I\'m blushing','😳😳😳','she winked at me specifically','marry me (jk) (unless?)','that smile tho','down bad in chat rn','the eye contact 💀','💘💘💘'],
-  challenge:['DO IT DO IT','$ on her winning','no wayyyy she did it','that was clutch','next dare: harder','timer going 👀','she\'s so competitive lmao','chat rigged it 😂'],
-  exclusive:['worth every penny','VIP gang 💎','subs only 😌','best $ I ever spent','I feel special ngl','members club 🥂'],
-  provoke: ['OH MY 😮‍🔥','chat is not ok','the outfit change 🔥🔥','mods she\'s too powerful','I need a minute','ok that was bold','fanning myself','🔥🔥🔥🔥'],
-  special: ['THIS IS HISTORY','huge event!!','everyone spam 🎉','biggest stream ever??','I took the day off for this','legendary'],
+  generic: ['hiii gorgeous 👋','first time here and WOW','LETS GOOO','this stream is a whole vibe','chat is moving fast lol','W stream','ok I\'m never leaving','that outfit tho 😍','the lighting on her 🔥','she knows exactly what she\'s doing','unreal','queen behavior'],
+  engage:  ['she said my name 😭😭','say my name again pls','voted for the tiny one obviously','I love how she looks at chat','where did you get that outfit??','marry me (jk) (unless?)','she smiled at my question 🥹','sub hype!'],
+  entertain:['HAHAHA','those hips 😮','clip it CLIP IT','ok she can MOVE','GG EZ','the timing lol','encore!! 🔁','nah that was illegal'],
+  flirt:   ['stop I\'m blushing','😳😳😳','she winked at ME specifically','that lip bite 💀','that smile should be illegal','down bad in chat rn','the eye contact 🫠','💘💘💘','lean in again pls','I forgot how to breathe'],
+  challenge:['DO IT DO IT','$ on her losing 😏','no wayyyy she did it','the penalty pose 🔥','next dare: harder','timer going 👀','she\'s so competitive lmao','chat rigged it 😂'],
+  exclusive:['worth every penny','VIP gang 💎','pillow talk hits different','best $ I ever spent','I feel special ngl','members club 🥂','she whispered my name 😵'],
+  provoke: ['OH MY 😮‍🔥','chat is not ok','THE REVEAL 🔥🔥','mods she\'s too powerful','I need a minute','that over-the-shoulder look…','fanning myself 🪭','🔥🔥🔥🔥','my heart can\'t take this'],
+  special: ['THIS IS HISTORY','huge event!!','everyone spam 🎉','biggest stream ever??','I took the day off for this','legendary','the runway walk 😍'],
   bad:     ['kinda slow today','zzz','mid','where\'s the energy','fit doesn\'t match the theme tbh','switching streams…'],
   troll:   ['🤡🤡🤡','boring','ratio','L stream','who even watches this']
 };

@@ -28,6 +28,32 @@ E.newState = function () {
   return s;
 };
 
+// Fill any fields missing from an older save so nothing reads undefined.
+E.migrate = function (o) {
+  const d = E.newState();
+  if (!o || typeof o !== 'object') return d;
+  for (const k in d) if (o[k] === undefined || (o[k] === null && d[k] !== null && typeof d[k] === 'object')) o[k] = d[k];
+  if (!o.girls || typeof o.girls !== 'object') o.girls = d.girls;
+  for (const id of GIRL_IDS) {
+    const g = o.girls[id] = o.girls[id] || d.girls[id]; const dg = d.girls[id];
+    for (const k in dg) if (g[k] === undefined || g[k] === null) g[k] = dg[k];
+    for (const k in dg.stats) if (typeof g.stats[k] !== 'number') g.stats[k] = dg.stats[k];
+    for (const k in dg.xp) if (typeof g.xp[k] !== 'number') g.xp[k] = 0;
+    if (!D.OUTFITS[g.outfit]) g.outfit = id + '_base';
+  }
+  for (const k in d.studio) if (typeof o.studio[k] !== 'number') o.studio[k] = 0;
+  if (!Array.isArray(o.owned)) o.owned = d.owned.slice();
+  o.owned = o.owned.filter(x => D.OUTFITS[x]); for (const x of d.owned) if (o.owned.indexOf(x) < 0) o.owned.push(x);
+  ['history', 'trends', 'news'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  if (!o.trends.length || typeof o.trendUntil !== 'number') E.retrend(o);
+  if (!o.request) E.newRequest(o);
+  if (typeof o.cash !== 'number' || isNaN(o.cash)) o.cash = 0;
+  o.level = clamp(Math.round(o.level || 1), 1, D.LEVELS.length);
+  o.loc = clamp(Math.round(o.loc || 0), 0, D.LOCATIONS.length - 1);
+  return o;
+};
+E.actOf = m => D.ACTIONS.find(x => x.id === m.id) || D.ACTIONS.find(x => x.name === m.act);
+
 E.F = s => s.girls.nova.f + s.girls.ivy.f;
 E.studioScore = s => Object.values(s.studio).reduce((a, b) => a + b, 0);
 E.lvl = s => D.LEVELS[s.level - 1];
@@ -236,7 +262,7 @@ E.doAction = function (s, live, actId, opt) {
   live.buffs = live.buffs.map(b => Object.assign({}, b, { segs: b.segs - 1 })).filter(b => b.segs > 0);
   live.seg++;
   live.series.push(live.viewers); live.eSeries.push(e);
-  live.moments.push({ seg: live.seg, act: a.name, e, amt });
+  live.moments.push({ seg: live.seg, id: a.id, act: a.name, e, amt });
   out.chat = E.chatFor(s, live, a, e, out);
   if (live.seg >= live.segs) live.over = true;
   out.viewDelta = live.viewers - v0;
@@ -289,9 +315,9 @@ E.endStream = function (s, live) {
   const score = clamp(Math.round((avgE * 5 + Math.min(retention, 1.4) * 2.5 + (live.strike ? -2 : 0) + (live.goalHits.length * 0.2)) * 10) / 10, 1, 10);
   for (const id of ids) { const g = s.girls[id]; g.mood = clamp(g.mood + (score - 5.5) * 3, 0, 100); }
   if (score >= 7) s.rep = clamp(s.rep + 1.5, 0, 100); else if (score < 4) s.rep = clamp(s.rep - 2, 0, 100);
-  for (const m of live.moments) { const a = D.ACTIONS.find(x => x.name === m.act); if (a && a.rep) s.rep = clamp(s.rep + a.rep, 0, 100); }
+  for (const m of live.moments) { const a = E.actOf(m); if (a && a.rep) s.rep = clamp(s.rep + a.rep, 0, 100); }
   // insights (Game-Dev-Tycoon style discovery)
-  const ins = s.insights; const put = (k, v) => { ins[k] = Math.max(ins[k] || 0, v); };
+  const ins = s.insights || (s.insights = {}); const put = (k, v) => { ins[k] = Math.max(ins[k] || 0, v); };
   live.fit.parts.forEach((p, i) => {
     const id = ids[i];
     put(id + '|theme|' + plan.theme, p.aff * (0.6 + 0.4 * p.stat));
@@ -300,7 +326,7 @@ E.endStream = function (s, live) {
   put('combo|' + plan.theme + '|atm|' + plan.atm, live.fit.atm);
   put('combo|' + plan.theme + '|frame|' + plan.frame, live.fit.frame);
   for (const id of ids) for (const t of D.OUTFITS[plan.outfits[id]].tags) put('combo|' + plan.theme + '|tag|' + t, E.fitFor(s, plan, id).outfit);
-  const catE = {}; for (const m of live.moments) { const a = D.ACTIONS.find(x => x.name === m.act); (catE[a.cat] = catE[a.cat] || []).push(m.e); }
+  const catE = {}; for (const m of live.moments) { const a = E.actOf(m); if (!a) continue; (catE[a.cat] = catE[a.cat] || []).push(m.e); }
   const segLikes = {};
   for (const id of ids) for (const c in catE) put(id + '|cat|' + c, catE[c].reduce((a, b) => a + b, 0) / catE[c].length);
   // chosen best/worst
