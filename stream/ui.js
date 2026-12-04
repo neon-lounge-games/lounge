@@ -1,0 +1,464 @@
+/* Afterglow Live — UI layer */
+(function () {
+const D = window.AG_DATA, E = window.AG;
+const SAVE = 'afterglow-live-v1';
+const $ = sel => document.querySelector(sel);
+const app = $('#app'), media = $('#media'), panel = $('#panel');
+const M = E.fmtMoney, N = E.fmtNum;
+let S = null, P = null, LIVE = null, REPORT = null, DAYREP = null, busy = false, fs = false;
+let view = 'title', planStep = 0, shopTab = 'studio', liveCat = null, journalGirl = 'nova';
+const chatBuf = [];
+
+function save() { try { const o = Object.assign({}, S, { live: LIVE || null, report: REPORT || null }); localStorage.setItem(SAVE, JSON.stringify(o)); } catch (e) {} }
+function load() { try { const t = localStorage.getItem(SAVE); if (!t) return null; const o = JSON.parse(t); if (!o || o.v !== 1) return null; return o; } catch (e) { return null; } }
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = v => Math.round(Math.max(0, Math.min(1, v)) * 100) + '%';
+const stars = v => { const n = Math.max(1, Math.min(5, Math.round(v * 3.4 - 0.6))); return '★★★★★'.slice(0, n) + '<span class="muted">' + '★★★★★'.slice(n) + '</span>'; };
+function toast(t, ms) { if (fs) return; document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; d.style.top = (fs ? 8 : Math.round(media.getBoundingClientRect().bottom) + 6) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2200); }
+function particles(emo, n) { const box = media.querySelector('.particles'); if (!box) return; for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.textContent = emo[i % emo.length]; s.style.left = (Math.random() * 70) + '%'; s.style.animationDelay = (i * 0.12) + 's'; box.appendChild(s); setTimeout(() => s.remove(), 3000 + i * 120); } }
+
+// ---------------- media ----------------
+function outfitArt(id) { return D.OUTFITS[id].art; }
+function renderMedia(o) {
+  // o: {lineup, outfits:{nova,ivy}, atm, frame, live, caption}
+  o = o || { lineup: 'duo', outfits: { nova: S ? S.girls.nova.outfit : 'nova_base', ivy: S ? S.girls.ivy.outfit : 'ivy_base' }, atm: 'bright', frame: 'none' };
+  let pics;
+  if (o.single) pics = [o.single];
+  else if (o.lineup === 'duo') {
+    if (o.outfits.nova === 'nova_base' && o.outfits.ivy === 'ivy_base') pics = [D.DUO_ART.base];
+    else if (o.outfits.nova === 'nova_glam' && o.outfits.ivy === 'ivy_club') pics = [D.DUO_ART.finale];
+    else pics = [outfitArt(o.outfits.nova), outfitArt(o.outfits.ivy)];
+  } else pics = [outfitArt(o.outfits[o.lineup])];
+  const A = D.ATMOS[o.atm] || D.ATMOS.bright;
+  const fx = o.frame && D.FRAMES[o.frame] ? D.FRAMES[o.frame].fx : 'none';
+  media.className = 'fx-' + fx;
+  const L = o.live;
+  media.innerHTML = `<div class="bgblur" style="background-image:url(${pics[0]})"></div>
+    <div class="stage${pics.length > 1 ? ' split' : ''}">${pics.map(p => `<div class="pic"><img src="${p}" alt=""></div>`).join('')}</div>
+    <div class="tint" style="background:${A.tint}"></div><div class="dof"></div><div class="ots"></div><div class="bars"></div><div class="vf"><i></i><i></i><i></i><i></i></div>
+    <div class="glowline" style="background:${A.glow};box-shadow:0 0 18px ${A.glow}"></div>
+    <div class="particles"></div>
+    <div class="corner l">${L ? `<span class="chip live">● LIVE</span><span class="chip" id="mViewers">👁 ${N(L.viewers)}</span>` : (o.caption ? `<span class="chip">${o.caption}</span>` : '')}${L && L.accessory ? `<span class="chip">${esc(L.accessory)}</span>` : ''}</div>
+    <div class="corner r">${L ? `<span class="chip gold" id="mRev">${M(liveTotal())}</span>` : ''}<button class="fsbtn" data-a="fs" aria-label="Full screen">${fs ? '✕' : '⤢'}</button></div>`;
+}
+function liveTotal() { return LIVE ? Object.values(LIVE.rev).reduce((a, b) => a + b, 0) : 0; }
+function setFS(v) { fs = v; app.classList.toggle('fs', fs); const b = media.querySelector('.fsbtn'); if (b) b.textContent = fs ? '✕' : '⤢'; }
+
+// ---------------- screens ----------------
+function topStats() {
+  const lv = E.lvl(S);
+  return `<div class="row" style="margin-bottom:6px">
+    <div class="card" style="flex:1;padding:5px 7px"><div class="lbl">Day</div><div class="stat">${S.day}</div></div>
+    <div class="card" style="flex:1.4;padding:5px 7px"><div class="lbl">Cash</div><div class="stat ${S.cash < 0 ? 'bad' : 'gold'}">${M(S.cash)}</div></div>
+    <div class="card" style="flex:1.4;padding:5px 7px"><div class="lbl">Followers</div><div class="stat">${N(E.F(S))}</div></div>
+    <div class="card" style="flex:1.6;padding:5px 7px"><div class="lbl">Level ${S.level}</div><div style="font:800 11px/1.2 system-ui;color:var(--pink)">${lv.name}</div></div></div>`;
+}
+function girlCard(id) {
+  const g = S.girls[id], G = D.GIRLS[id];
+  return `<div class="card"><div class="row"><b style="color:${G.color};font-size:13.5px">${G.name}</b><span class="muted" style="font-size:10.5px">@${G.handle}</span><span class="sp"></span><b>${N(g.f)}</b></div>
+   <div class="row" style="margin-top:4px"><span class="lbl" style="width:42px">Energy</span><div class="bar en sp"><i style="width:${g.energy}%"></i></div></div>
+   <div class="row" style="margin-top:3px"><span class="lbl" style="width:42px">Mood</span><div class="bar mood sp"><i style="width:${g.mood}%"></i></div></div></div>`;
+}
+function renderTitle() {
+  view = 'title';
+  renderMedia({ single: D.DUO_ART.base, caption: '18+ · All characters are adults' });
+  const has = !!load();
+  panel.innerHTML = `<h1>Afterglow Live</h1>
+   <p style="margin-top:2px">Nova and Ivy are two stunning streamers with one shared dream: turn a bedroom webcam into a streaming empire. Plan every stream, read the chat, learn what your audience pays for, and reinvest until you own <b class="gold">Afterglow Media HQ</b>.</p>
+   <div class="grid2" style="margin:8px 0">
+     <div class="card"><b style="color:${D.GIRLS.nova.color}">Nova, 24</b><p style="font-size:11.5px">${D.GIRLS.nova.blurb}</p></div>
+     <div class="card"><b style="color:${D.GIRLS.ivy.color}">Ivy, 26</b><p style="font-size:11.5px">${D.GIRLS.ivy.blurb}</p></div></div>
+   ${has ? `<button class="btn pri" data-a="continue">Continue</button><div style="height:6px"></div><button class="btn" data-a="new" style="text-align:center">New game</button>` : `<button class="btn pri" data-a="new">Start streaming</button>`}
+   <p style="text-align:center;margin-top:8px"><a href="../" style="color:var(--dim)">← Back to the Lounge</a></p>`;
+}
+function renderHub() {
+  view = 'hub'; setFS(false);
+  const lastO = { lineup: 'duo', outfits: { nova: S.girls.nova.outfit, ivy: S.girls.ivy.outfit }, atm: S.lastPlan ? S.lastPlan.atm : 'cozy', frame: 'none', caption: D.LOCATIONS[S.loc].icon + ' ' + D.LOCATIONS[S.loc].name };
+  renderMedia(lastO);
+  const reqs = E.levelReqs(S, S.level + 1);
+  const nextL = D.LEVELS[S.level];
+  const c = S.contract;
+  panel.innerHTML = topStats() + `<div class="grid2">${girlCard('nova')}${girlCard('ivy')}</div>
+   <div class="row wrap" style="margin-top:6px"><span class="lbl">Trending</span>${S.trends.map(t => `<span class="tag hot">🔥 ${D.THEMES[t].icon} ${D.THEMES[t].name}</span>`).join('')}
+   ${c ? `<span class="tag sp">💼 ${esc(c.brand)}: ${D.THEMES[c.theme].name} ${c.done}/${c.need} · ${c.days}d</span>` : ''}
+   ${S.holiday ? `<span class="tag hot">🎀 Holiday ${S.holiday}d</span>` : ''}</div>
+   <div class="row" style="margin-top:4px"><span class="lbl">Chemistry</span><div class="bar sp"><i style="width:${S.chem}%"></i></div><span class="lbl">Rep ${Math.round(S.rep)}</span></div>
+   <div style="height:8px"></div>
+   <button class="btn pri" data-a="plan">🎬 Plan tonight's stream</button>
+   <div class="grid3" style="margin-top:6px">
+     <button class="btn" data-a="shop" style="text-align:center">🛍️ Shop</button>
+     <button class="btn" data-a="journal" style="text-align:center">📓 Insights</button>
+     <button class="btn" data-a="rest" style="text-align:center">😴 Rest day</button></div>
+   ${nextL ? `<h3>Next: Level ${nextL.n} · ${nextL.name}</h3><div class="card">${reqs.map(r => `<div class="req"><span>${r.ok ? '✅' : '▫️'} ${r.t}</span><span class="${r.ok ? 'ok' : 'muted'}">${r.cur}</span></div>`).join('')}<p style="font-size:11px">${nextL.desc}</p></div>`
+     : `<h3>All-In unlocked</h3><div class="card"><p>Buy <b class="gold">Afterglow Media HQ</b> in Shop → Enterprise to build your creator enterprise.</p></div>`}
+   ${S.history.length ? `<h3>Recent streams</h3>` + S.history.slice(-4).reverse().map(h => `<div class="req"><span>Day ${h.day} · ${D.THEMES[h.theme].icon} ${D.THEMES[h.theme].name} · ${h.lineup === 'duo' ? 'Duo' : D.GIRLS[h.lineup].name}</span><span class="gold">${M(h.total)} · ${h.score}/10</span></div>`).join('') : ''}
+   <div class="row" style="margin-top:10px"><button class="btn sm" data-a="levels">Escalation levels</button><span class="sp"></span><button class="btn sm" data-a="menu">⚙️ Menu</button></div>`;
+  if (S.pendingEvent) setTimeout(showEvent, 250);
+}
+
+// ---------------- planner ----------------
+const STEPS = ['Lineup', 'Theme', 'Look', 'Vibe', 'Camera', 'Promo', 'Go live'];
+function defaultPlan() {
+  const lp = S.lastPlan;
+  const p = lp ? JSON.parse(JSON.stringify(lp)) : { lineup: 'duo', theme: 'gaming', outfits: { nova: 'nova_base', ivy: 'ivy_base' }, atm: 'bright', frame: 'webcam', promos: ['social'], idle: 'rest' };
+  if (!E.themeOpen(S, p.theme)) p.theme = 'gaming';
+  for (const id of ['nova', 'ivy']) if (!S.owned.includes(p.outfits[id])) p.outfits[id] = id + '_base';
+  if (!E.atmOpen(S, p.atm)) p.atm = 'bright';
+  if (!E.frameOpen(S, p.frame, p.lineup)) p.frame = 'webcam';
+  p.promos = (p.promos || []).filter(x => E.promoOpen(S, x));
+  if (!p.idle) p.idle = 'rest';
+  return p;
+}
+function planMedia() { renderMedia({ lineup: P.lineup, outfits: P.outfits, atm: P.atm, frame: P.frame, caption: '👀 Preview' }); }
+function renderPlan() {
+  view = 'plan'; planMedia();
+  const st = planStep;
+  let body = '';
+  const insight = k => S.insights[k];
+  if (st === 0) {
+    body = `<div class="grid3">${['nova', 'ivy', 'duo'].map(l => { const ids = l === 'duo' ? ['nova', 'ivy'] : [l]; const en = Math.min(...ids.map(i => S.girls[i].energy));
+      return `<button class="opt ${P.lineup === l ? 'on' : ''}" data-a="lineup" data-v="${l}"><b>${l === 'duo' ? 'Duo stream' : D.GIRLS[l].name + ' solo'}</b><small>${l === 'duo' ? 'Shared audience, chemistry bonus' : N(S.girls[l].f) + ' followers'}${en < 30 ? ' · <span class="bad">tired</span>' : ''}</small></button>`; }).join('')}</div>`;
+    if (P.lineup !== 'duo') { const other = P.lineup === 'nova' ? 'ivy' : 'nova';
+      body += `<h3>${D.GIRLS[other].name}'s night off</h3><div class="grid2">${Object.keys(D.IDLE).map(k => `<button class="opt ${P.idle === k ? 'on' : ''}" data-a="idle" data-v="${k}"><b>${D.IDLE[k].name}</b><small>${D.IDLE[k].desc}</small></button>`).join('')}</div>`; }
+    const ids = E.streamers(P);
+    body += `<h3>Stats</h3>` + ids.map(id => `<div class="card" style="margin-bottom:5px"><b style="color:${D.GIRLS[id].color}">${D.GIRLS[id].name}</b> <span class="muted">${D.GIRLS[id].traits.join(' · ')}</span><div class="row wrap" style="margin-top:3px">${Object.keys(D.STATS).map(k => `<span class="tag">${D.STATS[k]} ${S.girls[id].stats[k]}</span>`).join('')}</div></div>`).join('');
+  }
+  if (st === 1) {
+    body = `<div class="grid2">${Object.keys(D.THEMES).map(t => { const T = D.THEMES[t]; const open = E.themeOpen(S, t);
+      const kn = E.streamers(P).map(id => insight(id + '|theme|' + t)).filter(Boolean);
+      return `<button class="opt ${P.theme === t ? 'on' : ''} ${open ? '' : 'lock'}" data-a="theme" data-v="${t}" ${open ? '' : 'disabled'}><b>${T.icon} ${T.name}${S.trends.includes(t) ? '<span class="tag hot">🔥</span>' : ''}${S.contract && S.contract.theme === t ? '<span class="tag sp">💼</span>' : ''}</b>
+       <small>${open ? (T.wild ? 'Chat wants: ' + S.request.tag + ' look, ' + D.ATMOS[S.request.atm].name + ' vibe' : Object.keys(T.mix).sort((a, b) => T.mix[b] - T.mix[a]).slice(0, 2).map(k => D.SEGMENTS[k].icon + D.SEGMENTS[k].name).join(' ')) : '🔒 Level ' + T.lvl}${T.fee ? ' · fee ' + M(T.fee) : ''}</small>
+       ${kn.length ? `<small class="stars">${stars(kn.reduce((a, b) => a + b, 0) / kn.length)}</small>` : ''}</button>`; }).join('')}</div>`;
+  }
+  if (st === 2) {
+    body = E.streamers(P).map(id => `<h3>${D.GIRLS[id].name}'s outfit</h3><div class="grid3">${S.owned.filter(o => D.OUTFITS[o].girl === id).map(o => { const O = D.OUTFITS[o];
+      return `<button class="opt ${P.outfits[id] === o ? 'on' : ''}" data-a="outfit" data-g="${id}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt=""><b style="font-size:11px">${O.name}</b><small>${O.tags.join(' · ')}</small></button>`; }).join('')}</div>`).join('') +
+      `<p style="font-size:11px">Buy more looks in Shop → Wardrobe. Theme wants: <b>${(D.THEMES[P.theme].wild ? [S.request.tag] : D.THEMES[P.theme].tags).join(', ')}</b></p>`;
+  }
+  if (st === 3) {
+    body = `<div class="grid2">${Object.keys(D.ATMOS).map(a => { const A = D.ATMOS[a]; const open = E.atmOpen(S, a); const k = insight('combo|' + P.theme + '|atm|' + a);
+      return `<button class="opt ${P.atm === a ? 'on' : ''} ${open ? '' : 'lock'}" data-a="atm" data-v="${a}" ${open ? '' : 'disabled'}><b><span style="color:${A.glow}">●</span> ${A.name}</b><small>${open ? '+' + A.heat + ' heat/segment' : '🔒 Lighting tier ' + A.tier}</small>${k ? `<small class="stars"> ${stars(k)}</small>` : ''}</button>`; }).join('')}</div>`;
+  }
+  if (st === 4) {
+    body = `<div class="grid2">${Object.keys(D.FRAMES).map(f => { const F = D.FRAMES[f]; const open = E.frameOpen(S, f, P.lineup); const k = insight('combo|' + P.theme + '|frame|' + f);
+      const why = F.duo && P.lineup !== 'duo' ? 'Duo only' : F.needs && !S.studio[F.needs] ? '🔒 Needs gimbal' : '🔒 Camera tier ' + F.tier;
+      return `<button class="opt ${P.frame === f ? 'on' : ''} ${open ? '' : 'lock'}" data-a="frame" data-v="${f}" ${open ? '' : 'disabled'}><b>${F.name}</b><small>${open ? (f === 'girlcam' ? 'One girl films the other' : 'Ready') : why}</small>${k ? `<small class="stars"> ${stars(k)}</small>` : ''}</button>`; }).join('')}</div>`;
+  }
+  if (st === 5) {
+    body = `<div class="grid2">${Object.keys(D.PROMOS).map(p => { const X = D.PROMOS[p]; const open = E.promoOpen(S, p); const on = P.promos.includes(p);
+      const free = (p === 'collab' && S.next.freeCollab) || (p === 'teaser' && S.hires.editor);
+      return `<button class="opt ${on ? 'on' : ''} ${open ? '' : 'lock'}" data-a="promo" data-v="${p}" ${open ? '' : 'disabled'}><b>${X.name}</b><small>${open ? (free ? '<span class="ok">FREE</span>' : M(E.promoCost(S, p))) + ' · ' + X.desc : '🔒 Level ' + X.lvl}</small></button>`; }).join('')}</div>`;
+  }
+  if (st === 6) {
+    const f = E.fit(S, P), fc = E.forecast(S, P), cost = E.planCost(S, P);
+    const ids = E.streamers(P);
+    body = `<div class="card"><div class="row"><span class="lbl">Lineup</span><span class="sp"></span><b>${P.lineup === 'duo' ? 'Nova & Ivy' : D.GIRLS[P.lineup].name}</b></div>
+      <div class="row"><span class="lbl">Theme</span><span class="sp"></span><b>${D.THEMES[P.theme].icon} ${D.THEMES[P.theme].name}</b></div>
+      <div class="row"><span class="lbl">Look</span><span class="sp"></span><b>${ids.map(i => D.OUTFITS[P.outfits[i]].name).join(' + ')}</b></div>
+      <div class="row"><span class="lbl">Vibe · Camera</span><span class="sp"></span><b>${D.ATMOS[P.atm].name} · ${D.FRAMES[P.frame].name}</b></div>
+      <div class="row"><span class="lbl">Promo</span><span class="sp"></span><b>${P.promos.length ? P.promos.map(p => D.PROMOS[p].name).join(', ') : 'None'}</b></div></div>
+      <div class="grid2" style="margin-top:6px"><div class="card"><div class="lbl">Expected viewers</div><div class="stat">${N(fc.lo)}–${N(fc.hi)}</div></div>
+      <div class="card"><div class="lbl">Upfront cost</div><div class="stat ${cost > S.cash ? 'bad' : 'gold'}">${M(cost)}</div></div></div>
+      <p style="font-size:11px">Chat will tell you how well it all fits — check the report afterwards.${S.next.nextViewers ? ' <b class="ok">Raid incoming!</b>' : ''}${S.next.nextWhale ? ' <b class="gold">A whale is watching.</b>' : ''}</p>
+      ${ids.some(i => S.girls[i].energy < 25) ? '<p class="bad">She\'s exhausted — engagement will suffer. Consider a rest day.</p>' : ''}
+      <button class="btn pri" data-a="golive" ${cost > Math.max(S.cash, 0) ? 'disabled' : ''}>🔴 GO LIVE</button>`;
+  }
+  panel.innerHTML = `<div class="row" style="margin-bottom:4px"><button class="btn sm" data-a="hub">←</button><b style="font-size:14px">Plan · Day ${S.day}</b><span class="sp"></span><span class="gold" style="font-weight:800">${M(S.cash)}</span></div>
+    <div class="tabs">${STEPS.map((n, i) => `<button class="${i === st ? 'on' : ''}" data-a="step" data-v="${i}">${i + 1}. ${n}</button>`).join('')}</div>${body}
+    ${st < 6 ? `<div style="height:8px"></div><button class="btn pri" data-a="step" data-v="${st + 1}">Next: ${STEPS[st + 1]} →</button>` : ''}`;
+}
+
+// ---------------- live ----------------
+function liveMedia() { renderMedia({ lineup: LIVE.plan.lineup, outfits: LIVE.plan.cur, atm: LIVE.plan.atm, frame: LIVE.plan.frame, live: LIVE }); }
+function renderLive() {
+  view = 'live';
+  const th = D.THEMES[LIVE.plan.theme];
+  if (!liveCat) liveCat = th.cats[0];
+  const acts = E.actionsFor(S, LIVE);
+  const cats = Object.keys(D.CATS).filter(c => acts.some(a => a.cat === c));
+  if (!cats.includes(liveCat)) liveCat = cats[0];
+  const gA = E.goalAmt(S, LIVE.goalIdx), gI = E.goalInfo(LIVE.goalIdx);
+  const ids = E.streamers(LIVE.plan);
+  panel.innerHTML = `<div class="livebar"><span class="chip">Segment ${Math.min(LIVE.seg + 1, LIVE.segs)}/${LIVE.segs}</span>
+      <div><div class="row"><span class="lbl">Heat</span><div class="bar heat sp"><i style="width:${LIVE.heat}%"></i></div></div>
+      <div class="row" style="margin-top:2px">${ids.map(id => `<span class="lbl" style="color:${D.GIRLS[id].color}">${D.GIRLS[id].name[0]}⚡</span><div class="bar en sp"><i style="width:${S.girls[id].energy}%"></i></div>`).join('')}</div></div>
+      <span class="stat gold" id="pRev">${M(liveTotal())}</span></div>
+    <div class="goal"><div class="t"><span>🎯 ${gI.name}</span><span>${M(LIVE.goalFill)} / ${M(gA)}</span></div><div class="bar"><i style="width:${pct(LIVE.goalFill / gA)}"></i></div></div>
+    <div class="chat" id="chat">${chatBuf.slice(-5).map(chatLine).join('')}</div>
+    <div class="tabs" style="margin-top:6px">${cats.map(c => `<button class="${c === liveCat ? 'on' : ''} ${th.cats.includes(c) ? 'bonus' : ''}" data-a="cat" data-v="${c}">${D.CATS[c].name}</button>`).join('')}</div>
+    <div class="acts">${acts.filter(a => a.cat === liveCat).map(a => `<button class="act" data-a="act" data-v="${a.id}" ${a.locked || busy ? 'disabled' : ''}><b>${a.name}</b><small>${a.locked ? a.why : `⚡${Math.round(a.en * (ids.length > 1 ? 0.75 : 1))} · 🔥${a.heat} · ${D.STATS[a.stat]}${LIVE.used[a.id] ? ' · used ' + LIVE.used[a.id] + '×' : ''}${a.tired ? ' · <span class="bad">tired</span>' : ''}`}</small></button>`).join('')}</div>
+    <p style="font-size:10.5px;margin-top:6px">${D.CATS[liveCat].name}: revenue ${D.CATS[liveCat].rev}. ★ = bonus for ${th.name}. Repeating an action wears thin; Heat boosts spending but past her comfort zone it hurts mood${S.hires.mods ? '' : ' and risks a platform strike'}.</p>`;
+}
+function chatLine(l) { return `<div class="${l.don ? 'don' : ''} ${l.sub ? 'sub' : ''} ${l.troll ? 'troll' : ''}"><b>${esc(l.u)}</b>${l.amt ? ' tipped $' + N(l.amt) : ''}: ${esc(l.t)}</div>`; }
+function pushChat(lines, done) {
+  let i = 0;
+  const tick = () => {
+    if (i >= lines.length) { done && done(); return; }
+    chatBuf.push(lines[i++]); if (chatBuf.length > 40) chatBuf.shift();
+    const c = $('#chat'); if (c) { c.insertAdjacentHTML('beforeend', chatLine(chatBuf[chatBuf.length - 1])); while (c.children.length > 5) c.firstChild.remove(); }
+    setTimeout(tick, 230);
+  };
+  tick();
+}
+function animateCounters(fromV, toV, fromR, toR) {
+  const t0 = performance.now(), dur = 900;
+  const step = t => { const k = Math.min(1, (t - t0) / dur); const v = fromV + (toV - fromV) * k, r = fromR + (toR - fromR) * k;
+    const a = $('#mViewers'), b = $('#mRev'), c = $('#pRev'); if (a) a.textContent = '👁 ' + N(v); if (b) b.textContent = M(r); if (c) c.textContent = M(r);
+    if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function doAct(id, opt) {
+  if (busy || !LIVE || LIVE.over) return;
+  const a = D.ACTIONS.find(x => x.id === id);
+  if (a.swap && !opt) { return chooseSwap(id); }
+  busy = true;
+  const v0 = LIVE.viewers, r0 = liveTotal();
+  const out = E.doAction(S, LIVE, id, opt);
+  if (out.swapped) liveMedia();
+  const mv = $('#mViewers'); if (mv) mv.textContent = '👁 ' + N(LIVE.viewers);
+  animateCounters(v0, LIVE.viewers, r0, liveTotal());
+  const emo = { flirt: ['💘', '😍', '💋'], provoke: ['🔥', '😮‍🔥', '💦'], special: ['🎉', '👑', '💎'], challenge: ['⚡', '🏆', '😱'], exclusive: ['💎', '🥂'], entertain: ['😂', '👏', '🎵'], engage: ['💬', '❤️'] }[a.cat];
+  particles(out.e > 0.6 ? emo.concat(['💸']) : ['💤'], Math.round(2 + out.e * 5));
+  let msgs = [];
+  if (out.e >= 1.2) msgs.push('🔥 Chat is going wild! ' + a.name + ' hit hard.'); else if (out.e < 0.5) msgs.push('😬 That one fell flat.');
+  if (out.swapped) msgs.push('👗 Outfit swap: ' + D.OUTFITS[out.swapped.outfit].name + (out.swapped.gain > 0.02 ? ' — better fit!' : ''));
+  for (const g of out.goals) msgs.push('🎯 Goal reached: ' + g.name + (g.fx === 'song' ? ' — "' + out.song + '"' : g.fx === 'accessory' ? ' — ' + out.accessory : g.fx === 'event' ? ' — +' + M(out.eventBonus) : g.fx === 'premium' ? ' — +1 bonus segment, next action ×2 revenue' : g.fx === 'perform' ? ' — next action ×1.6' : ''));
+  if (out.statUp) for (const u of out.statUp) msgs.push('⭐ ' + D.GIRLS[u[0]].name + ' ' + D.STATS[u[1]] + ' → ' + u[2]);
+  if (out.strike) msgs.push('⛔ PLATFORM STRIKE — stream cut! Heat was too high.');
+  if (msgs.length) toast(msgs.join('<br>'), 2400);
+  if (out.goals.length) { liveMedia(); particles(['🎯', '💰', '✨'], 8); }
+  save();
+  pushChat(out.chat, () => {
+    busy = false;
+    if (LIVE.over) setTimeout(finishStream, 500); else renderLive();
+  });
+  renderLive();
+}
+function chooseSwap(id) {
+  const opts = E.swapOptions(S, LIVE);
+  modal(`<h2>Outfit swap reveal</h2><p>Pick the look she changes into mid-stream.</p><div class="grid3">${opts.map(o => `<button class="opt" data-a="swapto" data-v="${o}" data-id="${id}" style="padding:4px"><img class="thumb" src="${D.OUTFITS[o].art}" alt=""><b style="font-size:11px">${D.OUTFITS[o].name}</b><small>${D.GIRLS[D.OUTFITS[o].girl].name}</small></button>`).join('')}</div><div style="height:8px"></div><button class="btn" data-a="close" style="text-align:center">Cancel</button>`);
+}
+function goLive() {
+  if (E.planCost(S, P) > S.cash) return toast('Not enough cash for that promo.');
+  for (const id of ['nova', 'ivy']) if (E.streamers(P).includes(id)) S.girls[id].outfit = P.outfits[id];
+  LIVE = E.startStream(S, P); liveCat = null; chatBuf.length = 0;
+  chatBuf.push({ u: 'system', t: 'Stream started — ' + D.THEMES[P.theme].name });
+  save(); liveMedia(); renderLive();
+  pushChat(E.chatFor(S, LIVE, D.ACTIONS[0], 0.8, { rev: {} }).slice(0, 3));
+}
+function finishStream() {
+  REPORT = E.endStream(S, LIVE);
+  REPORT.idle = P ? P.idle : 'rest';
+  LIVE = null; save(); renderReport();
+}
+
+// ---------------- report ----------------
+const REVC = { tips: ['Tips', '#ff3fa4'], subs: ['Subs', '#38d9ff'], mem: ['Memberships', '#c43cff'], don: ['Donations', '#f2c66d'], spon: ['Sponsors', '#2fd68a'], ev: ['Events', '#ff7a3d'] };
+function spark(series, color) {
+  const w = 360, h = 56, mx = Math.max(...series) * 1.1 || 1;
+  const pts = series.map((v, i) => [i / (series.length - 1 || 1) * w, h - v / mx * (h - 6) - 3]);
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".45"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+   <path d="M0,${h} ${pts.map(p => 'L' + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')} L${w},${h} Z" fill="url(#sg)"/><path d="${pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5"/>
+   ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${color}"/>`).join('')}</svg>`;
+}
+function renderReport() {
+  view = 'report'; const R = REPORT;
+  renderMedia({ lineup: R.lineup, outfits: R.outfits, atm: R.atm, frame: 'none', caption: '📊 Stream report' });
+  const tot = R.total || 1;
+  const g = (lbl, v) => `<div style="text-align:center"><span class="grade g${E.grade(v)}">${E.grade(v)}</span><div class="lbl" style="margin-top:2px">${lbl}</div></div>`;
+  const segs = Object.keys(R.mix).sort((a, b) => R.mix[b] - R.mix[a]);
+  const segCol = { gamers: '#38d9ff', hype: '#ff7a3d', romantics: '#ff3fa4', cosplay: '#2fd68a', whales: '#f2c66d' };
+  panel.innerHTML = `<div class="row"><div><div class="lbl">Stream score</div><div class="big">${R.score}<span style="font-size:16px">/10</span></div></div><span class="sp"></span>
+     <div style="text-align:right"><div class="lbl">Earned</div><div class="big">${M(R.total)}</div><div class="muted" style="font-size:11px">net ${M(R.net)} after ${M(R.cost)} costs</div></div></div>
+    ${R.strike ? '<p class="bad">⛔ Platform strike: stream cut early, reputation −10.</p>' : ''}
+    <div class="grid3" style="margin-top:6px"><div class="card"><div class="lbl">Peak viewers</div><div class="stat">${N(R.peak)}</div></div>
+     <div class="card"><div class="lbl">Retention</div><div class="stat ${R.retention >= 1 ? 'ok' : R.retention < 0.8 ? 'bad' : ''}">${Math.round(R.retention * 100)}%</div></div>
+     <div class="card"><div class="lbl">New followers</div><div class="stat ${R.newF >= 0 ? 'ok' : 'bad'}">${R.newF >= 0 ? '+' : ''}${N(R.newF)}</div></div></div>
+    <h3>Viewers per segment</h3>${spark(R.series, '#ff3fa4')}
+    <h3>Revenue = views × engagement × spending</h3>
+    <div class="hbar">${Object.keys(REVC).map(k => `<i style="width:${R.rev[k] / tot * 100}%;background:${REVC[k][1]}"></i>`).join('')}</div>
+    <div class="legend">${Object.keys(REVC).filter(k => R.rev[k] > 0.5).map(k => `<span style="--c:${REVC[k][1]}">${REVC[k][0]} ${M(R.rev[k])}</span>`).join('')}</div>
+    <h3>Fit grades</h3><div class="grid3" style="grid-template-columns:repeat(5,1fr)">${g('Outfit', R.fit.outfit)}${g('Theme', R.fit.aff * (0.6 + 0.4 * R.fit.stat))}${g('Vibe', R.fit.atm)}${g('Camera', R.fit.frame)}${g('Overall', R.avgE)}</div>
+    <h3>Audience</h3><div class="hbar">${segs.map(k => `<i style="width:${R.mix[k] * 100}%;background:${segCol[k]}"></i>`).join('')}</div>
+    <div class="legend">${segs.map(k => `<span style="--c:${segCol[k]}">${D.SEGMENTS[k].icon} ${D.SEGMENTS[k].name} ${Math.round(R.mix[k] * 100)}%</span>`).join('')}</div>
+    <h3>Engagement by segment</h3><div class="row" style="align-items:flex-end;height:46px;gap:3px">${R.eSeries.map(e => `<div style="flex:1;height:${Math.max(6, Math.min(1, e / 1.7) * 100)}%;border-radius:4px 4px 0 0;background:${e >= 1 ? '#2fd68a' : e >= 0.6 ? '#f2c66d' : '#ff6b8a'}"></div>`).join('')}</div>
+    ${R.best ? `<p style="font-size:11.5px">🏆 Best moment: <b>${R.best.act}</b> (${M(R.best.amt)}) · 📉 Weakest: <b>${R.worst.act}</b></p>` : ''}
+    ${R.tips.length ? `<h3>What chat taught you</h3>` + R.tips.map(t => `<p style="font-size:11.5px">• ${t}</p>`).join('') : ''}
+    ${R.milestones && R.milestones.length ? `<h3>Milestones</h3>` + R.milestones.map(m => `<p class="gold">🏅 ${m.name} · +${M(m.cash)}</p>`).join('') : ''}
+    ${R.contractBonus ? `<p class="ok">💼 Sponsor contract complete! +${M(R.contractBonus)}</p>` : ''}
+    <div style="height:8px"></div><button class="btn pri" data-a="endday">Wrap up Day ${S.day} →</button>`;
+}
+function endDay(rest) {
+  const idle = REPORT ? REPORT.idle : 'rest';
+  REPORT = null;
+  DAYREP = E.nextDay(S, { restDay: !!rest, idle });
+  save(); renderDay();
+}
+function renderDay() {
+  view = 'day'; const R = DAYREP;
+  renderMedia({ lineup: 'duo', outfits: { nova: S.girls.nova.outfit, ivy: S.girls.ivy.outfit }, atm: 'cozy', frame: 'none', caption: '🌅 Morning · Day ' + S.day });
+  panel.innerHTML = `<h2>Good morning — Day ${S.day}</h2>
+   ${R.levelUp ? `<div class="card" style="border-color:var(--gold);margin-bottom:6px"><div class="lbl gold">Level up!</div><div class="stat">Level ${R.levelUp.n} · ${R.levelUp.name}</div><p>${R.levelUp.desc} New themes, actions, outfits and promos unlocked. Donation goals and spending are bigger now.</p><p class="gold">Rank: ${R.levelUp.rank}</p></div>` : ''}
+   ${R.income.length ? `<h3>Income</h3>` + R.income.map(i => `<div class="req"><span>${i[0]}</span><span class="ok">${typeof i[1] === 'number' ? '+' + M(i[1]) : i[1]}</span></div>`).join('') : ''}
+   ${R.bills.length ? `<h3>Bills</h3>` + R.bills.map(i => `<div class="req"><span>${i[0]}</span><span class="bad">−${M(i[1])}</span></div>`).join('') : ''}
+   ${R.news.length ? `<h3>News</h3>` + R.news.map(n => `<p style="font-size:11.5px">• ${n}</p>`).join('') : ''}
+   ${R.milestones && R.milestones.length ? R.milestones.map(m => `<p class="gold">🏅 ${m.name} · +${M(m.cash)}</p>`).join('') : ''}
+   <div class="grid2" style="margin-top:6px">${girlCard('nova')}${girlCard('ivy')}</div>
+   ${S.cash < 0 ? '<p class="bad">You\'re in the red. Stream to earn it back before buying anything.</p>' : ''}
+   <div style="height:8px"></div><button class="btn pri" data-a="hub">Start the day →</button>`;
+}
+
+// ---------------- events ----------------
+function showEvent() {
+  const e = S.pendingEvent; if (!e || view !== 'hub' || document.querySelector('.modal')) return;
+  modal(`<div class="lbl gold">Event</div><h2>${esc(e.title)}</h2><p>${esc(e.text)}</p><div style="height:6px"></div>
+   ${(e.choices || [{ t: 'OK' }]).map((c, i) => `<button class="btn" data-a="evc" data-v="${i}" style="margin-bottom:6px" ${c.cost && c.cost > S.cash ? 'disabled' : ''}>${esc(c.t)}${c.cost ? ` <small>${M(c.cost)}</small>` : ''}</button>`).join('')}`, true);
+}
+function modal(html, sticky) {
+  closeModal(); const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="sheet">${html}</div>`;
+  if (!sticky) m.addEventListener('click', ev => { if (ev.target === m) closeModal(); });
+  document.body.appendChild(m);
+}
+function closeModal() { document.querySelectorAll('.modal').forEach(m => m.remove()); }
+
+// ---------------- shop ----------------
+const SHOPTABS = { studio: '📷 Studio', wardrobe: '👗 Wardrobe', classes: '🎓 Classes', enterprise: '🏢 Enterprise' };
+function renderShop() {
+  view = 'shop';
+  renderMedia({ lineup: 'duo', outfits: { nova: S.girls.nova.outfit, ivy: S.girls.ivy.outfit }, atm: 'bold', frame: 'none', caption: D.LOCATIONS[S.loc].icon + ' ' + D.LOCATIONS[S.loc].name + ' · Studio ' + E.studioScore(S) });
+  let body = '';
+  if (shopTab === 'studio') {
+    body = Object.keys(D.UPGRADES).map(k => { const U = D.UPGRADES[k], t = S.studio[k], nt = U.tiers[t + 1], cap = E.upgradeCap(S, k);
+      return `<div class="card" style="margin-bottom:5px"><div class="row"><b>${U.icon} ${U.name}</b><span class="tag">Tier ${t}</span><span class="sp"></span><span class="muted" style="font-size:10.5px">${U.eff} +${Math.round(U.tiers[t][2] * 100)}%</span></div>
+        <div class="muted" style="font-size:11px">Now: ${U.tiers[t][0]}</div>
+        ${nt ? (t + 1 > cap ? `<p style="font-size:11px">🔒 ${nt[0]} needs a bigger studio.</p>` : `<button class="btn sm" data-a="buyup" data-v="${k}" ${S.cash < nt[1] ? 'disabled' : ''} style="margin-top:4px">Upgrade → ${nt[0]} · ${M(nt[1])} <span class="ok">(+${Math.round(nt[2] * 100)}%)</span></button>`) : '<p class="ok" style="font-size:11px">Maxed</p>'}</div>`; }).join('') +
+      `<p style="font-size:11px">Lighting tiers unlock moods (Moody/Romantic → Bold/Intimate → Tension/Seductive). Camera tiers unlock framing (Close-up/OTS → High/Low → Shallow/Cinematic).</p>`;
+  }
+  if (shopTab === 'wardrobe') {
+    body = ['nova', 'ivy'].map(id => `<h3>${D.GIRLS[id].name}</h3><div class="grid3">${Object.keys(D.OUTFITS).filter(o => D.OUTFITS[o].girl === id).map(o => { const O = D.OUTFITS[o]; const own = S.owned.includes(o); const lock = O.lvl > S.level;
+      return `<button class="opt ${own ? 'on' : ''} ${lock ? 'lock' : ''}" data-a="${own ? 'preview' : 'buyout'}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt="" ${lock ? 'style="filter:blur(5px) brightness(.6)"' : ''}><b style="font-size:11px">${O.name}</b><small>${own ? '✓ Owned' : lock ? '🔒 Level ' + O.lvl : M(O.cost)}</small><small>${O.tags.join(' · ')}</small></button>`; }).join('')}</div>`).join('');
+  }
+  if (shopTab === 'classes') {
+    body = ['nova', 'ivy'].map(id => `<h3>${D.GIRLS[id].name} · ⚡${Math.round(S.girls[id].energy)}</h3><div class="grid2">${Object.keys(D.STATS).map(k => { const v = S.girls[id].stats[k];
+      return `<button class="opt" data-a="class" data-g="${id}" data-v="${k}" ${v >= 10 ? 'disabled' : ''}><b>${D.STATS[k]} ${v}${v < 10 ? ' → ' + (v + 1) : ''}</b><small>${v >= 10 ? 'Maxed' : M(E.classCost(S, id, k)) + ' · −20 energy'}</small></button>`; }).join('')}</div>`).join('') +
+      `<p style="font-size:11px">Stats also grow by using them on stream. Each theme leans on one stat; each action uses its own.</p>`;
+  }
+  if (shopTab === 'enterprise') {
+    body = `<h3>Locations</h3>` + D.LOCATIONS.map((L, i) => { const here = i === S.loc, done = i < S.loc, next = i === S.loc + 1; const lk = L.lvl && S.level < L.lvl;
+      return `<div class="card" style="margin-bottom:5px"><div class="row"><b>${L.icon} ${L.name}</b><span class="sp"></span>${here ? '<span class="tag star">HERE</span>' : done ? '<span class="tag">Owned</span>' : ''}</div>
+        <div class="muted" style="font-size:11px">Rent ${M(L.rent)}/wk · all revenue ×${L.mult.toFixed(2)} · studio tier cap ${L.maxTier}${L.final ? ' · <b class="gold">Ends the career: your own creator enterprise</b>' : ''}</div>
+        ${next ? (lk ? `<p style="font-size:11px">🔒 Reach Level ${L.lvl} first.</p>` : `<button class="btn sm" data-a="buyloc" data-v="${i}" ${S.cash < L.cost ? 'disabled' : ''} style="margin-top:4px">Move in · ${M(L.cost)}</button>`) : ''}</div>`; }).join('') +
+      `<h3>Team & businesses</h3>` + Object.keys(D.HIRES).map(h => { const H = D.HIRES[h]; const has = S.hires[h]; const lk = H.lvl > S.level;
+      return `<div class="card" style="margin-bottom:5px"><div class="row"><b>${H.name}</b><span class="sp"></span>${has ? '<span class="tag star">Hired</span>' : ''}</div><div class="muted" style="font-size:11px">${H.desc}${H.wage ? ' Wage ' + M(H.wage) + '/day.' : ''}</div>
+        ${has ? '' : lk ? `<p style="font-size:11px">🔒 Level ${H.lvl}</p>` : `<button class="btn sm" data-a="hire" data-v="${h}" ${S.cash < H.cost ? 'disabled' : ''} style="margin-top:4px">Hire · ${M(H.cost)}</button>`}</div>`; }).join('');
+  }
+  panel.innerHTML = `<div class="row" style="margin-bottom:4px"><button class="btn sm" data-a="hub">←</button><b style="font-size:14px">Reinvest</b><span class="sp"></span><span class="gold" style="font-weight:800">${M(S.cash)}</span></div>
+    <div class="tabs">${Object.keys(SHOPTABS).map(t => `<button class="${t === shopTab ? 'on' : ''}" data-a="shoptab" data-v="${t}">${SHOPTABS[t]}</button>`).join('')}</div>${body}`;
+}
+
+// ---------------- journal ----------------
+function renderJournal() {
+  view = 'journal'; const id = journalGirl;
+  renderMedia({ lineup: id, outfits: { nova: S.girls.nova.outfit, ivy: S.girls.ivy.outfit }, atm: 'moody', frame: 'none', caption: '📓 What we\'ve learned' });
+  const I = S.insights; const g = S.girls[id];
+  const row = (label, v) => `<div class="req"><span>${label}</span><span class="stars">${v ? stars(v) : '<span class="muted">? untested</span>'}</span></div>`;
+  const tags = ['casual', 'cozy', 'sporty', 'glam', 'night', 'cosplay', 'festive', 'club', 'finale'];
+  panel.innerHTML = `<div class="row" style="margin-bottom:4px"><button class="btn sm" data-a="hub">←</button><b style="font-size:14px">Insights</b></div>
+   <div class="tabs">${['nova', 'ivy', 'combos'].map(t => `<button class="${t === id ? 'on' : ''}" data-a="jtab" data-v="${t}">${t === 'combos' ? '🧪 Combos' : D.GIRLS[t].name}</button>`).join('')}</div>
+   ${id === 'combos' ? Object.keys(D.THEMES).filter(t => E.themeOpen(S, t)).map(t => { const ks = Object.keys(I).filter(k => k.startsWith('combo|' + t + '|'));
+      return `<h3>${D.THEMES[t].icon} ${D.THEMES[t].name}</h3>` + (ks.length ? ks.sort().map(k => { const p = k.split('|'); const nm = p[2] === 'atm' ? 'Vibe: ' + D.ATMOS[p[3]].name : p[2] === 'frame' ? 'Camera: ' + D.FRAMES[p[3]].name : 'Look: ' + p[3]; return row(nm, I[k]); }).join('') : '<p class="muted">Not streamed yet.</p>'); }).join('')
+   : `<div class="card"><b style="color:${D.GIRLS[id].color}">${D.GIRLS[id].name}, ${D.GIRLS[id].age}</b> <span class="muted">${D.GIRLS[id].traits.join(' · ')}</span><p style="font-size:11.5px">${D.GIRLS[id].blurb}</p>
+      <div class="row wrap">${Object.keys(D.STATS).map(k => `<span class="tag">${D.STATS[k]} ${g.stats[k]}</span>`).join('')}</div>
+      <div class="row wrap" style="margin-top:4px">${Object.keys(g.mix).sort((a, b) => g.mix[b] - g.mix[a]).map(k => `<span class="tag">${D.SEGMENTS[k].icon} ${Math.round(g.mix[k] * 100)}%</span>`).join('')}</div></div>
+     <h3>Themes she shines in</h3>${Object.keys(D.THEMES).filter(t => E.themeOpen(S, t)).map(t => row(D.THEMES[t].icon + ' ' + D.THEMES[t].name, I[id + '|theme|' + t])).join('')}
+     <h3>Looks that suit her</h3>${tags.map(t => row(t, I[id + '|tag|' + t])).join('')}
+     <h3>What she's best at live</h3>${Object.keys(D.CATS).map(c => row(D.CATS[c].name, I[id + '|cat|' + c])).join('')}`}`;
+}
+function renderLevels() {
+  modal(`<h2>Escalation levels</h2>` + D.LEVELS.map(L => `<div class="card" style="margin-bottom:5px;${L.n === S.level ? 'border-color:var(--pink)' : ''}"><div class="row"><b>${L.n}. ${L.name}</b><span class="sp"></span><span class="tag ${L.n <= S.level ? 'star' : ''}">${L.n <= S.level ? 'Unlocked' : 'Locked'}</span></div>
+    <p style="font-size:11px">${L.desc} Spending ×${L.mult.toFixed(2)} · ${L.segs} segments · goals from ${M(25 * L.goalScale)}</p>
+    <p style="font-size:10.5px">Unlocks: ${D.ACTIONS.filter(a => a.lvl === L.n).map(a => a.name).join(', ') || '—'}${Object.keys(D.THEMES).filter(t => D.THEMES[t].lvl === L.n).length ? ' · Themes: ' + Object.keys(D.THEMES).filter(t => D.THEMES[t].lvl === L.n).map(t => D.THEMES[t].name).join(', ') : ''}</p></div>`).join('') + `<button class="btn" data-a="close" style="text-align:center">Close</button>`);
+}
+function renderEnding() {
+  view = 'ending'; setFS(false);
+  renderMedia({ single: D.DUO_ART.finale, caption: '🏢 Afterglow Media HQ' });
+  panel.innerHTML = `<div class="lbl gold">The end of the beginning</div><h1>Afterglow Media</h1>
+   <p>From a shared bedroom and a laptop webcam to a headquarters with their names on the door. Nova runs the esports wing, Ivy runs the creators, and the two of them still go live together every Friday — just for old times' sake.</p>
+   <div class="grid3" style="margin:8px 0"><div class="card"><div class="lbl">Days</div><div class="stat">${S.day}</div></div><div class="card"><div class="lbl">Followers</div><div class="stat">${N(E.F(S))}</div></div><div class="card"><div class="lbl">Lifetime</div><div class="stat gold">${M(S.earned)}</div></div></div>
+   <div class="grid2"><div class="card"><div class="lbl">Best stream</div><div class="stat">${M(S.best)}</div></div><div class="card"><div class="lbl">Streams</div><div class="stat">${S.streams}</div></div></div>
+   <div style="height:8px"></div><button class="btn pri" data-a="hub">Keep the empire running</button>
+   <div style="height:6px"></div><button class="btn" data-a="new" style="text-align:center">Start a new career</button>`;
+}
+
+// ---------------- events ----------------
+function act(a, el) {
+  const v = el.dataset.v;
+  switch (a) {
+    case 'fs': setFS(!fs); break;
+    case 'new': S = E.newState(); LIVE = null; REPORT = null; save(); intro(); break;
+    case 'continue': resume(); break;
+    case 'hub': closeModal(); renderHub(); break;
+    case 'plan': P = defaultPlan(); planStep = 0; renderPlan(); break;
+    case 'step': planStep = +v; renderPlan(); panel.scrollTop = 0; break;
+    case 'lineup': P.lineup = v; if (!E.frameOpen(S, P.frame, v)) P.frame = 'webcam'; renderPlan(); break;
+    case 'idle': P.idle = v; renderPlan(); break;
+    case 'theme': P.theme = v; renderPlan(); break;
+    case 'outfit': P.outfits[el.dataset.g] = v; renderPlan(); break;
+    case 'atm': P.atm = v; renderPlan(); break;
+    case 'frame': P.frame = v; renderPlan(); break;
+    case 'promo': P.promos = P.promos.includes(v) ? P.promos.filter(x => x !== v) : P.promos.concat([v]); renderPlan(); break;
+    case 'golive': goLive(); break;
+    case 'cat': liveCat = v; renderLive(); break;
+    case 'act': doAct(v); break;
+    case 'swapto': closeModal(); doAct(el.dataset.id, { outfit: v }); break;
+    case 'close': closeModal(); break;
+    case 'endday': endDay(false); break;
+    case 'rest': modal(`<h2>Take a rest day?</h2><p>No stream today. Both girls recover lots of energy and mood, and their chemistry grows.</p><button class="btn pri" data-a="dorest">Rest</button><div style="height:6px"></div><button class="btn" data-a="close" style="text-align:center">Cancel</button>`); break;
+    case 'dorest': closeModal(); REPORT = null; endDay(true); break;
+    case 'evc': { const msg = E.resolveEvent(S, +v); closeModal(); save(); if (msg && msg.length) toast(msg.join('<br>')); renderHub(); break; }
+    case 'shop': shopTab = shopTab || 'studio'; renderShop(); break;
+    case 'shoptab': shopTab = v; renderShop(); panel.scrollTop = 0; break;
+    case 'buyup': buy(E.buyUpgrade(S, v), 'Upgraded!'); break;
+    case 'buyout': { const O = D.OUTFITS[v]; if (O.lvl > S.level) return toast('Unlocks at Level ' + O.lvl); renderMedia({ lineup: O.girl, outfits: { nova: O.girl === 'nova' ? v : S.girls.nova.outfit, ivy: O.girl === 'ivy' ? v : S.girls.ivy.outfit }, atm: 'bold', frame: 'none', caption: O.name });
+      modal(`<h2>${O.name}</h2><p>${D.GIRLS[O.girl].name} · ${O.tags.join(', ')}</p><button class="btn pri" data-a="dobuyout" data-v="${v}" ${S.cash < O.cost ? 'disabled' : ''}>Buy · ${M(O.cost)}</button><div style="height:6px"></div><button class="btn" data-a="closeshop" style="text-align:center">Not now</button>`); break; }
+    case 'dobuyout': closeModal(); buy(E.buyOutfit(S, v), 'New look unlocked! 👗'); break;
+    case 'closeshop': closeModal(); renderShop(); break;
+    case 'preview': { const O = D.OUTFITS[v]; renderMedia({ lineup: O.girl, outfits: { nova: O.girl === 'nova' ? v : 'nova_base', ivy: O.girl === 'ivy' ? v : 'ivy_base' }, atm: 'bold', frame: 'none', caption: O.name }); break; }
+    case 'class': buy(E.buyClass(S, el.dataset.g, v), 'Skill up! ⭐'); break;
+    case 'hire': buy(E.buyHire(S, v), 'Welcome to the team!'); break;
+    case 'buyloc': { const err = E.buyLocation(S, +v); if (err) return toast(err); save(); toast('Moved in: ' + D.LOCATIONS[S.loc].name + ' 🔑'); if (S.won && !S.endingSeen) { S.endingSeen = true; save(); renderEnding(); } else renderShop(); break; }
+    case 'journal': journalGirl = 'nova'; renderJournal(); break;
+    case 'jtab': journalGirl = v; renderJournal(); break;
+    case 'levels': renderLevels(); break;
+    case 'menu': modal(`<h2>Menu</h2><button class="btn" data-a="howto" style="margin-bottom:6px">How to play</button><button class="btn" data-a="reset" style="margin-bottom:6px">Reset save</button><a class="btn" href="../" style="text-decoration:none;margin-bottom:6px">← Back to the Lounge</a><button class="btn" data-a="close" style="text-align:center">Close</button>`); break;
+    case 'howto': intro(true); break;
+    case 'reset': modal(`<h2>Reset everything?</h2><p>This erases your career.</p><button class="btn" data-a="doreset" style="border-color:#ff6b8a">Yes, reset</button><div style="height:6px"></div><button class="btn" data-a="close" style="text-align:center">Cancel</button>`); break;
+    case 'doreset': closeModal(); try { localStorage.removeItem(SAVE); } catch (e) {} S = null; renderTitle(); break;
+    case 'introdone': closeModal(); S.seenIntro = true; save(); renderHub(); break;
+  }
+}
+function buy(err, ok) { if (err) return toast(err); save(); toast(ok); if (view === 'shop') renderShop(); }
+function intro(again) {
+  modal(`<div class="lbl gold">How it works</div><h2>Build a streaming empire</h2>
+   <p>1. <b>Prepare</b> — pick who streams, a theme, outfits, the lighting vibe, camera framing and promo.</p>
+   <p>2. <b>Go live</b> — choose an action each segment: engage, entertain, flirt, challenge, exclusives, bold moves and special events. Donations fill the goal bar and unlock rewards.</p>
+   <p>3. <b>Earn</b> — tips, subs, memberships, donations, sponsors and events. Revenue = views × engagement × spending.</p>
+   <p>4. <b>Analyze</b> — the report grades every choice. Each girl has hidden favorites; the Insights journal records what you discover.</p>
+   <p>5. <b>Reinvest</b> — upgrade the studio, buy looks, train skills, hire a team, move to bigger studios. Escalate through 5 levels to All-In, then buy <b class="gold">Afterglow Media HQ</b>.</p>
+   <button class="btn pri" data-a="${again ? 'close' : 'introdone'}">Let's go live</button>`, true);
+  if (!again) renderHub();
+}
+function resume() {
+  const o = load(); if (!o) { S = E.newState(); save(); return intro(); }
+  LIVE = o.live || null; REPORT = o.report || null; delete o.live; delete o.report; S = o;
+  if (LIVE) { P = JSON.parse(JSON.stringify(LIVE.plan)); liveMedia(); renderLive(); if (LIVE.over) finishStream(); return; }
+  if (REPORT) return renderReport();
+  renderHub();
+}
+document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return; ev.preventDefault(); act(el.dataset.a, el); });
+function fit() { app.classList.toggle('short', window.innerHeight < 700); window.scrollTo(0, 0); }
+window.addEventListener('resize', fit); fit();
+window.__AGOK = true;
+window.__AG_UI = { get S() { return S; }, get LIVE() { return LIVE; }, get view() { return view; }, act, doAct, goLive, endDay, setP: p => { P = p; }, get P() { return P; }, renderHub, renderShop, resume };
+renderTitle();
+})();
