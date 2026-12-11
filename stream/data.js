@@ -44,10 +44,22 @@ D.GIRLS = {
     mix: { gamers: .15, hype: .20, romantics: .15, cosplay: .40, whales: .10 },
     aff: { gaming: 1.00, competition: 1.05, cosplay: 1.40, workout: 0.85, date: 1.05, cozy: 1.15, dance: 1.00, club: 1.00, qa: 1.10, holiday: 1.05, gala: 1.00, boudoir: 1.10, request: 1.0,
            t_sporty: 0.90, t_cosplay: 1.30, t_night: 1.10, t_glam: 1.05, t_club: 1.00, t_festive: 1.05, t_lingerie: 1.00 }
+  },
+  // v13: Skye (@SkyeRush) joins the house at career Level 2 (joinLvl). Twin Fit partner: Nova.
+  skye: {
+    name: 'Skye', handle: 'SkyeRush', age: 25, color: '#38c6ff', base: 'skye_base', joinLvl: 2,
+    blurb: 'Sun-kissed fitness and dance bombshell. Loud, cocky and flirty: she dares chat to keep up, then rewards them with a hair flip and a wink.',
+    traits: ['Hype Queen', 'Competitive', 'Flirty'],
+    stats: { cha: 7, gam: 4, dan: 9, all: 8, wit: 6 },
+    comfort: 65, followers: 210,
+    mix: { gamers: .10, hype: .45, romantics: .20, cosplay: .05, whales: .20 },
+    aff: { gaming: 0.85, competition: 1.25, cosplay: 0.95, workout: 1.40, date: 1.05, cozy: 1.00, dance: 1.40, club: 1.25, qa: 1.00, holiday: 1.05, gala: 1.10, boudoir: 1.10, request: 1.0,
+           t_sporty: 1.35, t_cosplay: 0.95, t_night: 1.00, t_glam: 1.10, t_club: 1.20, t_festive: 1.05, t_lingerie: 1.10 }
   }
 };
-// Duo streams (and Twin Fit loops) are Nova + Ivy only.
+// Duo streams: the original pair (lineup 'duo' = Nova + Ivy, kept for old saves) and, from v13, Nova + Skye ('duo_skye').
 D.DUO_PAIR = ['nova', 'ivy'];
+D.DUO_LINEUPS = { duo: ['nova', 'ivy'], duo_skye: ['nova', 'skye'] };
 
 // Wardrobe: art, tags, price, career level needed
 D.OUTFITS = {
@@ -65,7 +77,7 @@ D.OUTFITS = {
   ivy_workout: { girl: 'ivy',  style: 'workout', name: 'Emerald Active Set',    tags: ['sporty'],                     cost: 250,   lvl: 1 },
   ivy_shirt:   { girl: 'ivy',  style: 'shirt', name: 'His Oversized Shirt',   tags: ['cozy', 'night'],              cost: 450,   lvl: 2 },
   ivy_date:    { girl: 'ivy',  style: 'date', name: 'Scarlet Slit Gown',     tags: ['glam'],                       cost: 1500,  lvl: 2 },
-  ivy_ribbons: { girl: 'ivy',  style: 'festive', name: 'Gift-Wrapped Velvet',   tags: ['festive', 'glam'],            cost: 1800,  lvl: 3 },
+  ivy_ribbons: { girl: 'ivy',  style: 'ribbons', name: 'Gift-Wrapped Ribbons',  tags: ['lingerie', 'night', 'festive'], cost: 1800, lvl: 3 }, // v13: now the crimson bow set (key kept for saves)
   ivy_night:   { girl: 'ivy',  style: 'night', name: 'Burgundy Satin Cami',   tags: ['night', 'cozy', 'lingerie'],  cost: 1500,  lvl: 3 },
   ivy_beach:   { girl: 'ivy',  style: 'beach', name: 'Emerald Tie-Side Bikini', tags: ['beach', 'swim'],              cost: 3500,  lvl: 3 },
   ivy_elf:     { girl: 'ivy',  style: 'elf', name: 'Forest Elf Corset',     tags: ['cosplay'],                    cost: 2200,  lvl: 3 },
@@ -74,7 +86,31 @@ D.OUTFITS = {
   mika_cozy:   { girl: 'mika', style: 'cozy', name: 'Off-Duty Sweater',      tags: ['casual', 'cozy'],             cost: 0,     lvl: 1 },
   mika_date:   { girl: 'mika', style: 'date', name: 'Purr-fect Maid',        tags: ['cosplay', 'glam'],            cost: 1200,  lvl: 2 },
   mika_night:  { girl: 'mika', style: 'night', name: "Witch's Cloak",        tags: ['night', 'cosplay', 'glam'],   cost: 1800,  lvl: 3 },
-  mika_cosplay:{ girl: 'mika', style: 'cosplay', name: 'Little Demon',       tags: ['cosplay', 'glam'],            cost: 2200,  lvl: 3 }
+  mika_cosplay:{ girl: 'mika', style: 'cosplay', name: 'Little Demon',       tags: ['cosplay', 'glam'],            cost: 2200,  lvl: 3 },
+  mika_idol:   { girl: 'mika', style: 'cosplay', name: 'Magical Idol',       tags: ['cosplay'],                    cost: 1500,  lvl: 2 },
+  // v13: Nova's Bubblegum Babydoll (pink night look)
+  nova_babydoll:{ girl: 'nova', style: 'babydoll', name: 'Bubblegum Babydoll',  tags: ['lingerie', 'night', 'cozy'],  cost: 2000,  lvl: 3 },
+  // v13: ribbon lingerie (style 'ribbons'; no Twin loop)
+  ivy_ribbon_babydoll:  { girl: 'ivy',  style: 'ribbons', name: 'Emerald Ribbon Babydoll', tags: ['lingerie', 'night', 'festive'], cost: 2200, lvl: 3 },
+  ivy_ribbon_cage:      { girl: 'ivy',  style: 'ribbons', name: 'Golden Ribbon Cage',    tags: ['lingerie', 'night', 'glam'],    cost: 2600, lvl: 4 },
+  nova_ribbon_bow:      { girl: 'nova', style: 'ribbons', name: 'Bow-Tied Bandeau',      tags: ['lingerie', 'night', 'festive'], cost: 1800, lvl: 3 },
+  nova_ribbon_babydoll: { girl: 'nova', style: 'ribbons', name: 'Violet Ribbon Babydoll', tags: ['lingerie', 'night'],           cost: 2200, lvl: 3 },
+  nova_ribbon_cage:     { girl: 'nova', style: 'ribbons', name: 'Hot-Pink Ribbon Cage',  tags: ['lingerie', 'night', 'glam'],    cost: 2600, lvl: 4 },
+  // v13: Skye
+  skye_base:    { girl: 'skye', style: 'cozy',    name: 'Lime Bra & Slouch Hoodie',  tags: ['casual', 'cozy', 'sporty'],  cost: 0,     lvl: 1 },
+  skye_workout: { girl: 'skye', style: 'workout', name: 'Sky-Blue Warm-Up Set',      tags: ['sporty'],                   cost: 250,   lvl: 1 },
+  skye_shirt:   { girl: 'skye', style: 'shirt',   name: 'Game-Day #21 Jersey',       tags: ['cozy', 'casual', 'sporty'], cost: 450,   lvl: 2 },
+  skye_date:    { girl: 'skye', style: 'date',    name: 'Baby-Blue Bodycon & Blazer',tags: ['glam', 'night'],            cost: 1200,  lvl: 2 },
+  skye_night:   { girl: 'skye', style: 'night',   name: 'Baby-Blue Satin Cami',      tags: ['night', 'cozy', 'lingerie'],cost: 1500,  lvl: 3 },
+  skye_elf:     { girl: 'skye', style: 'elf',     name: "Santa's Little Helper",     tags: ['festive', 'cosplay'],       cost: 1800,  lvl: 3 },
+  skye_cosplay: { girl: 'skye', style: 'cosplay', name: 'Lightning Heroine',         tags: ['cosplay'],                  cost: 2200,  lvl: 3 },
+  skye_beach:   { girl: 'skye', style: 'beach',   name: 'Teal Sport Swim & Tee',     tags: ['beach', 'swim', 'sporty'],  cost: 3500,  lvl: 3 },
+  skye_club:    { girl: 'skye', style: 'club',    name: 'Blue Sequin Strapless',     tags: ['club', 'glam'],             cost: 6000,  lvl: 4 },
+  skye_boudoir: { girl: 'skye', style: 'boudoir', name: 'Powder-Blue Bustier',       tags: ['lingerie', 'night', 'glam'],cost: 9000,  lvl: 4 },
+  skye_glam:    { girl: 'skye', style: 'finale',  name: 'Champagne Corset Gown',     tags: ['finale', 'glam'],           cost: 30000, lvl: 5 },
+  skye_cheer:   { girl: 'skye', style: 'cheer',   name: 'Varsity Cheer Captain',     tags: ['sporty', 'cosplay', 'casual'], cost: 1500, lvl: 2 },
+  skye_tennis:  { girl: 'skye', style: 'tennis',  name: 'Courtside Tennis Ace',      tags: ['sporty', 'casual'],         cost: 1000,  lvl: 2 },
+  skye_dance:   { girl: 'skye', style: 'dance',   name: 'Coral Sequin Dance Crew',   tags: ['club', 'glam', 'sporty'],   cost: 2500,  lvl: 2 }
 };
 for (const k in D.OUTFITS) { D.OUTFITS[k].art = 'art2/' + k + '.jpg'; D.OUTFITS[k].vid = 'vid/' + k + '.mp4'; }
 // v4: Nova's elf and cozy solo art was remade; '?v=4' busts stale caches.
@@ -85,6 +121,70 @@ D.OUTFITS.nova_shirt.art += '?v=7'; D.OUTFITS.nova_shirt.vid += '?v=7';
 ['nova_beach', 'ivy_beach'].forEach(k => { D.OUTFITS[k].art += '?v=8'; D.OUTFITS[k].vid += '?v=8'; });
 // v9: Mika's looks.
 ['mika_cozy', 'mika_date', 'mika_night', 'mika_cosplay'].forEach(k => { D.OUTFITS[k].art += '?v=9'; D.OUTFITS[k].vid += '?v=9'; });
+// v12: Mika's Magical Idol (single clip for now).
+D.OUTFITS.mika_idol.art += '?v=13'; D.OUTFITS.mika_idol.vid += '?v=13';
+// v13: new or replaced clips (Skye, ribbons, Nova's boudoir v9 / night v7 / babydoll).
+Object.keys(D.OUTFITS).filter(k => /ribbon|^nova_(boudoir|night|babydoll)$/.test(k)).forEach(k => { D.OUTFITS[k].art += '?v=13'; D.OUTFITS[k].vid += '?v=13'; });
+// v13.1: Skye's coats removed (same filenames) - '?v=14' drops the old coat clips from phone caches.
+Object.keys(D.OUTFITS).filter(k => /^skye_/.test(k)).forEach(k => { D.OUTFITS[k].art += '?v=14'; D.OUTFITS[k].vid += '?v=14'; });
+// v10: clip tiers. Tier 1 is the outfit's existing loop; tiers 2-3 are spicier loops that unlock with HER Star Level
+// (D.STAR_LEVELS: Star XP she earns from every stream she's on). Outfits without .clips keep one clip (tier 1).
+D.STAR_LEVELS = [0, 50, 130, 250, 420];      // XP for Lv 1..5. XP per stream = 10 + 2 x score (≈ 20-28). v13: was [0,60,160,320,560]; lowered so tiers 3-4 are reachable with a 4-girl roster.
+D.TIER_BONUS = { 1: 0, 2: 0.06, 3: 0.12, 4: 0.16 };   // engagement (hype) bonus while that tier plays
+D.TIER_V = '?v=13';
+D.addClips = (k, lv2, lv3) => { const O = D.OUTFITS[k]; O.clips = [{ tier: 1, vid: O.vid, art: O.art }].concat([[2, lv2], [3, lv3]].map(([t, l]) => ({ tier: t, lvl: l, vid: 'vid/' + k + '_t' + t + '.mp4' + D.TIER_V, art: 'art2/' + k + '_t' + t + '.jpg' + D.TIER_V, tease: 'art2/' + k + '_t' + t + '_tease.jpg' + D.TIER_V }))); };
+// Batch 1: Mika's Purr-fect Maid. Batch 2: Nova's and Ivy's starter looks. Batch 3: Mika's other three looks.
+D.addClips('mika_date', 3, 4);
+D.addClips('nova_base', 3, 4);
+D.addClips('ivy_base', 3, 4);
+D.addClips('mika_cozy', 3, 4);
+D.addClips('mika_night', 3, 4);
+D.addClips('mika_cosplay', 3, 4);
+// v13: Mika's maid gets a 4th clip (tail twirl) at Star Level 5.
+D.OUTFITS.mika_date.clips.push({ tier: 4, lvl: 5, vid: 'vid/mika_date_t4.mp4' + D.TIER_V, art: 'art2/mika_date_t4.jpg' + D.TIER_V, tease: 'art2/mika_date_t4_tease.jpg' + D.TIER_V });
+
+// ---------- v13: Interactive Show (scene graph) ----------
+// Nodes are idle loops (palindromes: frame 0 is the exact still the scene starts from, and the loop wraps back to it).
+// Edges are ~10 s action clips: frame 0 == the source loop's frame 0, last frame == the target loop's frame 0.
+// The player (or chat's vote) picks an edge; the player waits for the loop boundary, plays the edge, then the new loop.
+// Branches rejoin at 'fin' (self-edges let the show keep going). Every choice is one stream segment.
+D.SCENE_V = '?v=13';
+D.SCENES = {
+  nova_night: {
+    girl: 'nova', name: 'Interactive Show', start: 'hub', loopSec: 8,
+    nodes: {
+      hub:   { name: 'Silk robe tease' },
+      dance: { name: 'Robe dropped, on her knees' },
+      robe:  { name: 'Robe off' },
+      cups:  { name: 'Hands at her waist' },
+      fin:   { name: 'Hands in her hair' }
+    },
+    edges: {
+      hub_dance:   { from: 'hub',   to: 'dance', label: '💃 Hip-roll dance',            cat: 'entertain', pow: 1.15, en: 9, heat: 6,  stat: 'dan', like: { hype: 1.3, romantics: 1.1, whales: 1.1 } },
+      hub_robe:    { from: 'hub',   to: 'robe',  label: '🎀 Slip off the robe',         cat: 'provoke',   pow: 1.30, en: 7, heat: 11, stat: 'cha', like: { whales: 1.35, romantics: 1.15 } },
+      hub_cups:    { from: 'hub',   to: 'cups',  label: '💗 Trace the cups & squeeze',  cat: 'provoke',   pow: 1.35, en: 7, heat: 12, stat: 'all', like: { whales: 1.4, hype: 1.15 } },
+      dance_fin_a: { from: 'dance', to: 'fin',   label: '🌊 Slow body roll',            cat: 'entertain', pow: 1.20, en: 9, heat: 7,  stat: 'dan', like: { hype: 1.25, romantics: 1.15 } },
+      dance_fin_b: { from: 'dance', to: 'fin',   label: '💋 Kiss, wink & lip bite',     cat: 'flirt',     pow: 1.30, en: 6, heat: 9,  stat: 'all', like: { romantics: 1.3, whales: 1.3 } },
+      robe_fin_a:  { from: 'robe',  to: 'fin',   label: '💃 Hip-roll dance',            cat: 'entertain', pow: 1.20, en: 9, heat: 7,  stat: 'dan', like: { hype: 1.3, romantics: 1.1 } },
+      robe_fin_b:  { from: 'robe',  to: 'fin',   label: '💗 Trace the cups & squeeze',  cat: 'provoke',   pow: 1.35, en: 7, heat: 12, stat: 'all', like: { whales: 1.4, hype: 1.15 } },
+      cups_fin_a:  { from: 'cups',  to: 'fin',   label: '🎀 Slip off the robe',         cat: 'provoke',   pow: 1.30, en: 7, heat: 11, stat: 'cha', like: { whales: 1.35, romantics: 1.15 } },
+      cups_fin_b:  { from: 'cups',  to: 'fin',   label: '😉 Lean in, wink & drop the robe', cat: 'flirt', pow: 1.30, en: 6, heat: 10, stat: 'all', like: { romantics: 1.25, whales: 1.3 } },
+      fin_fin_a:   { from: 'fin',   to: 'fin',   label: '🔁 Encore dance',              cat: 'entertain', pow: 1.15, en: 9, heat: 6,  stat: 'dan', like: { hype: 1.3, romantics: 1.1 } },
+      fin_fin_b:   { from: 'fin',   to: 'fin',   label: '😘 Blow a kiss to the top fan', cat: 'flirt',    pow: 1.30, en: 6, heat: 9,  stat: 'all', like: { whales: 1.45, romantics: 1.3 } }
+    }
+  }
+};
+D.SCENE_ACTS = {};
+for (const sk in D.SCENES) {
+  const SC = D.SCENES[sk];
+  for (const n in SC.nodes) Object.assign(SC.nodes[n], { vid: 'vid/ia/' + sk + '_' + n + '.mp4' + D.SCENE_V, poster: 'art2/ia/' + sk + '_' + n + '.jpg' + D.SCENE_V });
+  for (const e in SC.edges) {
+    const X = SC.edges[e];
+    Object.assign(X, { id: e, scene: sk, vid: 'vid/ia/' + sk + '_' + e + '.mp4' + D.SCENE_V, poster: 'art2/ia/' + sk + '_' + e + '.jpg' + D.SCENE_V });
+    // action-shaped record so the stream maths (hype, tips, score, energy, heat) treat a choice like any other action
+    D.SCENE_ACTS['ia_' + sk + '_' + e] = { id: 'ia_' + sk + '_' + e, cat: X.cat, name: X.label.replace(/^\S+\s/, ''), lvl: 1, pow: X.pow, en: X.en, heat: X.heat, stat: X.stat, like: X.like, scene: sk, edge: e };
+  }
+}
 // Duo asset URLs carry D.DUO_V so phones drop stale loops after the v6 Twin Fit loop picks.
 D.DUO_V = '?v=6';
 D.DUO_ART = { base: 'art2/duo.jpg' + D.DUO_V, finale: 'art2/duo_finale.jpg' + D.DUO_V, baseVid: 'vid/duo.mp4' + D.DUO_V, finaleVid: 'vid/duo_finale.mp4' + D.DUO_V };
@@ -102,7 +202,12 @@ D.STYLES = {
   finale:  { name: 'Corset Finale',   icon: '👑' },
   boudoir: { name: 'Boudoir',         icon: '💋' },
   festive: { name: 'Gift-Wrapped',    icon: '🎁' },
-  cosplay: { name: 'Cosplay',         icon: '🎭' }
+  cosplay: { name: 'Cosplay',         icon: '🎭' },
+  ribbons: { name: 'Ribbon Lingerie', icon: '🎀' },
+  babydoll:{ name: 'Babydoll',        icon: '🩷' },
+  cheer:   { name: 'Varsity Cheer',   icon: '📣' },
+  tennis:  { name: 'Courtside',       icon: '🎾' },
+  dance:   { name: 'Dance Crew',      icon: '💃' }
 };
 // Shared duo poster + loop for every style BOTH girls own (boudoir and festive have no twin, so they never match).
 D.DUO_STYLES = {};
@@ -110,6 +215,11 @@ D.DUO_STYLES = {};
 D.DUO_STYLES.cozy = { img: D.DUO_ART.base, vid: D.DUO_ART.baseVid };
 D.DUO_STYLES.finale = { img: D.DUO_ART.finale, vid: D.DUO_ART.finaleVid };
 D.DUO_STYLES.beach = { img: 'art2/duo_beach.jpg?v=8', vid: 'vid/duo_beach.mp4?v=8' };
+// v13: Twin Fit tables per duo lineup. Nova + Skye: 9 joint loops (the shirt one is a real joint clip).
+D.PAIR_STYLES = { duo: D.DUO_STYLES, duo_skye: {} };
+['cozy', 'workout', 'shirt', 'date', 'elf', 'night', 'beach', 'club', 'finale'].forEach(k => { D.PAIR_STYLES.duo_skye[k] = { img: 'art2/duo_skye_' + k + '.jpg?v=14', vid: 'vid/duo_skye_' + k + '.mp4?v=14' }; });
+// Nova + Ivy Shirt Twin Fit keeps the two solo shirt loops in split view (V5_SHIRT_FIX); other pairs play their joint loop.
+D.SPLIT_TWIN = { duo: ['shirt'] };
 // Twin Fit bonus: viewers x1.2 (reach) and tips/subs/memberships/donations x1.2 per action. Measured in paired sims (tools/twin_sim.js): about +50-60% earnings, viewers +20%, subs +40%. pct is the headline / report estimate.
 D.TWIN = { viewers: 1.2, spend: 1.2, pct: 50, name: 'Twin Fit' };
 
@@ -245,9 +355,9 @@ D.ACTIONS = [
 D.LEVELS = [
   { n: 1, name: 'Getting Started',      rank: 'Bedroom Streamers', mult: 1.00, goalScale: 1,   segs: 5, req: null,
     desc: 'Cute and casual: crop tops, cheeky winks, getting chat hooked.' },
-  { n: 2, name: 'Building an Audience', rank: 'Rising Duo',        mult: 1.20, goalScale: 3,   segs: 6, req: { followers: 1000, earned: 800 },
+  { n: 2, name: 'Building an Audience', rank: 'Rising Duo',        mult: 1.20, goalScale: 3,   segs: 6, req: { followers: 800, earned: 700 },
     desc: 'Flirting gets real: date dresses, oversized shirts, lip bites and dares.' },
-  { n: 3, name: 'Pushing Boundaries',   rank: 'Trending',          mult: 1.45, goalScale: 10,  segs: 6, req: { followers: 6000, studio: 5, rep: 40 },
+  { n: 3, name: 'Pushing Boundaries',   rank: 'Trending',          mult: 1.45, goalScale: 10,  segs: 6, req: { followers: 4500, studio: 4, rep: 40 },
     desc: 'Bikinis, corsets, outfit reveals, spicy truth-or-dare and sub-only pillow talk.' },
   { n: 4, name: 'Maximum Engagement',   rank: 'Headliners',        mult: 1.75, goalScale: 35,  segs: 7, req: { followers: 35000, studio: 10, loc: 1, rep: 50 },
     desc: 'Boudoir after dark: satin lingerie looks, slow dances, bed-edge lounging, huge events.' },

@@ -13,20 +13,32 @@ E.clamp = clamp; E.pick = pick;
 const GIRL_IDS = Object.keys(D.GIRLS);
 const DUO = D.DUO_PAIR || GIRL_IDS.slice(0, 2);
 E.GIRL_IDS = GIRL_IDS; E.DUO_PAIR = DUO;
+// v13: several duo lineups ('duo' = Nova+Ivy, 'duo_skye' = Nova+Skye), each with its own Twin Fit table.
+const DUOS = D.DUO_LINEUPS || { duo: DUO };
+E.DUO_LINEUPS = DUOS;
+E.isDuo = l => !!DUOS[l && typeof l === 'object' ? l.lineup : l];
+E.pairOf = l => DUOS[l && typeof l === 'object' ? l.lineup : l] || null;
+E.pairStyles = l => (D.PAIR_STYLES && D.PAIR_STYLES[l]) || (l === 'duo' ? D.DUO_STYLES : {});
+E.validLineup = l => !!(DUOS[l] || D.GIRLS[l]);
+// v13: a girl with joinLvl joins the house when the career reaches that level (Skye: Level 2).
+E.joinLvl = id => (D.GIRLS[id] && D.GIRLS[id].joinLvl) || 1;
+E.isJoined = (s, id) => !s || (s.level || 1) >= E.joinLvl(id);
+E.roster = s => GIRL_IDS.filter(id => E.isJoined(s, id));
+E.lineupOpen = (s, l) => { const ids = DUOS[l] || (D.GIRLS[l] ? [l] : null); return !!ids && ids.every(id => E.isJoined(s, id)); };
 E.baseOutfit = id => (D.GIRLS[id] && D.GIRLS[id].base) || id + '_base';
 
 E.newState = function () {
   const girls = {};
   for (const id of GIRL_IDS) {
     const g = D.GIRLS[id];
-    girls[id] = { f: g.followers, energy: 100, mood: 70, stats: Object.assign({}, g.stats), xp: { cha: 0, gam: 0, dan: 0, all: 0, wit: 0 }, mix: Object.assign({}, g.mix), outfit: E.baseOutfit(id), idleLast: 'rest' };
+    girls[id] = { f: g.followers, energy: 100, mood: 70, stats: Object.assign({}, g.stats), xp: { cha: 0, gam: 0, dan: 0, all: 0, wit: 0 }, mix: Object.assign({}, g.mix), outfit: E.baseOutfit(id), idleLast: 'rest', sxp: 0 };
   }
   const s = {
     v: 1, day: 1, cash: 400, earned: 0, best: 0, rep: 50, level: 1, chem: 25,
     girls, owned: GIRL_IDS.map(E.baseOutfit),
     studio: { cam: 0, light: 0, audio: 0, set: 0, inter: 0, gimbal: 0 }, loc: 0, hires: {},
     insights: {}, history: [], trends: [], request: null, next: {}, contract: null, holiday: 0,
-    milestones: {}, won: false, strikes: 0, pendingEvent: null, lastPlan: null, news: [], seenIntro: false, streams: 0, twins: {}
+    milestones: {}, won: false, strikes: 0, pendingEvent: null, lastPlan: null, news: [], seenIntro: false, streams: 0, twins: {}, clipPick: {}
   };
   E.retrend(s); E.newRequest(s);
   return s;
@@ -42,6 +54,8 @@ E.migrate = function (o) {
   for (const id of GIRL_IDS) {
     if (!o.girls[id] || typeof o.girls[id] !== 'object') { o.girls[id] = d.girls[id]; joined.push(id); }
     const g = o.girls[id]; const dg = d.girls[id];
+    // v10: Star XP did not exist before; credit her past streams from history (duo streams count for both duo girls).
+    if (typeof g.sxp !== 'number' || isNaN(g.sxp)) { g.sxp = E.historyXP(o, id); if (g.sxp > 0) o.tierNews = true; }
     if (!g.stats || typeof g.stats !== 'object') g.stats = Object.assign({}, dg.stats);
     if (!g.xp || typeof g.xp !== 'object') g.xp = Object.assign({}, dg.xp);
     if (!g.mix || typeof g.mix !== 'object') g.mix = Object.assign({}, dg.mix);
@@ -57,9 +71,12 @@ E.migrate = function (o) {
   if (!o.trends.length || typeof o.trendUntil !== 'number') E.retrend(o);
   if (!o.request) E.newRequest(o);
   if (!o.twins || typeof o.twins !== 'object') o.twins = {};
-  // girls added after this save was made (v9: Mika) join fresh; the UI shows a one-time welcome
-  if (joined.length && (o.day > 1 || o.streams > 0)) o.joined = (Array.isArray(o.joined) ? o.joined : []).concat(joined.filter(x => !(o.joined || []).includes(x)));
-  if (o.lastPlan && typeof o.lastPlan === 'object') { const lp = o.lastPlan; lp.outfits = lp.outfits && typeof lp.outfits === 'object' ? lp.outfits : {}; for (const id of GIRL_IDS) if (!lp.outfits[id]) lp.outfits[id] = o.girls[id].outfit; if (lp.lineup !== 'duo' && !D.GIRLS[lp.lineup]) lp.lineup = 'duo'; }
+  // girls added after this save was made (v9: Mika, v13: Skye) join fresh; the UI shows a one-time welcome.
+  // A girl with a joinLvl above the save's level is welcomed later, when the career reaches it (E.tryLevelUp).
+  const lvNow = clamp(Math.round(o.level || 1), 1, D.LEVELS.length);
+  const welcome = joined.filter(x => lvNow >= E.joinLvl(x));
+  if (welcome.length && (o.day > 1 || o.streams > 0)) o.joined = (Array.isArray(o.joined) ? o.joined : []).concat(welcome.filter(x => !(o.joined || []).includes(x)));
+  if (o.lastPlan && typeof o.lastPlan === 'object') { const lp = o.lastPlan; lp.outfits = lp.outfits && typeof lp.outfits === 'object' ? lp.outfits : {}; for (const id of GIRL_IDS) if (!lp.outfits[id]) lp.outfits[id] = o.girls[id].outfit; if (!E.validLineup(lp.lineup) || !E.lineupOpen(o, lp.lineup)) lp.lineup = 'duo'; }
   if (!Array.isArray(o.streamedToday)) o.streamedToday = [];
   if (o.live && typeof o.live === 'object') { o.live.twinGain = +o.live.twinGain || 0; o.live.twinSegs = +o.live.twinSegs || 0; }
   if (typeof o.cash !== 'number' || isNaN(o.cash)) o.cash = 0;
@@ -67,9 +84,24 @@ E.migrate = function (o) {
   o.loc = clamp(Math.round(o.loc || 0), 0, D.LOCATIONS.length - 1);
   return o;
 };
-E.actOf = m => D.ACTIONS.find(x => x.id === m.id) || D.ACTIONS.find(x => x.name === m.act);
+// ---------- v10: per-girl Star Level + clip tiers ----------
+E.streamXP = score => Math.round(10 + 2 * (+score || 0));
+E.historyXP = (o, id) => (Array.isArray(o.history) ? o.history : []).reduce((a, h) => a + ((h.lineup === id || (E.pairOf(h.lineup) || []).includes(id)) ? E.streamXP(h.score) : 0), 0);
+E.starLevel = (s, id) => { const x = (s.girls[id] && s.girls[id].sxp) || 0; let l = 1; D.STAR_LEVELS.forEach((t, i) => { if (x >= t) l = i + 1; }); return l; };
+E.starNext = (s, id) => D.STAR_LEVELS[E.starLevel(s, id)] || null; // XP needed for her next level (null = max)
+E.clipsOf = oid => { const O = D.OUTFITS[oid]; if (!O) return []; return O.clips && O.clips.length ? O.clips : [{ tier: 1, vid: O.vid, art: O.art }]; };
+E.clipOpen = (s, oid, c) => !c.lvl || !s || E.starLevel(s, D.OUTFITS[oid].girl) >= c.lvl;
+E.tierOf = (s, oid) => { const open = E.clipsOf(oid).filter(c => E.clipOpen(s, oid, c)).map(c => c.tier); if (!open.length) return 1; const p = s && s.clipPick ? s.clipPick[oid] : null; return open.includes(p) ? p : Math.max(...open); };
+E.clipFor = (s, oid) => { const t = E.tierOf(s, oid); return E.clipsOf(oid).find(c => c.tier === t) || E.clipsOf(oid)[0]; };
+E.setTier = function (s, oid, t) { const c = E.clipsOf(oid).find(x => x.tier === +t); if (!c) return 'No such clip'; if (!E.clipOpen(s, oid, c)) return 'Locked'; s.clipPick = s.clipPick || {}; s.clipPick[oid] = +t; return null; };
+// engagement bonus from the clip tiers on screen (Twin Fit plays the shared loop, so no tier bonus there)
+E.tierBonus = function (s, plan) {
+  if (E.twinOf(plan)) return 0; const ids = E.streamers(plan); const o = plan.cur || plan.outfits || {};
+  return ids.reduce((a, id) => a + (D.TIER_BONUS[E.tierOf(s, o[id])] || 0), 0) / ids.length;
+};
+E.actOf = m => D.ACTIONS.find(x => x.id === m.id) || (D.SCENE_ACTS && D.SCENE_ACTS[m.id]) || D.ACTIONS.find(x => x.name === m.act);
 
-E.F = s => GIRL_IDS.reduce((a, id) => a + ((s.girls[id] && s.girls[id].f) || 0), 0);
+E.F = s => E.roster(s).reduce((a, id) => a + ((s.girls[id] && s.girls[id].f) || 0), 0);
 E.studioScore = s => Object.values(s.studio).reduce((a, b) => a + b, 0);
 E.lvl = s => D.LEVELS[s.level - 1];
 E.promoCost = (s, id) => Math.round(D.PROMOS[id].cost * D.PROMO_SCALE[s.level - 1]);
@@ -90,22 +122,23 @@ E.newRequest = function (s) {
 // ---------- availability ----------
 E.themeOpen = (s, id) => D.THEMES[id].lvl <= s.level;
 E.atmOpen = (s, id) => D.ATMOS[id].tier <= s.studio.light;
-E.frameOpen = (s, id, lineup) => { const f = D.FRAMES[id]; if (f.duo && lineup !== 'duo') return false; if (f.needs && !s.studio[f.needs]) return false; return f.tier <= s.studio.cam; };
+E.frameOpen = (s, id, lineup) => { const f = D.FRAMES[id]; if (f.duo && !E.isDuo(lineup)) return false; if (f.needs && !s.studio[f.needs]) return false; return f.tier <= s.studio.cam; };
 E.promoOpen = (s, id) => D.PROMOS[id].lvl <= s.level;
-E.streamers = plan => plan.lineup === 'duo' ? DUO.slice() : (D.GIRLS[plan.lineup] ? [plan.lineup] : [GIRL_IDS[0]]);
-E.offDuty = plan => GIRL_IDS.filter(id => !E.streamers(plan).includes(id));
+E.streamers = plan => E.isDuo(plan.lineup) ? E.pairOf(plan.lineup).slice() : (D.GIRLS[plan.lineup] ? [plan.lineup] : [GIRL_IDS[0]]);
+E.offDuty = (plan, s) => (s ? E.roster(s) : GIRL_IDS).filter(id => !E.streamers(plan).includes(id));
 // Twin Fit: on a Duo stream, both girls in the same outfit style = one joint stream (shared video + bonus).
 E.twinOf = function (plan) {
-  if (!plan || plan.lineup !== 'duo') return null;
-  const o = plan.cur || plan.outfits || {}; const a = D.OUTFITS[o[DUO[0]]], b = D.OUTFITS[o[DUO[1]]];
-  return a && b && a.girl === DUO[0] && b.girl === DUO[1] && a.style && a.style === b.style && D.DUO_STYLES[a.style] ? a.style : null;
+  if (!plan || !E.isDuo(plan.lineup)) return null;
+  const P = E.pairOf(plan.lineup), T = E.pairStyles(plan.lineup);
+  const o = plan.cur || plan.outfits || {}; const a = D.OUTFITS[o[P[0]]], b = D.OUTFITS[o[P[1]]];
+  return a && b && a.girl === P[0] && b.girl === P[1] && a.style && a.style === b.style && T[a.style] ? a.style : null;
 };
 // styles both girls own (so the player can see which Twin Fits are available)
-E.twinOptions = function (s) {
-  const out = [];
-  for (const st in D.DUO_STYLES) {
-    const n = s.owned.filter(o => D.OUTFITS[o].girl === DUO[0] && D.OUTFITS[o].style === st), i = s.owned.filter(o => D.OUTFITS[o].girl === DUO[1] && D.OUTFITS[o].style === st);
-    if (n.length && i.length) out.push({ style: st, [DUO[0]]: n[n.length - 1], [DUO[1]]: i[i.length - 1] });
+E.twinOptions = function (s, lineup) {
+  const out = []; lineup = E.isDuo(lineup) ? lineup : 'duo'; const P = E.pairOf(lineup);
+  for (const st in E.pairStyles(lineup)) {
+    const n = s.owned.filter(o => D.OUTFITS[o].girl === P[0] && D.OUTFITS[o].style === st), i = s.owned.filter(o => D.OUTFITS[o].girl === P[1] && D.OUTFITS[o].style === st);
+    if (n.length && i.length) out.push({ style: st, [P[0]]: n[n.length - 1], [P[1]]: i[i.length - 1] });
   }
   return out;
 };
@@ -137,7 +170,7 @@ E.fit = function (s, plan) {
   const parts = ids.map(id => E.fitFor(s, plan, id, plan.cur && plan.cur[id]));
   const avg = k => parts.reduce((a, p) => a + p[k], 0) / parts.length;
   let total = avg('total');
-  if (plan.lineup === 'duo') total *= 1 + s.chem / 300;
+  if (E.isDuo(plan.lineup)) total *= 1 + s.chem / 300;
   return { outfit: avg('outfit'), atm: avg('atm'), frame: avg('frame'), stat: avg('stat'), aff: avg('aff'), total, parts };
 };
 E.grade = v => v >= 0.95 ? 'A' : v >= 0.8 ? 'B' : v >= 0.6 ? 'C' : v >= 0.45 ? 'D' : 'F';
@@ -156,7 +189,7 @@ E.streamMix = function (s, plan) {
 };
 E.reach = function (s, plan) {
   const ids = E.streamers(plan);
-  let base = plan.lineup === 'duo' ? ids.reduce((a, id) => a + s.girls[id].f, 0) * 0.115 * (1 + s.chem / 400) : s.girls[ids[0]].f * 0.13;
+  let base = E.isDuo(plan.lineup) ? ids.reduce((a, id) => a + s.girls[id].f, 0) * 0.115 * (1 + s.chem / 400) : s.girls[ids[0]].f * 0.13;
   let mult = 1, flat = 0;
   const promos = (plan.promos || []).slice(); if (s.next.freeCollab && !promos.includes('collab')) promos.push('collab');
   if (s.hires.editor && !promos.includes('teaser')) promos.push('teaser');
@@ -193,6 +226,7 @@ E.startStream = function (s, plan) {
     series: [], eSeries: [], chat: [], newF: 0, buffs: [], accessory: null, perform: false, premium: false, over: false, strike: false,
     fit: E.fit(s, plan), mix: E.streamMix(s, plan), moments: [], specialUsed: false, twinGain: 0, twinSegs: 0
   };
+  live.scene = E.sceneStart(plan);
   live.series.push(live.viewers);
   s.lastPlan = { lineup: plan.lineup, theme: plan.theme, outfits: plan.outfits, atm: plan.atm, frame: plan.frame, promos: plan.promos, idle: plan.idle };
   return live;
@@ -203,7 +237,7 @@ E.goalAmt = function (s, idx) {
 };
 E.goalInfo = (idx) => D.GOALS[Math.min(idx, D.GOALS.length - 1)];
 E.actionsFor = function (s, live) {
-  const duo = live.plan.lineup === 'duo';
+  const duo = E.isDuo(live.plan.lineup);
   return D.ACTIONS.filter(a => a.lvl <= s.level && (!a.duo || duo)).map(a => {
     let why = '';
     if (a.special && live.specialUsed) why = 'Once per stream';
@@ -223,12 +257,13 @@ function addRev(live, cat, amt, s) {
 }
 E.doAction = function (s, live, actId, opt) {
   if (live.over) return null;
-  const a = D.ACTIONS.find(x => x.id === actId); const th = D.THEMES[live.plan.theme];
+  const a = D.ACTIONS.find(x => x.id === actId) || (D.SCENE_ACTS && D.SCENE_ACTS[actId]); const th = D.THEMES[live.plan.theme];
   const ids = E.streamers(live.plan); const duo = ids.length > 1;
   const out = { act: a, chat: [], goals: [], swapped: null };
   if (a.swap && opt && opt.outfit) { const o = D.OUTFITS[opt.outfit]; const before = live.fit.total; const tw0 = E.twinOf(live.plan); live.plan.cur[o.girl] = opt.outfit; live.fit = E.fit(s, live.plan); out.swapped = { outfit: opt.outfit, gain: live.fit.total - before };
     const tw1 = E.twinOf(live.plan); if (!!tw0 !== !!tw1) { const f = (tw1 ? D.TWIN.viewers : 1) / (tw0 ? D.TWIN.viewers : 1); live.reach = Math.round(live.reach * f); live.viewers = Math.max(3, Math.round(live.viewers * f)); live.peak = Math.max(live.peak, live.viewers); }
-    out.twin = tw1 ? { on: true, style: tw1 } : { on: false, lost: !!tw0 }; }
+    out.twin = tw1 ? { on: true, style: tw1 } : { on: false, lost: !!tw0 };
+    const sk = E.sceneOf(live.plan); if ((live.scene && live.scene.key) !== sk) { live.scene = E.sceneStart(live.plan); out.sceneChange = true; } }
   if (a.special) live.specialUsed = true;
   live.heat = Math.max(0, live.heat - 4);
   const times = live.used[actId] || 0; live.used[actId] = times + 1;
@@ -246,6 +281,7 @@ E.doAction = function (s, live, actId, opt) {
   const overC = live.heat + a.heat > comfort;
   const comfortF = overC ? 0.88 : 1;
   let buff = 1; for (const b of live.buffs) if (b.eng) buff *= 1 + b.eng;
+  buff *= 1 + E.tierBonus(s, live.plan);
   let pow = a.pow; if (live.perform) { pow *= 1.6; live.perform = false; out.perform = true; }
   if (a.cat === 'challenge' && s.next.rival && live.plan.theme === 'competition') pow *= 1.4;
   if (a.special && (live.plan.promos || []).includes('event')) pow *= 1.5;
@@ -302,6 +338,42 @@ E.doAction = function (s, live, actId, opt) {
   out.chat = E.chatFor(s, live, a, e, out);
   if (live.seg >= live.segs) live.over = true;
   out.viewDelta = live.viewers - v0;
+  return out;
+};
+// ---------- interactive show (v13) ----------
+// A solo stream in an outfit that has a scene graph becomes an Interactive Show: each choice is one segment,
+// scored by the same maths as a normal action, plus a small bonus when the player goes with chat's vote.
+E.sceneOf = function (plan) {
+  if (!D.SCENES || E.isDuo(plan.lineup)) return null;
+  const ids = E.streamers(plan); if (ids.length !== 1) return null;
+  const o = plan.cur ? plan.cur[ids[0]] : plan.outfits && plan.outfits[ids[0]];
+  return D.SCENES[o] && D.SCENES[o].girl === ids[0] ? o : null;
+};
+E.sceneStart = function (plan) { const k = E.sceneOf(plan); return k ? { key: k, node: D.SCENES[k].start, path: [D.SCENES[k].start], votesSeg: -1, votes: null } : null; };
+E.sceneOptions = function (s, live) {
+  const sc = live && live.scene; if (!sc) return [];
+  const SC = D.SCENES[sc.key];
+  const edges = Object.keys(SC.edges).filter(e => SC.edges[e].from === sc.node).map(e => SC.edges[e]);
+  if (sc.votesSeg !== live.seg || !sc.votes) { // chat votes for this segment: audience taste x a little noise, fixed until a choice is made
+    const raw = edges.map(x => { let l = 0; for (const k in live.mix) l += live.mix[k] * ((x.like && x.like[k]) || 1); const rep = live.used['ia_' + sc.key + '_' + x.id] || 0; return Math.max(0.05, l * x.pow * Math.pow(0.7, rep) * (0.8 + 0.4 * R())); });
+    const tot = raw.reduce((a, b) => a + b, 0) || 1;
+    let pcts = raw.map(r => Math.round(r / tot * 100)); pcts[pcts.indexOf(Math.max(...pcts))] += 100 - pcts.reduce((a, b) => a + b, 0);
+    sc.votes = {}; edges.forEach((x, i) => sc.votes[x.id] = pcts[i]); sc.votesSeg = live.seg;
+  }
+  const top = edges.reduce((b, x) => (!b || sc.votes[x.id] > sc.votes[b.id]) ? x : b, null);
+  const ids = E.streamers(live.plan); const minE = Math.min(...ids.map(id => s.girls[id].energy));
+  return edges.map(x => ({ id: x.id, label: x.label, to: x.to, cat: x.cat, en: x.en, heat: x.heat, stat: x.stat, vid: x.vid, poster: x.poster,
+    vote: sc.votes[x.id], chatPick: x === top, tired: minE < x.en, used: live.used['ia_' + sc.key + '_' + x.id] || 0 }));
+};
+E.doSceneChoice = function (s, live, edgeId) {
+  const sc = live && live.scene; if (!sc || live.over) return null;
+  const X = D.SCENES[sc.key].edges[edgeId]; if (!X || X.from !== sc.node) return null;
+  const opts = E.sceneOptions(s, live); const pick = opts.find(o => o.id === edgeId);
+  if (pick && pick.chatPick) live.buffs.push({ eng: 0.08, segs: 1 });
+  const out = E.doAction(s, live, 'ia_' + sc.key + '_' + edgeId);
+  if (!out) return null;
+  out.scene = { edge: edgeId, from: X.from, to: X.to, chatPick: !!(pick && pick.chatPick), vid: X.vid, poster: X.poster };
+  sc.node = X.to; sc.path.push(X.to); sc.votes = null;
   return out;
 };
 E.applyGoal = function (s, live, fx, out) {
@@ -377,7 +449,14 @@ E.endStream = function (s, live) {
     const st = E.twinOf(plan) || live.twinStyle;
     rep.twin = { style: st, name: D.STYLES[st].name, segs: live.twinSegs, of: live.segs, gain: Math.max(0, live.twinGain || 0), viewers: D.TWIN.viewers, spend: D.TWIN.spend, pct: D.TWIN.pct };
     s.twins = s.twins || {}; s.twins[st] = (s.twins[st] || 0) + 1; put('twin|' + st, 1);
-  } else if (plan.lineup === 'duo' && E.twinOptions(s).length) rep.twinHint = true;
+  } else if (E.isDuo(plan.lineup) && E.twinOptions(s, plan.lineup).length) rep.twinHint = true;
+  // v10: Star XP for each girl on stream; report any spicier clips this unlocked
+  rep.unlocks = [];
+  for (const id of ids) {
+    const l0 = E.starLevel(s, id); s.girls[id].sxp = (s.girls[id].sxp || 0) + E.streamXP(score); const l1 = E.starLevel(s, id);
+    if (l1 > l0) { const clips = []; for (const oid in D.OUTFITS) if (D.OUTFITS[oid].girl === id) for (const c of E.clipsOf(oid)) if (c.lvl > l0 && c.lvl <= l1) clips.push({ outfit: oid, tier: c.tier, owned: s.owned.includes(oid) });
+      rep.unlocks.push({ girl: id, lvl: l1, clips }); }
+  }
   rep.tips = E.tipsFor(s, rep, plan);
   s.history.push({ day: s.day, theme: plan.theme, lineup: plan.lineup, total: Math.round(total), net: Math.round(total - live.cost), peak: live.peak, newF, score });
   if (s.history.length > 60) s.history.shift();
@@ -417,7 +496,10 @@ E.levelReqs = function (s, n) {
 E.tryLevelUp = function (s) {
   if (s.level >= D.LEVELS.length) return null;
   const reqs = E.levelReqs(s, s.level + 1);
-  if (reqs.length && reqs.every(r => r.ok)) { s.level++; return D.LEVELS[s.level - 1]; }
+  if (reqs.length && reqs.every(r => r.ok)) { s.level++;
+    const nj = GIRL_IDS.filter(id => E.joinLvl(id) === s.level); // v13: Skye moves in at Level 2
+    if (nj.length) s.joined = (Array.isArray(s.joined) ? s.joined : []).concat(nj.filter(x => !(s.joined || []).includes(x)));
+    return D.LEVELS[s.level - 1]; }
   return null;
 };
 
@@ -426,7 +508,7 @@ E.nextDay = function (s, opts) {
   opts = opts || {};
   const rep = { bills: [], income: [], news: [], event: null };
   const streamed = s.streamedToday || [];
-  for (const id of GIRL_IDS) {
+  for (const id of E.roster(s)) {
     const g = s.girls[id];
     let gain = streamed.includes(id) ? 36 : 55;
     if (opts.restDay) gain = 75;
@@ -446,7 +528,7 @@ E.nextDay = function (s, opts) {
   if ((s.day - 1) % 7 === 0) { const rent = D.LOCATIONS[s.loc].rent; s.cash -= rent; rep.bills.push(['Weekly rent — ' + D.LOCATIONS[s.loc].name, rent]); }
   // passive income
   const F = E.F(s);
-  if (s.hires.editor) { for (const id of GIRL_IDS) s.girls[id].f += Math.round(s.girls[id].f * 0.02); rep.income.push(['Editor clips', '+2% followers']); }
+  if (s.hires.editor) { for (const id of E.roster(s)) s.girls[id].f += Math.round(s.girls[id].f * 0.02); rep.income.push(['Editor clips', '+2% followers']); }
   if (s.hires.manager) { const v = Math.round(F * 0.012 * (s.rep / 50) * E.lvl(s).mult); s.cash += v; s.earned += v; rep.income.push(['Sponsor deals (manager)', v]); }
   if (s.hires.merch) { const v = Math.round(F * 0.02 * E.lvl(s).mult); s.cash += v; s.earned += v; rep.income.push(['Merch sales', v]); }
   if (s.hires.agency) { const recent = s.history.slice(-5); const avg = recent.length ? recent.reduce((a, b) => a + b.total, 0) / recent.length : 0; const v = Math.round(avg * 0.12); s.cash += v; s.earned += v; rep.income.push(['Agency cut', v]); }
@@ -467,7 +549,7 @@ E.nextDay = function (s, opts) {
 };
 E.buildEvent = function (s, ev) {
   const e = { id: ev.id, title: ev.title, text: ev.text, choices: ev.choices ? ev.choices.map(c => Object.assign({}, c, { cost: c.cost ? Math.round(c.cost * Math.pow(D.PROMO_SCALE[s.level - 1], 0.7)) : 0 })) : null, fx: ev.fx || null };
-  if (ev.id === 'tired') e.girl = pick(GIRL_IDS), e.text = D.GIRLS[e.girl].name + ' is exhausted after too many late nights.';
+  if (ev.id === 'tired') e.girl = pick(E.roster(s)), e.text = D.GIRLS[e.girl].name + ' is exhausted after too many late nights.';
   if (ev.sponsor) {
     const sp = pick(D.SPONSORS.filter(x => D.THEMES[x.theme].lvl <= s.level)); const pay = Math.round((60 + E.F(s) * 0.03) * E.lvl(s).mult * (s.hires.manager ? 1.5 : 1) * (s.rep / 50));
     e.text = sp.brand + ' will pay ' + fmtMoney(pay) + ' per ' + D.THEMES[sp.theme].name + ' stream for 5 days, plus a ' + fmtMoney(pay * 2) + ' bonus for 3 of them.';
@@ -481,7 +563,7 @@ E.resolveEvent = function (s, idx) {
   if (e.choices) { const c = e.choices[idx || 0]; fx = c.fx || {}; cost = c.cost || 0; }
   s.cash -= cost;
   const msg = [];
-  const both = GIRL_IDS;
+  const both = E.roster(s);
   if (fx.mood) both.forEach(id => s.girls[id].mood = clamp(s.girls[id].mood + fx.mood, 0, 100));
   if (fx.moodNova) s.girls.nova.mood = clamp(s.girls.nova.mood + fx.moodNova, 0, 100);
   if (fx.moodIvy) s.girls.ivy.mood = clamp(s.girls.ivy.mood + fx.moodIvy, 0, 100);

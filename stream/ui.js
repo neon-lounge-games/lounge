@@ -11,7 +11,11 @@ const chatBuf = [];
 // v9: N girls. GIRLS = full roster; PAIR = the Duo-stream pair (the only one with Twin Fit loops).
 const GIRLS = E.GIRL_IDS, PAIR = E.DUO_PAIR;
 function curOutfits(over) { const o = {}; for (const id of GIRLS) o[id] = S && S.girls[id] ? S.girls[id].outfit : E.baseOutfit(id); return Object.assign(o, over || {}); }
-const pairNames = () => PAIR.map(i => D.GIRLS[i].name).join(' & ');
+const pairNames = l => (E.pairOf(l || (P && E.isDuo(P.lineup) ? P.lineup : 'duo')) || PAIR).map(i => D.GIRLS[i].name).join(' & ');
+// v13: lineup labels for every duo pair; ROSTER = girls who have joined the house (Skye moves in at Level 2)
+const lineupName = l => E.isDuo(l) ? pairNames(l) : D.GIRLS[l] ? D.GIRLS[l].name : l;
+const ROSTER = () => S ? E.roster(S) : GIRLS;
+const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'];
 
 function save() { try { const o = Object.assign({}, S, { live: LIVE || null, report: REPORT || null }); localStorage.setItem(SAVE, JSON.stringify(o)); } catch (e) {} }
 function load() { try { const t = localStorage.getItem(SAVE); if (!t) return null; const o = JSON.parse(t); if (!o || o.v !== 1) return null; return o; } catch (e) { return null; } }
@@ -22,7 +26,15 @@ function toast(t, ms) { if (fs) return; document.querySelectorAll('.toast').forE
 function particles(emo, n) { const box = media.querySelector('.particles'); if (!box) return; for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.textContent = emo[i % emo.length]; s.style.left = (Math.random() * 70) + '%'; s.style.animationDelay = (i * 0.12) + 's'; box.appendChild(s); setTimeout(() => s.remove(), 3000 + i * 120); } }
 
 // ---------------- media ----------------
-function outfitArt(id) { const O = D.OUTFITS[id] || D.OUTFITS.nova_base; return { img: O.art, vid: O.vid }; }
+function outfitArt(id) { if (!D.OUTFITS[id]) id = 'nova_base'; const c = E.clipFor(S, id); return { img: c.art, vid: c.vid }; } // v10: the picked (or highest unlocked) clip tier
+// v10: clip-tier pills (in the panel, never over the media). ids = girls whose clips are on screen.
+function clipBar(ids, outfits) {
+  const groups = ids.filter(id => E.clipsOf(outfits[id]).length > 1).map(id => { const oid = outfits[id], cur = E.tierOf(S, oid), G = D.GIRLS[id];
+    return `<span class="cgrp"><span class="cname" style="color:${G.color}">${G.name}</span>${E.clipsOf(oid).map(c => E.clipOpen(S, oid, c)
+      ? `<button class="pill ${c.tier === cur ? 'on' : ''}" data-a="tier" data-o="${oid}" data-v="${c.tier}" aria-label="Clip ${c.tier}">${c.tier}</button>`
+      : `<button class="pill lock" data-a="tierlock" data-o="${oid}" data-v="${c.tier}" aria-label="Clip ${c.tier} locked"><i style="background-image:url(${c.tease || c.art})"></i>🔒 Lv ${c.lvl}</button>`).join('')}${D.TIER_BONUS[cur] ? `<span class="cbon">🔥+${Math.round(D.TIER_BONUS[cur] * 100)}%</span>` : ''}</span>`; }).join('');
+  return groups ? `<div class="clipbar">🎬${groups}</div>` : '';
+}
 let NOVID = /[?&]novid=1/.test(location.search); try { if (sessionStorage.getItem('ag-novid') === '1') NOVID = true; } catch (e) {}
 let slowSwaps = 0;
 function picHTML(p) {
@@ -30,42 +42,155 @@ function picHTML(p) {
   return `<div class="pic"><img src="${p.img}" alt="">${p.vid ? `<video src="${p.vid}" poster="${p.img}" autoplay muted loop playsinline webkit-playsinline preload="auto" disableremoteplayback></video>` : ''}</div>`;
 }
 function kickVideos() {
-  media.querySelectorAll('video').forEach(v => {
+  media.querySelectorAll('video:not(.sv)').forEach(v => {
     if (!v.muted) v.muted = true; if (v.playbackRate !== 1) v.playbackRate = 1;
     if (!v.dataset.wired) { v.dataset.wired = '1'; v.addEventListener('playing', () => v.classList.add('on')); v.addEventListener('error', () => v.remove()); }
     if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
   });
+  spResume();
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) spResume(); });
+
+// ---------------- v13: Interactive Show player ----------------
+// Two stacked <video class="sv"> elements. The visible one plays the node's idle loop (a palindrome that starts and
+// wraps on the node's still). A choice arms the hidden one with the action clip, whose first frame is that same still;
+// the loop attribute comes off so the visible loop runs to its boundary and fires 'ended'; then the action clip
+// is raised on top (its poster is the matching frame, so a slow decode shows the same picture) and played.
+// While it plays, the element underneath loads the next loop; when the clip ends on the new loop's first frame,
+// the loop is raised and the clip element goes to standby. Posters of every frame we swap on hide decode gaps.
+const SP = { st: 'off', key: null, node: null, stage: null, act: 0, edge: null, done: null, timers: [], warm: {}, log: [] };
+function spLog(ev, x) { SP.log.push(Object.assign({ t: Math.round(performance.now()), ev, node: SP.node }, x || {})); if (SP.log.length > 60) SP.log.shift(); }
+function spEls() { return SP.stage && SP.stage.isConnected ? [...SP.stage.querySelectorAll('video.sv')] : []; }
+function spClear() { SP.timers.forEach(clearTimeout); SP.timers = []; }
+function spLater(fn, ms) { SP.timers.push(setTimeout(fn, ms)); }
+function spSet(v, src, poster, loop) { v.poster = poster; v.loop = !!loop; v.muted = true; v.playbackRate = 1; v.defaultPlaybackRate = 1; v.preload = 'auto'; if (v.getAttribute('src') !== src) { v.setAttribute('src', src); v.load(); } }
+function spPlay(v) {
+  if (!v) return; v.muted = true; if (v.playbackRate !== 1) v.playbackRate = 1; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+  // a (re)load that lands after play() leaves the element paused: play again once it can, if it is still the one on screen
+  if (!v.dataset.waitPlay) { v.dataset.waitPlay = '1'; const go = () => { delete v.dataset.waitPlay; const vs = spEls(); if (vs[SP.act] === v && v.paused && !v.ended && SP.st !== 'off') { const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); } };
+    v.addEventListener('canplay', go, { once: true }); setTimeout(() => { if (v.dataset.waitPlay) go(); }, 2500); }
+}
+function spRaise(v, other) { // new element on top; the old one stays visible underneath until the new one has a frame up
+  v.classList.add('top', 'on'); if (other) other.classList.remove('top');
+  let off = false; const drop = () => { if (off || !other) return; off = true; requestAnimationFrame(() => { if (!v.classList.contains('top')) return; other.classList.remove('on'); }); };
+  if (v.readyState >= 3 && !v.paused) drop(); else { v.addEventListener('playing', drop, { once: true }); setTimeout(drop, 1200); }
+}
+function spWarm(sc) { // warm the HTTP cache with the clips this node can branch into (and their posters)
+  const SCN = D.SCENES[sc.key];
+  for (const e in SCN.edges) { const X = SCN.edges[e]; if (X.from !== sc.node) continue;
+    for (const u of [X.vid, X.poster, SCN.nodes[X.to].poster]) { if (SP.warm[u]) continue; SP.warm[u] = 1; if (/\.jpg/.test(u)) { const i = new Image(); i.src = u; } else try { fetch(u, { priority: 'low' }).then(r => r.blob()).catch(() => {}); } catch (err) {} } }
+}
+function sceneHTML(sc) {
+  const n = D.SCENES[sc.key].nodes[sc.node];
+  const vtag = `<video class="sv" muted playsinline webkit-playsinline preload="auto" disableremoteplayback poster="${n.poster}"></video>`;
+  return `<div class="pic"><img class="svp" src="${n.poster}" alt="">${NOVID ? '' : vtag + vtag}</div>`;
+}
+function spMount(stage, sc) {
+  spClear(); Object.assign(SP, { stage, key: sc.key, node: sc.node, st: 'loop', act: 0, edge: null, done: null });
+  const vs = spEls(); spLog('mount');
+  if (!vs.length) return;
+  vs.forEach((v, i) => { if (v.dataset.wired) return; v.dataset.wired = '1';
+    v.addEventListener('ended', () => spEnded(i));
+    v.addEventListener('error', () => { spLog('error', { src: v.getAttribute('src') }); if (SP.st !== 'loop') spForce(); }); });
+  const n = D.SCENES[sc.key].nodes[sc.node];
+  spSet(vs[0], n.vid, n.poster, true); vs[0].classList.add('top', 'on'); vs[1].classList.remove('top', 'on'); spPlay(vs[0]);
+  spWatch();
+  spWarm(sc);
+}
+// stall guard: if the clip on screen claims to play but its clock has not moved for ~1 s, pause/play it (decoder kick)
+let spDog = null;
+function spWatch() {
+  if (spDog) return;
+  let lastT = -1, still = 0;
+  spDog = setInterval(() => {
+    const vs = spEls(); if (SP.st === 'off' || !vs.length) { clearInterval(spDog); spDog = null; return; }
+    const v = vs[SP.act]; if (!v || v.paused || v.ended || document.hidden) { still = 0; lastT = -1; return; }
+    if (Math.abs(v.currentTime - lastT) < 0.01) { if (++still >= 3) { still = 0; SP.kicks = (SP.kicks || 0) + 1; spLog('kick', { at: +v.currentTime.toFixed(2) }); v.pause(); const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+    else still = 0;
+    lastT = v.currentTime;
+  }, 350);
+}
+function spOff() { spClear(); if (SP.done) { const d = SP.done; SP.done = null; d(); } SP.st = 'off'; SP.stage = null; }
+function spResume() { const vs = spEls(); if (!vs.length) return; const a = vs[SP.act]; if (a && a.paused && !a.ended) spPlay(a); }
+// a choice: arm the action clip, then let the loop run to its boundary
+function spChoose(sc, edgeId, done) {
+  const SCN = D.SCENES[sc.key], X = SCN.edges[edgeId]; const vs = spEls();
+  SP.edge = edgeId; SP.done = done;
+  if (!vs.length) { // poster-only mode (slow device): a short beat, then the new node's still
+    SP.st = 'edge'; spLog('edge-start', { edge: edgeId });
+    spLater(() => { const im = SP.stage && SP.stage.querySelector('.svp'); if (im) im.src = SCN.nodes[X.to].poster; SP.node = X.to; SP.st = 'loop'; spLog('loop-start', { edge: edgeId }); spFinish(); }, 1500);
+    return;
+  }
+  const a = vs[SP.act], b = vs[1 - SP.act];
+  spSet(b, X.vid, X.poster, false); b.classList.remove('top', 'on');
+  SP.st = 'armed'; spLog('armed', { edge: edgeId, at: +a.currentTime.toFixed(2) });
+  try { fetch(SCN.nodes[X.to].vid, { priority: 'low' }).then(r => r.blob()).catch(() => {}); } catch (err) {}
+  if (a.currentTime < 0.06 || a.ended) return spStartEdge();
+  a.loop = false; if (a.paused) spPlay(a);
+  spLater(() => { if (SP.st === 'armed') { spLog('boundary-timeout'); spStartEdge(); } }, (SCN.loopSec + 2.5) * 1000);
+}
+function spEnded(i) {
+  if (i !== SP.act) return;
+  if (SP.st === 'armed') spStartEdge(); else if (SP.st === 'edge') spEnterLoop();
+}
+function spStartEdge() {
+  const vs = spEls(); if (!vs.length || SP.st !== 'armed') return;
+  const SCN = D.SCENES[SP.key], X = SCN.edges[SP.edge], N2 = SCN.nodes[X.to];
+  const a = vs[SP.act], b = vs[1 - SP.act];
+  SP.st = 'edge'; try { b.currentTime = 0; } catch (err) {} spRaise(b, a); spPlay(b); SP.act = 1 - SP.act;
+  spLog('edge-start', { edge: SP.edge, src: b.getAttribute('src') });
+  // the element underneath now loads the next loop (10 s of head start)
+  spLater(() => { if (SP.st === 'edge') { a.pause(); spSet(a, N2.vid, N2.poster, true); } }, 700);
+  spLater(() => { if (SP.st === 'edge') { spLog('edge-timeout'); spEnterLoop(); } }, 17000);
+}
+function spEnterLoop() {
+  const vs = spEls(); if (!vs.length || SP.st !== 'edge') return;
+  const SCN = D.SCENES[SP.key], X = SCN.edges[SP.edge], N2 = SCN.nodes[X.to];
+  const e = vs[SP.act], l = vs[1 - SP.act];
+  spSet(l, N2.vid, N2.poster, true); try { l.currentTime = 0; } catch (err) {}
+  spRaise(l, e); spPlay(l); SP.act = 1 - SP.act; SP.st = 'loop'; SP.node = X.to;
+  const im = SP.stage.querySelector('.svp'); if (im) im.src = N2.poster;
+  spLog('loop-start', { edge: SP.edge, src: l.getAttribute('src') });
+  spClear(); spLater(() => { if (SP.st === 'loop' && vs[1 - SP.act] === e) e.pause(); }, 1500);
+  spWarm({ key: SP.key, node: SP.node }); spFinish();
+}
+function spForce() { if (SP.st === 'armed') spStartEdge(); else if (SP.st === 'edge') spEnterLoop(); }
+function spFinish() { if (SP.done) { const d = SP.done; SP.done = null; d(); } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kickVideos(); });
 document.addEventListener('touchend', () => { if (media.querySelector('video') && [].some.call(media.querySelectorAll('video'), v => v.paused)) kickVideos(); }, { passive: true });
 function renderMedia(o) {
   // o: {lineup, outfits:{girl id: outfit id}, atm, frame, live, caption}
   o = o || { lineup: 'duo', outfits: curOutfits(), atm: 'bright', frame: 'none' };
   if (o.outfits) o.outfits = Object.assign(curOutfits(), o.outfits);
-  if (!o.single && o.lineup !== 'duo' && !D.GIRLS[o.lineup]) o.lineup = 'duo';
+  if (!o.single && !E.validLineup(o.lineup)) o.lineup = 'duo';
   let pics, twin = null;
   if (o.single) pics = [{ img: o.single, vid: o.singleVid }];
-  else if (o.lineup === 'duo') {
-    twin = E.twinOf({ lineup: 'duo', outfits: o.outfits });
-    if (twin === 'shirt') pics = PAIR.map(i => outfitArt(o.outfits[i])); // Shirt Twin Fit: keep Ivy's original ivy_shirt.mp4 (and Nova's shirt) in split view; badge + bonus still apply. duo_shirt is unused.
-    else if (twin) pics = [{ img: D.DUO_STYLES[twin].img, vid: D.DUO_STYLES[twin].vid }];   // Twin Fit: one shared joint stream
-    else pics = PAIR.map(i => outfitArt(o.outfits[i]));
+  else if (E.isDuo(o.lineup)) {
+    const pr = E.pairOf(o.lineup), T = E.pairStyles(o.lineup);
+    twin = E.twinOf({ lineup: o.lineup, outfits: o.outfits });
+    // Nova + Ivy Shirt Twin Fit keeps the two solo shirt loops in split view (V5_SHIRT_FIX); Nova + Skye's shirt loop is a real joint clip.
+    if (twin && D.SPLIT_TWIN && (D.SPLIT_TWIN[o.lineup] || []).includes(twin)) pics = pr.map(i => outfitArt(o.outfits[i]));
+    else if (twin) pics = [{ img: T[twin].img, vid: T[twin].vid }];   // Twin Fit: one shared joint stream
+    else pics = pr.map(i => outfitArt(o.outfits[i]));
   } else pics = [outfitArt(o.outfits[o.lineup])];
+  const scn = o.live && o.live.scene && !twin ? o.live.scene : null; // v13: Interactive Show stage
+  if (scn) pics = [{ img: D.SCENES[scn.key].nodes[scn.node].poster }];
   const A = D.ATMOS[o.atm] || D.ATMOS.bright;
   const fx = o.frame && D.FRAMES[o.frame] ? D.FRAMES[o.frame].fx : 'none';
   media.className = 'fx-' + fx;
   const L = o.live;
-  const key = pics.map(p => p.img).join('|');
+  const key = scn ? 'scene:' + scn.key : pics.map(p => p.img).join('|');
   const old = media.dataset.key === key ? media.querySelector('.stage') : null;
   media.dataset.key = key;
   if (!old) {
+    spOff();
     // release the decoders of the look we are leaving; if this device stalls doing it, fall back to posters
     const t0 = Date.now();
     media.querySelectorAll('video').forEach(v => { try { v.removeAttribute('src'); v.load(); } catch (e) {} });
     if (Date.now() - t0 > 600 && ++slowSwaps >= 2) { NOVID = true; try { sessionStorage.setItem('ag-novid', '1'); } catch (e) {} console.warn('video swaps are slow on this device; using still posters'); }
   }
   media.innerHTML = `<div class="bgblur" style="background-image:url(${pics[0].img})"></div>
-    <div class="stage${pics.length > 1 ? ' split' : ''}">${old ? '' : pics.map(picHTML).join('')}</div>
+    <div class="stage${pics.length > 1 ? ' split' : ''}${scn ? ' scene' : ''}">${old ? '' : scn ? sceneHTML(scn) : pics.map(picHTML).join('')}</div>
     <div class="tint" style="background:${A.tint}"></div><div class="dof"></div><div class="ots"></div><div class="bars"></div><div class="vf"><i></i><i></i><i></i><i></i></div>
     <div class="glowline" style="background:${A.glow};box-shadow:0 0 18px ${A.glow}"></div>
     <div class="particles"></div>
@@ -73,6 +198,7 @@ function renderMedia(o) {
     ${twin && o.badge ? `<div class="twinbadge" id="twinBadge">💞 ${D.TWIN.name.toUpperCase()} · ${D.STYLES[twin].icon} ${esc(D.STYLES[twin].name)} · +${D.TWIN.pct}%</div>` : ''}
     <div class="corner r">${L ? `<span class="chip gold" id="mRev">${M(liveTotal())}</span>` : ''}<button class="fsbtn" data-a="fs" aria-label="Full screen">${fs ? '✕' : '⤢'}</button></div>`;
   if (old) media.replaceChild(old, media.querySelector('.stage'));
+  else if (scn) spMount(media.querySelector('.stage'), scn);
   kickVideos();
 }
 function liveTotal() { return LIVE ? Object.values(LIVE.rev).reduce((a, b) => a + b, 0) : 0; }
@@ -87,10 +213,12 @@ function topStats() {
     <div class="card" style="flex:1.4;padding:5px 7px"><div class="lbl">Followers</div><div class="stat">${N(E.F(S))}</div></div>
     <div class="card" style="flex:1.6;padding:5px 7px"><div class="lbl">Level ${S.level}</div><div style="font:800 11px/1.2 system-ui;color:var(--pink)">${lv.name}</div></div></div>`;
 }
-function girlsGrid(style) { return `<div class="girls n${GIRLS.length}"${style ? ` style="${style}"` : ''}>${GIRLS.map(girlCard).join('')}</div>`; }
+function girlsGrid(style) { const R = ROSTER(), wait = GIRLS.filter(id => !R.includes(id));
+  return `<div class="girls n${R.length}"${style ? ` style="${style}"` : ''}>${R.map(girlCard).join('')}</div>` +
+    (wait.length ? `<div class="muted joinnote">${wait.map(id => `🔒 <b style="color:${D.GIRLS[id].color}">${D.GIRLS[id].name}</b> moves in at Level ${E.joinLvl(id)}`).join(' · ')}</div>` : ''); }
 function girlCard(id) {
   const g = S.girls[id], G = D.GIRLS[id];
-  if (GIRLS.length > 2) return `<div class="card gcard"><div class="row"><b style="color:${G.color};font-size:13px">${G.name}</b><span class="sp"></span><b style="font-size:12px">${N(g.f)}</b></div><div class="muted gh">@${G.handle}</div>
+  if (ROSTER().length > 2) return `<div class="card gcard"><div class="row"><b style="color:${G.color};font-size:13px">${G.name}</b><span class="lvchip">Lv${E.starLevel(S, id)}</span><span class="sp"></span><b style="font-size:12px">${N(g.f)}</b></div><div class="muted gh">@${G.handle}</div>
    <div class="row" style="margin-top:3px"><span class="lbl gi" title="Energy">⚡</span><div class="bar en sp"><i style="width:${g.energy}%"></i></div></div>
    <div class="row" style="margin-top:3px"><span class="lbl gi" title="Mood">♥</span><div class="bar mood sp"><i style="width:${g.mood}%"></i></div></div></div>`;
   return `<div class="card"><div class="row"><b style="color:${G.color};font-size:13.5px">${G.name}</b><span class="muted" style="font-size:10.5px">@${G.handle}</span><span class="sp"></span><b>${N(g.f)}</b></div>
@@ -102,7 +230,7 @@ function renderTitle() {
   renderMedia({ single: D.DUO_ART.base, singleVid: D.DUO_ART.baseVid, caption: '18+ · All characters are adults' });
   const has = !!load();
   panel.innerHTML = `<h1>Afterglow Live</h1>
-   <p style="margin-top:2px">${GIRLS.map(i => D.GIRLS[i].name).join(', ').replace(/, ([^,]*)$/, ' and $1')} are ${GIRLS.length === 3 ? 'three' : GIRLS.length} stunning streamers with one shared dream: turn a bedroom webcam into a streaming empire. Plan every stream, read the chat, learn what your audience pays for, and reinvest until you own <b class="gold">Afterglow Media HQ</b>.</p>
+   <p style="margin-top:2px">${GIRLS.map(i => D.GIRLS[i].name).join(', ').replace(/, ([^,]*)$/, ' and $1')} are ${NUMW[GIRLS.length] || GIRLS.length} stunning streamers with one shared dream: turn a bedroom webcam into a streaming empire. Plan every stream, read the chat, learn what your audience pays for, and reinvest until you own <b class="gold">Afterglow Media HQ</b>.</p>
    <div class="girls n${GIRLS.length}" style="margin:8px 0">${GIRLS.map(i => { const G = D.GIRLS[i]; return `<div class="card gcard"><b style="color:${G.color}">${G.name}, ${G.age}</b><div class="muted gh">@${G.handle}</div><p style="font-size:10.5px;margin-top:2px">${G.traits.join(' · ')}</p></div>`; }).join('')}</div>
    ${has ? `<button class="btn pri" data-a="continue">Continue</button><div style="height:6px"></div><button class="btn" data-a="new" style="text-align:center">New game</button>` : `<button class="btn pri" data-a="new">Start streaming</button>`}
    <p style="text-align:center;margin-top:8px"><a href="../" style="color:var(--dim)">← Back to the Lounge</a></p>`;
@@ -127,16 +255,23 @@ function renderHub() {
      <button class="btn" data-a="rest" style="text-align:center">😴 Rest day</button></div>
    ${nextL ? `<h3>Next: Level ${nextL.n} · ${nextL.name}</h3><div class="card">${reqs.map(r => `<div class="req"><span>${r.ok ? '✅' : '▫️'} ${r.t}</span><span class="${r.ok ? 'ok' : 'muted'}">${r.cur}</span></div>`).join('')}<p style="font-size:11px">${nextL.desc}</p></div>`
      : `<h3>All-In unlocked</h3><div class="card"><p>Buy <b class="gold">Afterglow Media HQ</b> in Shop → Enterprise to build your creator enterprise.</p></div>`}
-   ${S.history.length ? `<h3>Recent streams</h3>` + S.history.slice(-4).reverse().map(h => `<div class="req"><span>Day ${h.day} · ${D.THEMES[h.theme].icon} ${D.THEMES[h.theme].name} · ${h.lineup === 'duo' ? 'Duo' : D.GIRLS[h.lineup].name}</span><span class="gold">${M(h.total)} · ${h.score}/10</span></div>`).join('') : ''}
+   ${S.history.length ? `<h3>Recent streams</h3>` + S.history.slice(-4).reverse().map(h => `<div class="req"><span>Day ${h.day} · ${D.THEMES[h.theme].icon} ${D.THEMES[h.theme].name} · ${E.isDuo(h.lineup) ? 'Duo · ' + lineupName(h.lineup) : D.GIRLS[h.lineup] ? D.GIRLS[h.lineup].name : h.lineup}</span><span class="gold">${M(h.total)} · ${h.score}/10</span></div>`).join('') : ''}
    <div class="row" style="margin-top:10px"><button class="btn sm" data-a="levels">Escalation levels</button><span class="sp"></span><button class="btn sm" data-a="menu">⚙️ Menu</button></div>`;
   if (S.joined && S.joined.length) setTimeout(showWelcome, 250);
+  else if (S.tierNews) setTimeout(showTierNews, 250);
   else if (S.pendingEvent) setTimeout(showEvent, 250);
+}
+function showTierNews() {
+  if (!S.tierNews || view !== 'hub' || document.querySelector('.modal')) return;
+  modal(`<div class="lbl gold">New in Afterglow Live</div><h2>🎬 Spicier clips</h2><p style="font-size:11.5px">Looks can now have up to 4 clips. Each girl earns Star XP from every stream she's on; her Star Level unlocks spicier clips (tiers 2 and 3) and higher tiers earn a hype bonus. Your past streams already count:</p>
+   ${ROSTER().map(id => `<div class="req"><span style="color:${D.GIRLS[id].color}">${D.GIRLS[id].name}</span><span>Star Lv ${E.starLevel(S, id)} · ${S.girls[id].sxp} XP</span></div>`).join('')}
+   <p style="font-size:11px" class="muted">Pick a clip with the 1 / 2 / 3 pills under the video when you plan or go live.</p><button class="btn pri" data-a="tiernewsdone" style="margin-top:6px">Nice!</button>`, true);
 }
 function showWelcome() {
   if (!S.joined || !S.joined.length || view !== 'hub' || document.querySelector('.modal')) return;
   const id = S.joined[0], G = D.GIRLS[id], O = D.OUTFITS[E.baseOutfit(id)];
   modal(`<div class="lbl gold">New streamer</div><h2 style="color:${G.color}">${G.name} joins Afterglow Live!</h2>
-   <div class="row" style="align-items:flex-start;gap:8px"><img class="thumb" src="${O.art}" alt="" style="width:34%;flex:0 0 34%"><div><p style="font-size:11.5px">@${G.handle}, ${G.age} · ${G.traits.join(' · ')}</p><p style="font-size:11.5px">${G.blurb}</p><p style="font-size:11px" class="muted">She streams solo — pick her in Plan → Lineup. Her looks are in Shop → Wardrobe.</p></div></div>
+   <div class="row" style="align-items:flex-start;gap:8px"><img class="thumb" src="${O.art}" alt="" style="width:34%;flex:0 0 34%"><div><p style="font-size:11.5px">@${G.handle}, ${G.age} · ${G.traits.join(' · ')}</p><p style="font-size:11.5px">${G.blurb}</p><p style="font-size:11px" class="muted">${Object.keys(E.DUO_LINEUPS).some(l => l !== 'duo' && E.pairOf(l).includes(id)) ? `She streams solo or as a Duo with ${E.pairOf(Object.keys(E.DUO_LINEUPS).find(l => l !== 'duo' && E.pairOf(l).includes(id))).filter(x => x !== id).map(x => D.GIRLS[x].name).join(' & ')} (matching looks = 💞 Twin Fit)` : 'She streams solo'} — pick her in Plan → Lineup. Her looks are in Shop → Wardrobe.</p></div></div>
    <button class="btn pri" data-a="welcomedone" style="margin-top:8px">Welcome, ${G.name}!</button>`, true);
 }
 
@@ -146,7 +281,7 @@ function defaultPlan() {
   const lp = S.lastPlan;
   const p = lp ? JSON.parse(JSON.stringify(lp)) : { lineup: 'duo', theme: 'gaming', outfits: {}, atm: 'bright', frame: 'webcam', promos: ['social'], idle: 'rest' };
   if (!p.outfits || typeof p.outfits !== 'object') p.outfits = {};
-  if (p.lineup !== 'duo' && !D.GIRLS[p.lineup]) p.lineup = 'duo';
+  if (!E.validLineup(p.lineup) || !E.lineupOpen(S, p.lineup)) p.lineup = 'duo';
   if (!D.THEMES[p.theme] || !E.themeOpen(S, p.theme)) p.theme = 'gaming';
   const okFor = (id, o) => o && D.OUTFITS[o] && D.OUTFITS[o].girl === id && S.owned.includes(o);
   for (const id of GIRLS) if (!okFor(id, p.outfits[id])) p.outfits[id] = okFor(id, S.girls[id].outfit) ? S.girls[id].outfit : E.baseOutfit(id);
@@ -157,10 +292,10 @@ function defaultPlan() {
   return p;
 }
 function planMedia() { renderMedia({ lineup: P.lineup, outfits: P.outfits, atm: P.atm, frame: P.frame, caption: '👀 Preview', badge: true }); }
-function twinMatch(id, o) { if (P.lineup !== 'duo' || !PAIR.includes(id)) return false; const other = id === PAIR[0] ? PAIR[1] : PAIR[0]; const a = D.OUTFITS[o], b = D.OUTFITS[P.outfits[other]]; return !!(a && b && a.style && a.style === b.style && D.DUO_STYLES[a.style]); }
+function twinMatch(id, o) { const pr = E.pairOf(P.lineup); if (!pr || !pr.includes(id)) return false; const other = id === pr[0] ? pr[1] : pr[0]; const a = D.OUTFITS[o], b = D.OUTFITS[P.outfits[other]]; return !!(a && b && a.style && a.style === b.style && E.pairStyles(P.lineup)[a.style]); }
 function twinPanel() {
-  if (P.lineup !== 'duo') return '<p style="font-size:11px" class="muted">💞 Twin Fit: on a Duo stream, both girls in the same style share one video and earn +' + D.TWIN.pct + '%.</p>';
-  const tw = E.twinOf({ lineup: 'duo', outfits: P.outfits }), opts = E.twinOptions(S);
+  if (!E.isDuo(P.lineup)) return '<p style="font-size:11px" class="muted">💞 Twin Fit: on a Duo stream, both girls in the same style share one video and earn +' + D.TWIN.pct + '%.</p>';
+  const tw = E.twinOf({ lineup: P.lineup, outfits: P.outfits }), opts = E.twinOptions(S, P.lineup);
   return `<div class="card twincard ${tw ? 'on' : ''}" style="margin-top:8px"><b>💞 ${D.TWIN.name}${tw ? ' · ' + D.STYLES[tw].icon + ' ' + esc(D.STYLES[tw].name) + ' ACTIVE' : ''}</b>
     <p style="font-size:11px;margin:3px 0">${tw ? 'Matching looks = one shared stream with a joint video, viewers ×' + D.TWIN.viewers + ' and tips/subs ×' + D.TWIN.spend + ' (about +' + D.TWIN.pct + '% earnings).' : 'Dress both girls in the same style for a shared stream, joint video and about +' + D.TWIN.pct + '% earnings.'}</p>
     <div class="row wrap">${opts.map(x => `<button class="btn sm ${tw === x.style ? 'pri' : ''}" data-a="twin" data-v="${x.style}">${D.STYLES[x.style].icon} ${esc(D.STYLES[x.style].name)}</button>`).join('') || '<span class="muted" style="font-size:11px">Buy a matching style for both girls in Shop → Wardrobe.</span>'}</div></div>`;
@@ -171,9 +306,11 @@ function renderPlan() {
   let body = '';
   const insight = k => S.insights[k];
   if (st === 0) {
-    body = `<div class="${GIRLS.length + 1 === 4 ? 'grid2' : 'grid3'}">${GIRLS.concat(['duo']).map(l => { const ids = l === 'duo' ? PAIR : [l]; const en = Math.min(...ids.map(i => S.girls[i].energy));
-      return `<button class="opt ${P.lineup === l ? 'on' : ''}" data-a="lineup" data-v="${l}"><b>${l === 'duo' ? 'Duo · ' + pairNames() : D.GIRLS[l].name + ' solo'}</b><small>${l === 'duo' ? 'Shared audience, chemistry bonus' : N(S.girls[l].f) + ' followers'}${en < 30 ? ' · <span class="bad">tired</span>' : ''}</small></button>`; }).join('')}</div>`;
-    const off = E.offDuty(P);
+    const lines = GIRLS.concat(Object.keys(E.DUO_LINEUPS));
+    body = `<div class="${lines.length % 2 === 0 ? 'grid2' : 'grid3'}">${lines.map(l => { const duo = E.isDuo(l); const ids = duo ? E.pairOf(l) : [l]; const open = E.lineupOpen(S, l); const en = Math.min(...ids.map(i => S.girls[i].energy));
+      const wait = ids.filter(i => !E.isJoined(S, i)).map(E.joinLvl);
+      return `<button class="opt ${P.lineup === l ? 'on' : ''} ${open ? '' : 'locked'}" data-a="lineup" data-v="${l}" ${open ? '' : 'disabled'}><b>${duo ? 'Duo · ' + pairNames(l) : D.GIRLS[l].name + ' solo'}</b><small>${!open ? '🔒 Joins at Level ' + Math.max(...wait) : (duo ? 'Shared audience, chemistry bonus' : N(S.girls[l].f) + ' followers') + (en < 30 ? ' · <span class="bad">tired</span>' : '')}</small></button>`; }).join('')}</div>`;
+    const off = E.offDuty(P, S);
     if (off.length) {
       body += `<h3>${off.map(i => D.GIRLS[i].name).join(' & ')}'s night off</h3><div class="grid2">${Object.keys(D.IDLE).map(k => `<button class="opt ${P.idle === k ? 'on' : ''}" data-a="idle" data-v="${k}"><b>${D.IDLE[k].name}</b><small>${D.IDLE[k].desc}</small></button>`).join('')}</div>`; }
     const ids = E.streamers(P);
@@ -187,8 +324,8 @@ function renderPlan() {
        ${kn.length ? `<small class="stars">${stars(kn.reduce((a, b) => a + b, 0) / kn.length)}</small>` : ''}</button>`; }).join('')}</div>`;
   }
   if (st === 2) {
-    body = E.streamers(P).map(id => `<h3>${D.GIRLS[id].name}'s outfit</h3><div class="grid3">${S.owned.filter(o => D.OUTFITS[o].girl === id).map(o => { const O = D.OUTFITS[o];
-      return `<button class="opt ${P.outfits[id] === o ? 'on' : ''}" data-a="outfit" data-g="${id}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt=""><b style="font-size:11px">${O.name}</b><small>${D.STYLES[O.style] ? D.STYLES[O.style].icon + ' ' + D.STYLES[O.style].name : ''}${twinMatch(id, o) ? ' <span class="tag hot">💞 Twin</span>' : ''}</small></button>`; }).join('')}</div>`).join('') +
+    body = (E.twinOf(P) ? '' : clipBar(E.streamers(P), P.outfits)) + E.streamers(P).map(id => `<h3>${D.GIRLS[id].name}'s outfit</h3><div class="grid3">${S.owned.filter(o => D.OUTFITS[o].girl === id).map(o => { const O = D.OUTFITS[o];
+      return `<button class="opt ${P.outfits[id] === o ? 'on' : ''}" data-a="outfit" data-g="${id}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt=""><b style="font-size:11px">${O.name}</b><small>${D.STYLES[O.style] ? D.STYLES[O.style].icon + ' ' + D.STYLES[O.style].name : ''}${twinMatch(id, o) ? ' <span class="tag hot">💞 Twin</span>' : ''}${P.lineup !== 'duo' && D.SCENES && D.SCENES[o] ? ' <span class="tag hot">🎬 Show</span>' : ''}</small></button>`; }).join('')}</div>`).join('') +
       twinPanel() + `<p style="font-size:11px">Buy more looks in Shop → Wardrobe. Theme wants: <b>${(D.THEMES[P.theme].wild ? [S.request.tag] : D.THEMES[P.theme].tags).join(', ')}</b></p>`;
   }
   if (st === 3) {
@@ -208,10 +345,11 @@ function renderPlan() {
   if (st === 6) {
     const f = E.fit(S, P), fc = E.forecast(S, P), cost = E.planCost(S, P);
     const ids = E.streamers(P);
-    body = `<div class="card"><div class="row"><span class="lbl">Lineup</span><span class="sp"></span><b>${P.lineup === 'duo' ? pairNames() : D.GIRLS[P.lineup].name}</b></div>
+    body = `<div class="card"><div class="row"><span class="lbl">Lineup</span><span class="sp"></span><b>${lineupName(P.lineup)}</b></div>
       <div class="row"><span class="lbl">Theme</span><span class="sp"></span><b>${D.THEMES[P.theme].icon} ${D.THEMES[P.theme].name}</b></div>
       <div class="row"><span class="lbl">Look</span><span class="sp"></span><b>${ids.map(i => D.OUTFITS[P.outfits[i]].name).join(' + ')}</b></div>
       ${E.twinOf(P) ? `<div class="row"><span class="lbl">💞 ${D.TWIN.name}</span><span class="sp"></span><b class="ok">${D.STYLES[E.twinOf(P)].icon} ${esc(D.STYLES[E.twinOf(P)].name)} · +${D.TWIN.pct}%</b></div>` : ''}
+      ${E.sceneOf(P) ? `<div class="row"><span class="lbl">🎬 ${esc(D.SCENES[E.sceneOf(P)].name)}</span><span class="sp"></span><b class="ok">You and chat pick her moves</b></div>` : ''}
       <div class="row"><span class="lbl">Vibe · Camera</span><span class="sp"></span><b>${D.ATMOS[P.atm].name} · ${D.FRAMES[P.frame].name}</b></div>
       <div class="row"><span class="lbl">Promo</span><span class="sp"></span><b>${P.promos.length ? P.promos.map(p => D.PROMOS[p].name).join(', ') : 'None'}</b></div></div>
       <div class="grid2" style="margin-top:6px"><div class="card"><div class="lbl">Expected viewers</div><div class="stat">${N(fc.lo)}–${N(fc.hi)}</div></div>
@@ -236,12 +374,15 @@ function renderLive() {
   if (!cats.includes(liveCat)) liveCat = cats[0];
   const gA = E.goalAmt(S, LIVE.goalIdx), gI = E.goalInfo(LIVE.goalIdx);
   const ids = E.streamers(LIVE.plan);
-  panel.innerHTML = `<div class="livebar"><span class="chip">Segment ${Math.min(LIVE.seg + 1, LIVE.segs)}/${LIVE.segs}</span>
+  const ia = !!LIVE.scene;
+  panel.innerHTML = (E.twinOf(LIVE.plan) || ia ? '' : clipBar(ids, LIVE.plan.cur)) + `<div class="livebar"><span class="chip">Segment ${Math.min(LIVE.seg + 1, LIVE.segs)}/${LIVE.segs}</span>
       <div><div class="row"><span class="lbl">Heat</span><div class="bar heat sp"><i style="width:${LIVE.heat}%"></i></div></div>
       <div class="row" style="margin-top:2px">${ids.map(id => `<span class="lbl" style="color:${D.GIRLS[id].color}">${D.GIRLS[id].name[0]}⚡</span><div class="bar en sp"><i style="width:${S.girls[id].energy}%"></i></div>`).join('')}</div></div>
       <span class="stat gold" id="pRev">${M(liveTotal())}</span></div>
     <div class="goal"><div class="t"><span>🎯 ${gI.name}</span><span>${M(LIVE.goalFill)} / ${M(gA)}</span></div><div class="bar"><i style="width:${pct(LIVE.goalFill / gA)}"></i></div></div>
+    ${ia ? iaPanel() : ''}
     <div class="chat" id="chat">${chatBuf.slice(-5).map(chatLine).join('')}</div>
+    ${ia ? '<div class="lbl" style="margin-top:6px">More stream actions (the show keeps looping)</div>' : ''}
     <div class="tabs" style="margin-top:6px">${cats.map(c => `<button class="${c === liveCat ? 'on' : ''} ${th.cats.includes(c) ? 'bonus' : ''}" data-a="cat" data-v="${c}">${D.CATS[c].name}</button>`).join('')}</div>
     <div class="acts">${acts.filter(a => a.cat === liveCat).map(a => `<button class="act" data-a="act" data-v="${a.id}" ${a.locked || busy ? 'disabled' : ''}><b>${a.name}</b><small>${a.locked ? a.why : `⚡${Math.round(a.en * (ids.length > 1 ? 0.75 : 1))} · 🔥${a.heat} · ${D.STATS[a.stat]}${LIVE.used[a.id] ? ' · used ' + LIVE.used[a.id] + '×' : ''}${a.tired ? ' · <span class="bad">tired</span>' : ''}`}</small></button>`).join('')}</div>
     <p style="font-size:10.5px;margin-top:6px">${D.CATS[liveCat].name}: revenue ${D.CATS[liveCat].rev}. ★ = bonus for ${th.name}. Repeating an action wears thin; Heat boosts spending but past her comfort zone it hurts mood${S.hires.mods ? '' : ' and risks a platform strike'}.</p>`;
@@ -272,6 +413,15 @@ function doAct(id, opt) {
   const v0 = LIVE.viewers, r0 = liveTotal();
   const out = E.doAction(S, LIVE, id, opt);
   if (out.swapped) liveMedia();
+  actFeedback(a, out, v0, r0);
+  save();
+  pushChat(out.chat, () => {
+    busy = false;
+    if (LIVE.over) setTimeout(finishStream, 500); else renderLive();
+  });
+  renderLive();
+}
+function actFeedback(a, out, v0, r0) {
   const mv = $('#mViewers'); if (mv) mv.textContent = '👁 ' + N(LIVE.viewers);
   animateCounters(v0, LIVE.viewers, r0, liveTotal());
   const emo = { flirt: ['💘', '😍', '💋'], provoke: ['🔥', '😮‍🔥', '💦'], special: ['🎉', '👑', '💎'], challenge: ['⚡', '🏆', '😱'], exclusive: ['💎', '🥂'], entertain: ['😂', '👏', '🎵'], engage: ['💬', '❤️'] }[a.cat];
@@ -285,12 +435,39 @@ function doAct(id, opt) {
   if (out.strike) msgs.push('⛔ PLATFORM STRIKE — stream cut! Heat was too high.');
   if (msgs.length) toast(msgs.join('<br>'), 2400);
   if (out.goals.length) { liveMedia(); particles(['🎯', '💰', '✨'], 8); }
+}
+// v13: Interactive Show choice -> one stream segment, scored like an action; the panel waits for the clip
+function doIA(id) {
+  if (busy || !LIVE || LIVE.over || !LIVE.scene) return;
+  const sc = { key: LIVE.scene.key, node: LIVE.scene.node };
+  const v0 = LIVE.viewers, r0 = liveTotal();
+  const out = E.doSceneChoice(S, LIVE, id); if (!out) return;
+  busy = true; iaState = 'armed';
+  const a = D.SCENE_ACTS['ia_' + sc.key + '_' + id];
+  actFeedback(a, out, v0, r0);
+  if (out.scene.chatPick) toast('👑 Chat\'s pick! +8% hype on this one', 1600);
   save();
-  pushChat(out.chat, () => {
-    busy = false;
-    if (LIVE.over) setTimeout(finishStream, 500); else renderLive();
-  });
+  let chatDone = false, vidDone = false;
+  const fin = () => { if (!chatDone || !vidDone) return; busy = false; iaState = 'idle'; if (!LIVE) return; if (LIVE.over) setTimeout(finishStream, 500); else renderLive(); };
+  spChoose(sc, id, () => { vidDone = true; fin(); });
+  const watch = setInterval(() => { if (!LIVE || SP.st !== 'armed') { iaState = SP.st === 'edge' ? 'edge' : iaState; const el = $('#iaStatus'); if (el) el.innerHTML = iaStatus(); if (SP.st !== 'armed') clearInterval(watch); } }, 150);
+  pushChat(out.chat, () => { chatDone = true; fin(); });
   renderLive();
+}
+let iaState = 'idle';
+function iaStatus() {
+  if (!LIVE || !LIVE.scene) return '';
+  const SC = D.SCENES[LIVE.scene.key];
+  if (iaState === 'armed' && SP.st === 'armed') return '⏳ Cued — starts when her loop comes round…';
+  if (busy && SP.edge && (SP.st === 'edge' || iaState === 'edge')) return '▶ Now: ' + esc(SC.edges[SP.edge].label);
+  return '🗳️ Chat is voting — what should ' + D.GIRLS[SC.girl].name + ' do next?';
+}
+function iaPanel() {
+  const SC = D.SCENES[LIVE.scene.key], node = SC.nodes[LIVE.scene.node];
+  const opts = E.sceneOptions(S, LIVE);
+  return `<div class="iabox"><div class="iahead"><b>🎬 ${esc(SC.name)}</b><span class="muted">· ${esc(node.name)}</span></div>
+    <div class="iastat" id="iaStatus">${iaStatus()}</div>
+    <div class="iaopts">${opts.map(o => `<button class="iaopt${o.chatPick ? ' pick' : ''}" data-a="ia" data-v="${o.id}" ${busy || LIVE.over ? 'disabled' : ''}><span class="l">${esc(o.label)}</span><span class="m">${o.chatPick ? '👑 ' : ''}${o.vote}%${o.used ? ' · ' + o.used + '×' : ''} · ⚡${o.en} · 🔥${o.heat}${o.tired ? ' · <span class="bad">tired</span>' : ''}</span><i style="width:${o.vote}%"></i></button>`).join('')}</div></div>`;
 }
 function chooseSwap(id) {
   const opts = E.swapOptions(S, LIVE);
@@ -309,6 +486,7 @@ function finishStream() {
   catch (err) { console.error('endStream failed', err); LIVE = null; REPORT = null; save(); toast('Stream wrapped — the recap glitched, but your fans stayed.'); return renderHub(); }
   REPORT.idle = P ? P.idle : 'rest';
   LIVE = null; save(); renderReport();
+  const un = (REPORT.unlocks || []).filter(u => u.clips.some(c => c.owned)); if (un.length) setTimeout(() => toast('🔓 ' + un.map(u => D.GIRLS[u.girl].name).join(' & ') + ' unlocked a spicier clip!', 2600), 300);
 }
 
 // ---------------- report ----------------
@@ -343,6 +521,7 @@ function renderReport() {
     <div class="legend">${segs.map(k => `<span style="--c:${segCol[k]}">${D.SEGMENTS[k].icon} ${D.SEGMENTS[k].name} ${Math.round(R.mix[k] * 100)}%</span>`).join('')}</div>
     <h3>Engagement by segment</h3><div class="row" style="align-items:flex-end;height:46px;gap:3px">${R.eSeries.map(e => `<div style="flex:1;height:${Math.max(6, Math.min(1, e / 1.7) * 100)}%;border-radius:4px 4px 0 0;background:${e >= 1 ? '#2fd68a' : e >= 0.6 ? '#f2c66d' : '#ff6b8a'}"></div>`).join('')}</div>
     ${R.best ? `<p style="font-size:11.5px">🏆 Best moment: <b>${R.best.act}</b> (${M(R.best.amt)}) · 📉 Weakest: <b>${R.worst.act}</b></p>` : ''}
+    ${R.unlocks && R.unlocks.length ? R.unlocks.map(u => `<div class="card unlock" style="margin-top:6px"><b>🔓 ${D.GIRLS[u.girl].name} reached Star Lv ${u.lvl}!</b>${u.clips.length ? `<p style="font-size:11px;margin-top:2px">Spicier clip unlocked: ${u.clips.map(c => esc(D.OUTFITS[c.outfit].name) + ' · tier ' + c.tier + (c.owned ? '' : ' (buy the look)')).join(', ')}</p>` : ''}</div>`).join('') : ''}
     ${R.tips.length ? `<h3>What chat taught you</h3>` + R.tips.map(t => `<p style="font-size:11.5px">• ${t}</p>`).join('') : ''}
     ${R.milestones && R.milestones.length ? `<h3>Milestones</h3>` + R.milestones.map(m => `<p class="gold">🏅 ${m.name} · +${M(m.cash)}</p>`).join('') : ''}
     ${R.contractBonus ? `<p class="ok">💼 Sponsor contract complete! +${M(R.contractBonus)}</p>` : ''}
@@ -395,11 +574,11 @@ function renderShop() {
       `<p style="font-size:11px">Lighting tiers unlock moods (Moody/Romantic → Bold/Intimate → Tension/Seductive). Camera tiers unlock framing (Close-up/OTS → High/Low → Shallow/Cinematic).</p>`;
   }
   if (shopTab === 'wardrobe') {
-    body = GIRLS.map(id => `<h3>${D.GIRLS[id].name}</h3><div class="grid3">${Object.keys(D.OUTFITS).filter(o => D.OUTFITS[o].girl === id).map(o => { const O = D.OUTFITS[o]; const own = S.owned.includes(o); const lock = O.lvl > S.level;
-      return `<button class="opt ${own ? 'on' : ''} ${lock ? 'locked' : ''}" data-a="${own ? 'preview' : 'buyout'}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt="" ${lock ? 'style="filter:blur(5px) brightness(.6)"' : ''}><b style="font-size:11px">${O.name}</b><small>${own ? '✓ Owned' : lock ? '🔒 Level ' + O.lvl : M(O.cost)}</small><small style="display:block">${O.tags.join(' · ')}</small></button>`; }).join('')}</div>`).join('');
+    body = GIRLS.map(id => `<h3>${D.GIRLS[id].name}${E.isJoined(S, id) ? '' : ` <span class="muted" style="font-size:11px">· moves in at Level ${E.joinLvl(id)}</span>`}</h3><div class="grid3">${Object.keys(D.OUTFITS).filter(o => D.OUTFITS[o].girl === id).map(o => { const O = D.OUTFITS[o]; const own = S.owned.includes(o); const lock = O.lvl > S.level;
+      return `<button class="opt ${own ? 'on' : ''} ${lock ? 'locked' : ''}" data-a="${own ? 'preview' : 'buyout'}" data-v="${o}" style="padding:4px"><img class="thumb" src="${O.art}" alt="" ${lock ? 'style="filter:blur(5px) brightness(.6)"' : ''}><b style="font-size:11px">${O.name}</b><small>${own ? '✓ Owned' : lock ? '🔒 Level ' + O.lvl : M(O.cost)}</small><small style="display:block">${O.tags.join(' · ')}</small>${D.SCENES && D.SCENES[o] ? '<small style="display:block" class="ok">🎬 Interactive Show (solo)</small>' : ''}</button>`; }).join('')}</div>`).join('');
   }
   if (shopTab === 'classes') {
-    body = GIRLS.map(id => `<h3>${D.GIRLS[id].name} · ⚡${Math.round(S.girls[id].energy)}</h3><div class="grid2">${Object.keys(D.STATS).map(k => { const v = S.girls[id].stats[k];
+    body = ROSTER().map(id => `<h3>${D.GIRLS[id].name} · ⚡${Math.round(S.girls[id].energy)}</h3><div class="grid2">${Object.keys(D.STATS).map(k => { const v = S.girls[id].stats[k];
       return `<button class="opt" data-a="class" data-g="${id}" data-v="${k}" ${v >= 10 ? 'disabled' : ''}><b>${D.STATS[k]} ${v}${v < 10 ? ' → ' + (v + 1) : ''}</b><small>${v >= 10 ? 'Maxed' : M(E.classCost(S, id, k)) + ' · −20 energy'}</small></button>`; }).join('')}</div>`).join('') +
       `<p style="font-size:11px">Stats also grow by using them on stream. Each theme leans on one stat; each action uses its own.</p>`;
   }
@@ -424,10 +603,10 @@ function renderJournal() {
   const row = (label, v) => `<div class="req"><span>${label}</span><span class="stars">${v ? stars(v) : '<span class="muted">? untested</span>'}</span></div>`;
   const tags = ['casual', 'cozy', 'sporty', 'glam', 'night', 'lingerie', 'cosplay', 'festive', 'club', 'finale'];
   panel.innerHTML = `<div class="row" style="margin-bottom:4px"><button class="btn sm" data-a="hub">←</button><b style="font-size:14px">Insights</b></div>
-   <div class="tabs">${GIRLS.concat(['combos']).map(t => `<button class="${t === id ? 'on' : ''}" data-a="jtab" data-v="${t}">${t === 'combos' ? '🧪 Combos' : D.GIRLS[t].name}</button>`).join('')}</div>
+   <div class="tabs">${ROSTER().concat(['combos']).map(t => `<button class="${t === id ? 'on' : ''}" data-a="jtab" data-v="${t}">${t === 'combos' ? '🧪 Combos' : D.GIRLS[t].name}</button>`).join('')}</div>
    ${id === 'combos' ? Object.keys(D.THEMES).filter(t => E.themeOpen(S, t)).map(t => { const ks = Object.keys(I).filter(k => k.startsWith('combo|' + t + '|'));
       return `<h3>${D.THEMES[t].icon} ${D.THEMES[t].name}</h3>` + (ks.length ? ks.sort().map(k => { const p = k.split('|'); const nm = p[2] === 'atm' ? 'Vibe: ' + D.ATMOS[p[3]].name : p[2] === 'frame' ? 'Camera: ' + D.FRAMES[p[3]].name : 'Look: ' + p[3]; return row(nm, I[k]); }).join('') : '<p class="muted">Not streamed yet.</p>'); }).join('')
-   : `<div class="card"><b style="color:${D.GIRLS[id].color}">${D.GIRLS[id].name}, ${D.GIRLS[id].age}</b> <span class="muted">${D.GIRLS[id].traits.join(' · ')}</span><p style="font-size:11.5px">${D.GIRLS[id].blurb}</p>
+   : `<div class="card"><b style="color:${D.GIRLS[id].color}">${D.GIRLS[id].name}, ${D.GIRLS[id].age}</b> <span class="muted">${D.GIRLS[id].traits.join(' · ')}</span><div style="font-size:11px;margin-top:2px">⭐ Star Lv ${E.starLevel(S, id)} · ${g.sxp || 0} XP${E.starNext(S, id) ? ' / ' + E.starNext(S, id) + ' for Lv ' + (E.starLevel(S, id) + 1) : ' (max)'}</div><p style="font-size:11.5px">${D.GIRLS[id].blurb}</p>
       <div class="row wrap">${Object.keys(D.STATS).map(k => `<span class="tag">${D.STATS[k]} ${g.stats[k]}</span>`).join('')}</div>
       <div class="row wrap" style="margin-top:4px">${Object.keys(g.mix).sort((a, b) => g.mix[b] - g.mix[a]).map(k => `<span class="tag">${D.SEGMENTS[k].icon} ${Math.round(g.mix[k] * 100)}%</span>`).join('')}</div></div>
      <h3>Themes she shines in</h3>${Object.keys(D.THEMES).filter(t => E.themeOpen(S, t)).map(t => row(D.THEMES[t].icon + ' ' + D.THEMES[t].name, I[id + '|theme|' + t])).join('')}
@@ -460,17 +639,21 @@ function act(a, el) {
     case 'hub': closeModal(); renderHub(); break;
     case 'plan': P = defaultPlan(); planStep = 0; renderPlan(); break;
     case 'step': planStep = +v; renderPlan(); panel.scrollTop = 0; break;
-    case 'lineup': P.lineup = v; if (!E.frameOpen(S, P.frame, v)) P.frame = 'webcam'; renderPlan(); break;
+    case 'lineup': if (!E.lineupOpen(S, v)) return toast('🔒 Unlocks at a higher level'); P.lineup = v; if (!E.frameOpen(S, P.frame, v)) P.frame = 'webcam'; renderPlan(); break;
     case 'idle': P.idle = v; renderPlan(); break;
     case 'theme': P.theme = v; renderPlan(); break;
     case 'outfit': P.outfits[el.dataset.g] = v; renderPlan(); break;
-    case 'twin': { const x = E.twinOptions(S).find(q => q.style === v); if (x) PAIR.forEach(i => { P.outfits[i] = x[i]; }); renderPlan(); break; }
+    case 'tier': { const err = E.setTier(S, el.dataset.o, v); if (err) return toast(err); save(); if (view === 'live') { liveMedia(); renderLive(); } else if (view === 'plan') renderPlan(); break; }
+    case 'tierlock': { const oid = el.dataset.o, c = E.clipsOf(oid).find(x => x.tier === +v), gid = D.OUTFITS[oid].girl; toast(`🔒 ${D.GIRLS[gid].name} unlocks clip ${v} at Star Lv ${c.lvl} (${S.girls[gid].sxp || 0}/${D.STAR_LEVELS[c.lvl - 1]} XP)`, 2600); break; }
+    case 'tiernewsdone': closeModal(); delete S.tierNews; save(); renderHub(); break;
+    case 'twin': { const x = E.twinOptions(S, P.lineup).find(q => q.style === v); if (x) E.pairOf(P.lineup).forEach(i => { P.outfits[i] = x[i]; }); renderPlan(); break; }
     case 'atm': P.atm = v; renderPlan(); break;
     case 'frame': P.frame = v; renderPlan(); break;
     case 'promo': P.promos = P.promos.includes(v) ? P.promos.filter(x => x !== v) : P.promos.concat([v]); renderPlan(); break;
     case 'golive': goLive(); break;
     case 'cat': liveCat = v; renderLive(); break;
     case 'act': doAct(v); break;
+    case 'ia': doIA(v); break;
     case 'swapto': closeModal(); doAct(el.dataset.id, { outfit: v }); break;
     case 'close': closeModal(); break;
     case 'endday': endDay(false); break;
@@ -481,7 +664,7 @@ function act(a, el) {
     case 'shoptab': shopTab = v; renderShop(); panel.scrollTop = 0; break;
     case 'buyup': buy(E.buyUpgrade(S, v), 'Upgraded!'); break;
     case 'buyout': { const O = D.OUTFITS[v]; if (O.lvl > S.level) return toast('Unlocks at Level ' + O.lvl); renderMedia({ lineup: O.girl, outfits: curOutfits({ [O.girl]: v }), atm: 'bold', frame: 'none', caption: O.name });
-      modal(`<h2>${O.name}</h2><p>${D.GIRLS[O.girl].name} · ${O.tags.join(', ')}</p><button class="btn pri" data-a="dobuyout" data-v="${v}" ${S.cash < O.cost ? 'disabled' : ''}>Buy · ${M(O.cost)}</button><div style="height:6px"></div><button class="btn" data-a="closeshop" style="text-align:center">Not now</button>`); break; }
+      modal(`<h2>${O.name}</h2><p>${D.GIRLS[O.girl].name} · ${O.tags.join(', ')}</p>${D.SCENES && D.SCENES[v] ? `<p class="ok" style="font-size:11.5px">🎬 Unlocks the ${esc(D.SCENES[v].name)}: on a solo stream in this look, you and chat pick her moves and every pick plays out on camera.</p>` : ''}<button class="btn pri" data-a="dobuyout" data-v="${v}" ${S.cash < O.cost ? 'disabled' : ''}>Buy · ${M(O.cost)}</button><div style="height:6px"></div><button class="btn" data-a="closeshop" style="text-align:center">Not now</button>`); break; }
     case 'dobuyout': closeModal(); buy(E.buyOutfit(S, v), 'New look unlocked! 👗'); break;
     case 'closeshop': closeModal(); renderShop(); break;
     case 'preview': { const O = D.OUTFITS[v]; renderMedia({ lineup: O.girl, outfits: curOutfits({ [O.girl]: v }), atm: 'bold', frame: 'none', caption: O.name }); break; }
@@ -524,6 +707,6 @@ document.addEventListener('click', ev => { const el = ev.target.closest('[data-a
 function fit() { app.classList.toggle('short', window.innerHeight < 700); window.scrollTo(0, 0); }
 window.addEventListener('resize', fit); fit();
 window.__AGOK = true;
-window.__AG_UI = { get S() { return S; }, get LIVE() { return LIVE; }, get view() { return view; }, act, doAct, goLive, endDay, setP: p => { P = p; }, get P() { return P; }, renderHub, renderShop, resume, liveMedia, renderMedia };
+window.__AG_UI = { get S() { return S; }, get LIVE() { return LIVE; }, get view() { return view; }, act, doAct, goLive, endDay, setP: p => { P = p; }, get P() { return P; }, renderHub, renderShop, resume, liveMedia, renderMedia, SP, get iaState() { return iaState; } };
 renderTitle();
 })();

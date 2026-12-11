@@ -130,3 +130,33 @@ html[data-unlocked="1"] #lock{display:none}
 .gcard .gh{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcard .gi{width:13px;flex:0 0 13px;text-align:center}
 .gcard b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v10: clip tiers */
+.clipbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 6px;font-size:12px}
+.cgrp{display:inline-flex;align-items:center;gap:4px}
+.cname{font:800 11px/1 system-ui}
+.pill{min-width:28px;min-height:26px;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:800 11.5px/1 system-ui;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.pill.on{background:var(--pink);border-color:var(--pink)}
+.pill.lock{color:var(--dim);font-size:10.5px;padding:2px 7px 2px 3px}
+.pill.lock i{width:15px;height:21px;border-radius:4px;background-size:cover;background-position:50% 25%;filter:blur(1.5px) brightness(.75)}
+.cbon{font:700 10px/1 system-ui;color:var(--gold)}
+.lvchip{margin-left:4px;padding:1px 4px;border-radius:6px;background:rgba(255,255,255,.1);font:800 9.5px/1.3 system-ui;color:var(--gold);flex:0 0 auto}
+.card.unlock{border-color:var(--gold)}
+
+/* v13: Interactive Show */
+.stage.scene video.sv{transition:none;opacity:0;z-index:1}
+.stage.scene video.sv.on{opacity:1}
+.stage.scene video.sv.top{z-index:2}
+.iabox{margin-top:6px;border:1px solid rgba(255,63,164,.35);border-radius:12px;padding:6px 7px;background:rgba(255,63,164,.06)}
+.iahead{display:flex;gap:6px;align-items:baseline;font-size:12.5px;white-space:nowrap;overflow:hidden}
+.iahead .muted{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.iastat{font-size:11px;color:var(--dim);margin:2px 0 5px;min-height:14px}
+.iaopts{display:flex;flex-direction:column;gap:5px}
+.iaopt{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;text-align:left;font:inherit}
+.iaopt .l{flex:1;font-weight:800;font-size:12.5px;line-height:1.2;position:relative;z-index:1}
+.iaopt .m{font-size:10.5px;color:var(--dim);white-space:nowrap;position:relative;z-index:1}
+.iaopt i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,63,164,.13);pointer-events:none}
+.iaopt.pick{border-color:rgba(242,198,109,.7)}
+.iaopt:disabled{opacity:.42}
+/* v13: four-girl roster */
+.girls.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.joinnote{font-size:10.5px;margin:-2px 0 6px}
